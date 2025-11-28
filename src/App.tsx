@@ -5,6 +5,8 @@ import { AnalyticsPage } from "./pages/AnalyticsPage";
 import { AlertsPage } from "./pages/AlertsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { SignupPage } from "./pages/SignupPage";
+import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
+import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { HazardsPage } from "./pages/HazardsPage";
 import { CityUpdatesPage } from "./pages/CityUpdatesPage";
@@ -135,6 +137,8 @@ function App() {
             {/* Public routes */}
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
+            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Routes>
             </MapViewProvider>
           </CityProvider>

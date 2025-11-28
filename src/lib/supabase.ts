@@ -1,9 +1,66 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = 'https://vuijjvzeesrvjlmelfjr.supabase.co'
-const supabaseAnonKey = 'REDACTED'
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://occnjczcmsajhdujabam.supabase.co'
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9jY25qY3pjbXNhamhkdWphYmFtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQzMzgzNjQsImV4cCI6MjA3OTkxNDM2NH0.yvyhJ4aatxcRypdYkx9mF9FkTZzHLzZFns01qTyDhPk'
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey)
+// Custom storage adapter that switches between localStorage and sessionStorage
+class AdaptiveStorage {
+  private storageKey = 'urbanx-auth';
+  private rememberMeKey = 'urbanx-remember-me';
+
+  getItem(key: string): string | null {
+    // Check if user wants persistent session
+    const rememberMe = localStorage.getItem(this.rememberMeKey) === 'true';
+    
+    if (rememberMe) {
+      return localStorage.getItem(key);
+    } else {
+      return sessionStorage.getItem(key);
+    }
+  }
+
+  setItem(key: string, value: string): void {
+    // Check if user wants persistent session
+    const rememberMe = localStorage.getItem(this.rememberMeKey) === 'true';
+    
+    if (rememberMe) {
+      localStorage.setItem(key, value);
+      // Also clear from sessionStorage if it exists
+      sessionStorage.removeItem(key);
+    } else {
+      sessionStorage.setItem(key, value);
+      // Also clear from localStorage if it exists
+      localStorage.removeItem(key);
+    }
+  }
+
+  removeItem(key: string): void {
+    localStorage.removeItem(key);
+    sessionStorage.removeItem(key);
+  }
+}
+
+const adaptiveStorage = new AdaptiveStorage();
+
+// Create Supabase client with adaptive auth persistence
+export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+    storageKey: 'urbanx-auth',
+    storage: adaptiveStorage,
+  }
+})
+
+// Helper to set remember me preference
+export const setRememberMe = (remember: boolean) => {
+  if (remember) {
+    localStorage.setItem('urbanx-remember-me', 'true');
+  } else {
+    localStorage.setItem('urbanx-remember-me', 'false');
+  }
+}
 
 // Types for hazard data
 export interface HazardImage {

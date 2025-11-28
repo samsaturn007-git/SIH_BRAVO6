@@ -1,23 +1,37 @@
 import { User, UserCredentials } from '../types/user';
-
-const VALID_CREDENTIALS = {
-  email: 'dbit@gmail.com',
-  password: 'dbit'
-};
+import { supabase, setRememberMe } from '../lib/supabase';
 
 export const authService = {
   async signup(email: string, password: string, name: string): Promise<User> {
     try {
-      // In a real app, this would create a new user
-      // For demo, just return a mock user
-      const user: User = {
-        id: '2',
+      // Sign up with Supabase
+      const { data, error } = await supabase.auth.signUp({
         email,
+        password,
+        options: {
+          data: {
+            display_name: name,
+          },
+          emailRedirectTo: `${window.location.origin}/dashboard`
+        }
+      });
+
+      if (error) throw error;
+      if (!data.user) throw new Error('Failed to create user');
+
+      // Check if email confirmation is required
+      if (data.user && !data.session) {
+        throw new Error('Please check your email to confirm your account');
+      }
+
+      const user: User = {
+        id: data.user.id,
+        email: data.user.email!,
         displayName: name,
         preferences: { notifications: true },
-        createdAt: new Date()
+        createdAt: new Date(data.user.created_at)
       };
-      sessionStorage.setItem('userEmail', email);
+
       return user;
     } catch (error) {
       console.error('Signup error:', error);
@@ -27,16 +41,27 @@ export const authService = {
 
   async updateUser(userId: string, data: Partial<User>): Promise<User> {
     try {
-      // In a real app, this would update the user in the database
-      // For demo, just return the updated user
+      // Update user metadata in Supabase
+      const { data: updatedData, error } = await supabase.auth.updateUser({
+        data: {
+          display_name: data.displayName,
+          preferences: data.preferences
+        }
+      });
+
+      if (error) throw error;
+      if (!updatedData.user) throw new Error('Failed to update user');
+
       const currentUser = await this.getCurrentUser();
       if (!currentUser) {
         throw new Error('No user found');
       }
-      const updatedUser = {
+
+      const updatedUser: User = {
         ...currentUser,
         ...data,
       };
+      
       return updatedUser;
     } catch (error) {
       console.error('Update user error:', error);
@@ -44,23 +69,34 @@ export const authService = {
     }
   },
 
-  async login({ email, password }: UserCredentials): Promise<User> {
+  async login({ email, password }: UserCredentials, rememberMe: boolean = false): Promise<User> {
     try {
-      // Validate credentials
-      if (email === VALID_CREDENTIALS.email && password === VALID_CREDENTIALS.password) {
-        const user: User = {
-          id: '1',
-          email: email,
-          displayName: 'DBIT User',
-          preferences: { notifications: true },
-          createdAt: new Date()
-        };
-        
-        // Store auth state in session
-        sessionStorage.setItem('userEmail', email);
-        return user;
+      // Set the remember me preference BEFORE login
+      setRememberMe(rememberMe);
+
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        // Provide user-friendly error messages
+        if (error.message.includes('Email not confirmed')) {
+          throw new Error('Please confirm your email address before logging in. Check your inbox for the confirmation link.');
+        }
+        throw error;
       }
-      throw new Error('Invalid email or password');
+      if (!data.user) throw new Error('Login failed');
+
+      const user: User = {
+        id: data.user.id,
+        email: data.user.email!,
+        displayName: data.user.user_metadata?.display_name || email.split('@')[0],
+        preferences: data.user.user_metadata?.preferences || { notifications: true },
+        createdAt: new Date(data.user.created_at)
+      };
+
+      return user;
     } catch (error) {
       console.error('Login error:', error);
       throw error;
@@ -68,20 +104,52 @@ export const authService = {
   },
 
   async getCurrentUser(): Promise<User | null> {
-    const email = sessionStorage.getItem('userEmail');
-    if (email === VALID_CREDENTIALS.email) {
+    try {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      
+      if (error || !user) return null;
+
       return {
-        id: '1',
-        email: email,
-        displayName: 'DBIT User',
-        preferences: { notifications: true },
-        createdAt: new Date()
+        id: user.id,
+        email: user.email!,
+        displayName: user.user_metadata?.display_name || user.email?.split('@')[0] || 'User',
+        preferences: user.user_metadata?.preferences || { notifications: true },
+        createdAt: new Date(user.created_at)
       };
+    } catch (error) {
+      console.error('Get current user error:', error);
+      return null;
     }
-    return null;
   },
 
   async signOut(): Promise<void> {
-    sessionStorage.removeItem('userEmail');
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      
+      // Clear remember me preference
+      localStorage.removeItem('urbanx-remember-me');
+    } catch (error) {
+      console.error('Sign out error:', error);
+      throw error;
+    }
+  },
+
+  // Listen to auth state changes
+  onAuthStateChange(callback: (user: User | null) => void) {
+    return supabase.auth.onAuthStateChange(async (event, session) => {
+      if (session?.user) {
+        const user: User = {
+          id: session.user.id,
+          email: session.user.email!,
+          displayName: session.user.user_metadata?.display_name || session.user.email?.split('@')[0] || 'User',
+          preferences: session.user.user_metadata?.preferences || { notifications: true },
+          createdAt: new Date(session.user.created_at)
+        };
+        callback(user);
+      } else {
+        callback(null);
+      }
+    });
   }
 };
