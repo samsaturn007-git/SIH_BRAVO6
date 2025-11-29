@@ -15,6 +15,30 @@ import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
 import RadioButtonCheckedIcon from '@mui/icons-material/RadioButtonChecked';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
+import LocationCityOutlinedIcon from '@mui/icons-material/LocationCityOutlined';
+import FactoryOutlinedIcon from '@mui/icons-material/FactoryOutlined';
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
+import { useCity, LocationOption } from '@/contexts/CityContext';
+
+const getCategoryIcon = (categoryId: string) => {
+  switch (categoryId) {
+    case 'delhi-zones':
+      return <MapOutlinedIcon sx={{ fontSize: '16px' }} />;
+    case 'ncr-cities':
+      return <LocationCityOutlinedIcon sx={{ fontSize: '16px' }} />;
+    case 'industrial-areas':
+      return <FactoryOutlinedIcon sx={{ fontSize: '16px' }} />;
+    case 'landfills':
+      return <DeleteOutlineIcon sx={{ fontSize: '16px' }} />;
+    case 'traffic-corridors':
+      return <DirectionsCarOutlinedIcon sx={{ fontSize: '16px' }} />;
+    default:
+      return <MapOutlinedIcon sx={{ fontSize: '16px' }} />;
+  }
+};
 
 const SelectorContainer = styled(Box)(({ theme }) => ({
   padding: '16px',
@@ -42,15 +66,32 @@ const CityList = styled(List)(({ theme }) => ({
   marginTop: '8px',
 }));
 
-const CityItem = styled(ListItemButton)<{ selected?: boolean }>(({ theme, selected }) => ({
+const CategoryItem = styled(ListItemButton)({
   borderRadius: '6px',
   margin: '4px 0',
-  padding: '8px 12px',
-  backgroundColor: selected ? 'rgba(255, 255, 255, 0.1)' : 'transparent',
+  padding: '10px 12px',
+  backgroundColor: 'transparent',
   '&:hover': {
     backgroundColor: 'rgba(255, 255, 255, 0.05)',
   },
+});
+
+const CityItem = styled(ListItemButton)<{ selected?: boolean }>(({ theme, selected }) => ({
+  borderRadius: '6px',
+  margin: '2px 0',
+  padding: '6px 12px 6px 24px',
+  backgroundColor: selected ? 'rgba(255, 255, 255, 0.15)' : 'transparent',
+  '&:hover': {
+    backgroundColor: selected ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.08)',
+  },
 }));
+
+const CategoryText = styled(Typography)({
+  color: 'rgba(255, 255, 255, 0.9)',
+  fontSize: '0.75rem',
+  fontWeight: 600,
+  letterSpacing: '0.3px',
+});
 
 const CityText = styled(Typography)<{ selected?: boolean }>(({ selected }) => ({
   color: selected ? '#ffffff' : 'rgba(255, 255, 255, 0.8)',
@@ -76,19 +117,29 @@ interface LocationSelectorProps {
   isCollapsed?: boolean;
 }
 
-const cities = [
-  { id: 'thane', name: 'Thane', population: '1.8M' },
-  { id: 'borivali', name: 'Borivali', population: '1.2M' },
-  { id: 'kharghar', name: 'Kharghar', population: '0.8M' },
-  { id: 'pune', name: 'Pune', population: '3.1M' },
-  { id: 'nashik', name: 'Nashik', population: '1.5M' },
-  { id: 'panvel', name: 'Panvel', population: '0.9M' },
-];
-
 export function LocationSelector({ selectedCity, onCitySelect, isCollapsed = false }: LocationSelectorProps) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [expandedCategories, setExpandedCategories] = useState<{ [key: string]: boolean }>({});
+  const { locationCategories } = useCity();
   
-  const selectedCityData = cities.find(city => city.id === selectedCity);
+  const toggleCategory = (categoryId: string) => {
+    setExpandedCategories(prev => ({
+      ...prev,
+      [categoryId]: !prev[categoryId]
+    }));
+  };
+
+  const getSelectedLocationLabel = () => {
+    for (const category of locationCategories) {
+      if (category.children) {
+        const found = category.children.find(child => child.id === selectedCity);
+        if (found) return found.label;
+      }
+    }
+    return 'Select Location';
+  };
+  
+  const selectedLocationLabel = getSelectedLocationLabel();
 
   if (isCollapsed) {
     return (
@@ -114,33 +165,63 @@ export function LocationSelector({ selectedCity, onCitySelect, isCollapsed = fal
           <LocationOnOutlinedIcon sx={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '20px' }} />
         </ListItemIcon>
         <ListItemText
-          primary={<HeaderText>{selectedCityData ? selectedCityData.name : 'Select City'}</HeaderText>}
-          secondary={<SubHeaderText>{selectedCityData ? `${selectedCityData.population} residents` : ''}</SubHeaderText>}
+          primary={<HeaderText>{selectedLocationLabel}</HeaderText>}
+          secondary={<SubHeaderText>Delhi NCR Region</SubHeaderText>}
         />
         <ExpandIcon expanded={isExpanded} />
       </HeaderButton>
       
       <Collapse in={isExpanded} timeout={300}>
-        <CityList>
-          {cities.map((city) => (
-            <CityItem
-              key={city.id}
-              selected={selectedCity === city.id}
-              onClick={() => onCitySelect(city.id)}
-            >
-              <ListItemIcon sx={{ minWidth: '24px' }}>
-                {selectedCity === city.id ? (
-                  <RadioButtonCheckedIcon sx={{ color: '#ffffff', fontSize: '16px' }} />
-                ) : (
-                  <RadioButtonUncheckedIcon sx={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '16px' }} />
-                )}
-              </ListItemIcon>
-              <ListItemText
-                primary={<CityText selected={selectedCity === city.id}>{city.name}</CityText>}
-              />
-            </CityItem>
-          ))}
-        </CityList>
+        <Box sx={{ maxHeight: '400px', overflowY: 'auto', overflowX: 'hidden' }}>
+          <CityList>
+            {locationCategories.map((category) => (
+              <React.Fragment key={category.id}>
+                <CategoryItem onClick={() => toggleCategory(category.id)}>
+                  <ListItemIcon sx={{ minWidth: '28px', color: 'rgba(255, 255, 255, 0.8)' }}>
+                    {getCategoryIcon(category.id)}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={<CategoryText>{category.label}</CategoryText>}
+                  />
+                  <ChevronRightIcon 
+                    sx={{ 
+                      color: 'rgba(255, 255, 255, 0.7)',
+                      fontSize: '18px',
+                      transform: expandedCategories[category.id] ? 'rotate(90deg)' : 'rotate(0deg)',
+                      transition: 'transform 0.3s ease'
+                    }} 
+                  />
+                </CategoryItem>
+                
+                <Collapse in={expandedCategories[category.id]} timeout={200}>
+                  <List sx={{ pl: 1 }}>
+                    {category.children?.map((location) => (
+                      <CityItem
+                        key={location.id}
+                        selected={selectedCity === location.id}
+                        onClick={() => {
+                          onCitySelect(location.id);
+                          setIsExpanded(false);
+                        }}
+                      >
+                        <ListItemIcon sx={{ minWidth: '20px' }}>
+                          {selectedCity === location.id ? (
+                            <RadioButtonCheckedIcon sx={{ color: '#ffffff', fontSize: '14px' }} />
+                          ) : (
+                            <RadioButtonUncheckedIcon sx={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '14px' }} />
+                          )}
+                        </ListItemIcon>
+                        <ListItemText
+                          primary={<CityText selected={selectedCity === location.id}>{location.label}</CityText>}
+                        />
+                      </CityItem>
+                    ))}
+                  </List>
+                </Collapse>
+              </React.Fragment>
+            ))}
+          </CityList>
+        </Box>
       </Collapse>
     </SelectorContainer>
   );

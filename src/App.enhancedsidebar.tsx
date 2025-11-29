@@ -115,7 +115,7 @@ const GenericPage = ({ title }: { title: string }) => (
 
 function App() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-  const [selectedCity, setSelectedCity] = useState('thane');
+  const [selectedCity, setSelectedCity] = useState('central-delhi');
 
   return (
     <CacheProvider value={emotionCache}>

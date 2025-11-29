@@ -1,8 +1,9 @@
 import { cn } from "@/lib/utils";
 
-const formatCityName = (city: string) => {
-  return city.charAt(0).toUpperCase() + city.slice(1);
+const formatLocationName = (name: string) => {
+  return name;
 };
+
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   ChevronDown,
@@ -19,7 +20,7 @@ import {
   Siren,
 } from "lucide-react";
 import { useState } from "react";
-import { useCity } from "@/contexts/CityContext";
+import { useCity, LocationOption } from "@/contexts/CityContext";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -45,14 +46,9 @@ const navItems: NavItem[] = [
   { icon: Settings, label: "SETTINGS", path: "/settings" },
 ];
 
-const denseAreas = [
-  "thane",
-  "borivali",
-  "kharghar",
-  "pune",
-  "nashik",
-  "panvel"
-] as const;
+interface CategoryExpandState {
+  [key: string]: boolean;
+}
 
 const alertTypes = [
   { type: "Critical", color: "bg-red-500", severity: "red" },
@@ -63,12 +59,30 @@ const alertTypes = [
 export function Sidebar({ isOpen, onToggle }: SidebarProps) {
   const location = useLocation();
   const navigate = useNavigate();
-  const [isAreasExpanded, setIsAreasExpanded] = useState(true);
-  const { selectedCity, setSelectedCity } = useCity();
+  const [isLocationExpanded, setIsLocationExpanded] = useState(true);
+  const { selectedCity, setSelectedCity, locationCategories } = useCity();
   const [isParkingExpanded, setIsParkingExpanded] = useState(true);
+  const [expandedCategories, setExpandedCategories] = useState<CategoryExpandState>({});
 
   const handleAlertTypeClick = (severity: string) => {
     navigate(`/alerts?type=${severity}`);
+  };
+
+  const toggleCategory = (categoryId: string) => {
+    setExpandedCategories(prev => ({
+      ...prev,
+      [categoryId]: !prev[categoryId]
+    }));
+  };
+
+  const getSelectedLocationLabel = () => {
+    for (const category of locationCategories) {
+      if (category.children) {
+        const found = category.children.find(child => child.id === selectedCity);
+        if (found) return found.label;
+      }
+    }
+    return 'Select Location';
   };
 
   return (
@@ -90,32 +104,54 @@ export function Sidebar({ isOpen, onToggle }: SidebarProps) {
           {/* Location Selection */}
           <div className="p-3 border-b border-white/10">
             <button
-              onClick={() => setIsAreasExpanded(!isAreasExpanded)}
-              className="flex items-center justify-between w-full text-sm font-medium"
+              onClick={() => setIsLocationExpanded(!isLocationExpanded)}
+              className="flex items-center justify-between w-full text-sm font-medium hover:bg-white/5 rounded px-2 py-1 transition-colors"
             >
               <div className="flex items-center gap-2">
                 <MapPin className="h-4 w-4" />
-                <span>Large Metropolitan Area</span>
+                <span className="truncate">{getSelectedLocationLabel()}</span>
               </div>
               <ChevronDown className={cn(
-                "h-4 w-4 transition-transform",
-                isAreasExpanded && "transform rotate-180"
+                "h-4 w-4 transition-transform flex-shrink-0",
+                isLocationExpanded && "transform rotate-180"
               )} />
             </button>
             
-            {isAreasExpanded && (
-              <div className="mt-2 ml-6 space-y-0.5">
-                {denseAreas.map((area) => (
-                  <div
-                    key={area}
-                    className={cn(
-                      "flex items-center gap-2 px-2 py-1 rounded cursor-pointer hover:bg-white/10",
-                      selectedCity === area && "bg-white/10"
+            {isLocationExpanded && (
+              <div className="mt-2 space-y-1 max-h-[400px] overflow-y-auto scrollbar-thin scrollbar-thumb-white/20 scrollbar-track-transparent">
+                {locationCategories.map((category) => (
+                  <div key={category.id} className="space-y-0.5">
+                    <button
+                      onClick={() => toggleCategory(category.id)}
+                      className="flex items-center justify-between w-full text-sm font-medium hover:bg-white/10 rounded px-2 py-1.5 transition-colors"
+                    >
+                      <span className="text-xs">{category.label}</span>
+                      <ChevronRight className={cn(
+                        "h-3 w-3 transition-transform flex-shrink-0",
+                        expandedCategories[category.id] && "transform rotate-90"
+                      )} />
+                    </button>
+                    
+                    {expandedCategories[category.id] && category.children && (
+                      <div className="ml-4 space-y-0.5">
+                        {category.children.map((location) => (
+                          <div
+                            key={location.id}
+                            className={cn(
+                              "flex items-center gap-2 px-2 py-1 rounded cursor-pointer hover:bg-white/10 transition-colors",
+                              selectedCity === location.id && "bg-white/20"
+                            )}
+                            onClick={() => setSelectedCity(location.id)}
+                          >
+                            <div className={cn(
+                              "h-1.5 w-1.5 rounded-full",
+                              selectedCity === location.id ? "bg-white" : "bg-white/30"
+                            )} />
+                            <span className="text-xs">{location.label}</span>
+                          </div>
+                        ))}
+                      </div>
                     )}
-                    onClick={() => setSelectedCity(area)}
-                  >
-                    <ChevronRight className="h-3 w-3" />
-                    <span className="text-sm">{formatCityName(area)}</span>
                   </div>
                 ))}
               </div>
