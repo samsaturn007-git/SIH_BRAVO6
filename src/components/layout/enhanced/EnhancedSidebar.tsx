@@ -50,10 +50,7 @@ const StyledDrawer = styled(Drawer, {
     backdropFilter: 'blur(24px)',
     borderRight: '1px solid rgba(255, 255, 255, 0.15)',
     borderRadius: '0 16px 16px 0',
-    transition: theme.transitions.create(['width', 'transform'], {
-      easing: theme.transitions.easing.easeInOut,
-      duration: theme.transitions.duration.standard,
-    }),
+    transition: 'width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
     overflowX: 'hidden',
     overflowY: 'auto',
     display: 'flex',
@@ -63,8 +60,9 @@ const StyledDrawer = styled(Drawer, {
     left: 0,
     top: 0,
     boxShadow: '0 8px 32px rgba(108, 93, 211, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+    willChange: 'width, transform',
     
-    // Enhanced glass morphism effect
+    // Enhanced glass morphism effect with animation
     '&::before': {
       content: '""',
       position: 'absolute',
@@ -82,9 +80,14 @@ const StyledDrawer = styled(Drawer, {
         )
       `,
       zIndex: -2,
+      transition: 'opacity 0.3s ease',
     },
     
-    // Floating orbs for depth
+    '&:hover::before': {
+      opacity: 0.95,
+    },
+    
+    // Floating orbs for depth with faster animation
     '&::after': {
       content: '""',
       position: 'absolute',
@@ -95,8 +98,9 @@ const StyledDrawer = styled(Drawer, {
       background: 'radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 70%)',
       borderRadius: '50%',
       filter: 'blur(16px)',
-      animation: 'float 8s ease-in-out infinite',
+      animation: 'float 6s ease-in-out infinite',
       zIndex: -1,
+      willChange: 'transform',
     },
     
     // Additional floating elements
@@ -117,13 +121,16 @@ const StyledDrawer = styled(Drawer, {
   
   '@keyframes float': {
     '0%, 100%': {
-      transform: 'translateY(0px) translateX(0px)',
+      transform: 'translateY(0px) translateX(0px) scale(1)',
+      opacity: 0.8,
     },
     '33%': {
-      transform: 'translateY(-15px) translateX(5px)',
+      transform: 'translateY(-15px) translateX(5px) scale(1.05)',
+      opacity: 1,
     },
     '66%': {
-      transform: 'translateY(10px) translateX(-3px)',
+      transform: 'translateY(10px) translateX(-3px) scale(0.95)',
+      opacity: 0.9,
     },
   },
 }));

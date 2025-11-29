@@ -24,7 +24,8 @@ const StyledListItemButton = styled(ListItemButton, {
   justifyContent: collapsed ? 'center' : 'flex-start',
   alignItems: 'center',
   position: 'relative',
-  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+  willChange: 'transform, background-color, border-color',
   backgroundColor: active 
     ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.12) 100%)' 
     : 'transparent',
@@ -55,10 +56,13 @@ const StyledListItemButton = styled(ListItemButton, {
     backgroundColor: active 
       ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.16) 100%)'
       : 'rgba(255, 255, 255, 0.08)',
-    transform: collapsed ? 'scale(1.08)' : 'translateX(4px)',
+    transform: collapsed ? 'scale(1.12) translateY(-1px)' : 'translateX(6px) translateY(-1px)',
     border: '1px solid rgba(255, 255, 255, 0.15)',
     backdropFilter: 'blur(8px)',
-    boxShadow: '0 6px 20px rgba(108, 93, 211, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+    boxShadow: '0 8px 24px rgba(108, 93, 211, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+    '& svg': {
+      transform: 'scale(1.1) rotate(5deg)',
+    },
     
     '&::before': {
       background: 'linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.9) 100%)',
@@ -67,7 +71,8 @@ const StyledListItemButton = styled(ListItemButton, {
   },
   
   '&:active': {
-    transform: collapsed ? 'scale(1.02)' : 'translateX(2px)',
+    transform: collapsed ? 'scale(0.98)' : 'translateX(3px)',
+    transition: 'all 0.1s cubic-bezier(0.4, 0, 0.2, 1)',
   },
 }));
 
@@ -88,7 +93,8 @@ const StyledListItemIcon = styled(ListItemIcon, {
     filter: active 
       ? 'drop-shadow(0 2px 4px rgba(255, 255, 255, 0.3))' 
       : 'none',
-    transition: 'all 0.3s ease',
+    transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+    willChange: 'transform',
   },
 }));
 

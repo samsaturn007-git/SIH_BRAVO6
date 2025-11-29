@@ -60,16 +60,22 @@ const AlertList = styled(List)(({ theme }) => ({
 const AlertItem = styled(ListItemButton)<{ alertseverity: string }>(({ alertseverity }) => ({
   borderRadius: '8px',
   padding: '8px 12px',
-  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
   position: 'relative',
   border: '1px solid transparent',
   backdropFilter: 'blur(4px)',
+  willChange: 'transform, background-color, border-color',
   
   '&:hover': {
-    backgroundColor: 'rgba(255, 255, 255, 0.08)',
-    border: '1px solid rgba(255, 255, 255, 0.15)',
-    transform: 'translateX(2px)',
-    boxShadow: '0 4px 12px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+    backgroundColor: 'rgba(255, 255, 255, 0.12)',
+    border: '1px solid rgba(255, 255, 255, 0.2)',
+    transform: 'translateX(4px) translateY(-1px)',
+    boxShadow: '0 6px 16px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+  },
+  
+  '&:active': {
+    transform: 'translateX(2px) scale(0.98)',
+    transition: 'all 0.1s cubic-bezier(0.4, 0, 0.2, 1)',
   },
   
   '&::before': {
@@ -91,13 +97,14 @@ const AlertItem = styled(ListItemButton)<{ alertseverity: string }>(({ alertseve
   },
   
   '&:hover::before': {
-    width: '3px',
+    width: '4px',
+    height: '70%',
     opacity: 1,
     boxShadow: alertseverity === 'critical' 
-      ? '0 0 8px #ff4757'
+      ? '0 0 12px #ff4757'
       : alertseverity === 'warning'
-      ? '0 0 8px #ffa726'
-      : '0 0 8px #66bb6a',
+      ? '0 0 12px #ffa726'
+      : '0 0 12px #66bb6a',
   },
 }));
 

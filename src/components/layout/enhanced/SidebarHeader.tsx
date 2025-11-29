@@ -7,6 +7,11 @@ const HeaderContainer = styled(Box)(({ theme }) => ({
   background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%)',
   backdropFilter: 'blur(8px)',
   position: 'relative',
+  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  
+  '&:hover': {
+    background: 'linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%)',
+  },
   
   '&::before': {
     content: '""',
@@ -43,6 +48,21 @@ const LogoAvatar = styled(Avatar)(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
+  cursor: 'pointer',
+  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  willChange: 'transform',
+  
+  '&:hover': {
+    transform: 'scale(1.1) rotate(5deg)',
+    boxShadow: `
+      0 8px 24px rgba(34, 197, 94, 0.4),
+      inset 0 1px 0 rgba(255, 255, 255, 0.3)
+    `,
+  },
+  
+  '&:active': {
+    transform: 'scale(0.95)',
+  },
   
   '&::after': {
     content: '""',
@@ -54,7 +74,8 @@ const LogoAvatar = styled(Avatar)(({ theme }) => ({
     background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
     borderRadius: '50%',
     border: '2px solid rgba(255, 255, 255, 0.9)',
-    animation: 'environmentalPulse 3s infinite',
+    animation: 'environmentalPulse 2s infinite',
+    willChange: 'transform, opacity',
   },
   
   '&::before': {
@@ -92,6 +113,13 @@ const BrandText = styled(Typography)({
   WebkitBackgroundClip: 'text',
   WebkitTextFillColor: 'transparent',
   backgroundClip: 'text',
+  transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+  cursor: 'pointer',
+  
+  '&:hover': {
+    letterSpacing: '0.8px',
+    transform: 'translateX(2px)',
+  },
 });
 
 const SubtitleText = styled(Typography)({
@@ -117,14 +145,17 @@ const StatusDot = styled(Box)({
   height: '6px',
   borderRadius: '50%',
   background: '#10B981',
-  animation: 'glow 2s ease-in-out infinite alternate',
+  animation: 'glow 1.5s ease-in-out infinite alternate',
+  willChange: 'box-shadow',
   
   '@keyframes glow': {
     from: {
       boxShadow: '0 0 5px #10B981',
+      transform: 'scale(1)',
     },
     to: {
       boxShadow: '0 0 10px #10B981, 0 0 15px #10B981',
+      transform: 'scale(1.2)',
     },
   },
 });

@@ -49,16 +49,22 @@ const SelectorContainer = styled(Box)(({ theme }) => ({
 const HeaderButton = styled(ListItemButton)({
   borderRadius: '8px',
   padding: '12px',
-  transition: 'background-color 0.2s ease-in-out',
+  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
   '&:hover': {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    transform: 'translateX(2px)',
+    boxShadow: '0 4px 12px rgba(108, 93, 211, 0.15)',
+  },
+  '&:active': {
+    transform: 'scale(0.98)',
   },
 });
 
 const ExpandIcon = styled(ExpandMoreIcon)<{ expanded: boolean }>(({ expanded }) => ({
   color: 'rgba(255, 255, 255, 0.8)',
-  transition: 'transform 0.3s ease',
+  transition: 'transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
   transform: expanded ? 'rotate(180deg)' : 'rotate(0deg)',
+  willChange: 'transform',
 }));
 
 const CityList = styled(List)(({ theme }) => ({
@@ -71,8 +77,14 @@ const CategoryItem = styled(ListItemButton)({
   margin: '4px 0',
   padding: '10px 12px',
   backgroundColor: 'transparent',
+  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
   '&:hover': {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    transform: 'translateX(3px)',
+    boxShadow: '0 2px 8px rgba(108, 93, 211, 0.1)',
+  },
+  '&:active': {
+    transform: 'scale(0.98)',
   },
 });
 
@@ -81,8 +93,14 @@ const CityItem = styled(ListItemButton)<{ selected?: boolean }>(({ theme, select
   margin: '2px 0',
   padding: '6px 12px 6px 24px',
   backgroundColor: selected ? 'rgba(255, 255, 255, 0.15)' : 'transparent',
+  transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
   '&:hover': {
-    backgroundColor: selected ? 'rgba(255, 255, 255, 0.18)' : 'rgba(255, 255, 255, 0.08)',
+    backgroundColor: selected ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.12)',
+    transform: 'translateX(4px)',
+    boxShadow: '0 2px 8px rgba(108, 93, 211, 0.12)',
+  },
+  '&:active': {
+    transform: 'scale(0.98) translateX(2px)',
   },
 }));
 
@@ -171,7 +189,7 @@ export function LocationSelector({ selectedCity, onCitySelect, isCollapsed = fal
         <ExpandIcon expanded={isExpanded} />
       </HeaderButton>
       
-      <Collapse in={isExpanded} timeout={300}>
+      <Collapse in={isExpanded} timeout={250}>
         <Box sx={{ maxHeight: '400px', overflowY: 'auto', overflowX: 'hidden' }}>
           <CityList>
             {locationCategories.map((category) => (
@@ -188,12 +206,13 @@ export function LocationSelector({ selectedCity, onCitySelect, isCollapsed = fal
                       color: 'rgba(255, 255, 255, 0.7)',
                       fontSize: '18px',
                       transform: expandedCategories[category.id] ? 'rotate(90deg)' : 'rotate(0deg)',
-                      transition: 'transform 0.3s ease'
+                      transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+                      willChange: 'transform'
                     }} 
                   />
                 </CategoryItem>
                 
-                <Collapse in={expandedCategories[category.id]} timeout={200}>
+                <Collapse in={expandedCategories[category.id]} timeout={200} unmountOnExit>
                   <List sx={{ pl: 1 }}>
                     {category.children?.map((location) => (
                       <CityItem
