@@ -7,6 +7,7 @@ interface AuthContextType {
   loading: boolean;
   error: string | null;
   login: (email: string, password: string, rememberMe?: boolean) => Promise<void>;
+  signInWithGoogle: (rememberMe?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   signup: (email: string, password: string, name: string) => Promise<void>;
   updateUser: (data: Partial<User>) => Promise<void>;
@@ -52,6 +53,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(userData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Invalid email or password');
+      throw err;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const signInWithGoogle = async (rememberMe: boolean = false) => {
+    try {
+      setLoading(true);
+      setError(null);
+      await authService.signInWithGoogle(rememberMe);
+      // User will be redirected, so no need to set user here
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to sign in with Google');
       throw err;
     } finally {
       setLoading(false);
@@ -106,6 +121,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loading,
     error,
     login,
+    signInWithGoogle,
     logout,
     signup,
     updateUser

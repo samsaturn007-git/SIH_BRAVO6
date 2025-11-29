@@ -69,6 +69,30 @@ export const authService = {
     }
   },
 
+  async signInWithGoogle(rememberMe: boolean = false): Promise<void> {
+    try {
+      // Set the remember me preference BEFORE login
+      setRememberMe(rememberMe);
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/dashboard`,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'consent',
+          },
+        },
+      });
+
+      if (error) throw error;
+      // The actual sign-in happens via redirect, so we don't return a user here
+    } catch (error) {
+      console.error('Google sign-in error:', error);
+      throw error;
+    }
+  },
+
   async login({ email, password }: UserCredentials, rememberMe: boolean = false): Promise<User> {
     try {
       // Set the remember me preference BEFORE login
@@ -109,10 +133,18 @@ export const authService = {
       
       if (error || !user) return null;
 
+      // Handle both email/password and OAuth users
+      const displayName = 
+        user.user_metadata?.display_name || 
+        user.user_metadata?.full_name || 
+        user.user_metadata?.name ||
+        user.email?.split('@')[0] || 
+        'User';
+
       return {
         id: user.id,
         email: user.email!,
-        displayName: user.user_metadata?.display_name || user.email?.split('@')[0] || 'User',
+        displayName: displayName,
         preferences: user.user_metadata?.preferences || { notifications: true },
         createdAt: new Date(user.created_at)
       };
@@ -139,10 +171,18 @@ export const authService = {
   onAuthStateChange(callback: (user: User | null) => void) {
     return supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
+        // Handle both email/password and OAuth users
+        const displayName = 
+          session.user.user_metadata?.display_name || 
+          session.user.user_metadata?.full_name || 
+          session.user.user_metadata?.name ||
+          session.user.email?.split('@')[0] || 
+          'User';
+
         const user: User = {
           id: session.user.id,
           email: session.user.email!,
-          displayName: session.user.user_metadata?.display_name || session.user.email?.split('@')[0] || 'User',
+          displayName: displayName,
           preferences: session.user.user_metadata?.preferences || { notifications: true },
           createdAt: new Date(session.user.created_at)
         };
