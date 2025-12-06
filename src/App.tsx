@@ -10,6 +10,7 @@ import { ResetPasswordPage } from "./pages/ResetPasswordPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { HazardsPage } from "./pages/HazardsPage";
 import { CityUpdatesPage } from "./pages/CityUpdatesPage";
+import { SourceIdentificationPage } from "./pages/SourceIdentificationPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { CityProvider } from "./contexts/CityContext";
@@ -33,6 +34,16 @@ function App() {
             <Route path="/" element={<Navigate to="/login" replace />} />
             
             {/* Protected routes */}
+            <Route
+              path="/source-identification"
+              element={
+                <ProtectedRoute>
+                  <Layout>
+                    <SourceIdentificationPage />
+                  </Layout>
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="/dashboard"
               element={

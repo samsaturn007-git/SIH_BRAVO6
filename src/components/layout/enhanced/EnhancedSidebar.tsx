@@ -1,28 +1,25 @@
-import React, { useState } from 'react';
 import { 
   Drawer, 
   Box, 
   List, 
-  IconButton, 
-  Tooltip,
-  Divider,
   useMediaQuery,
   useTheme as useMuiTheme
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
-import { useLocation } from 'react-router-dom';
+
 
 // Icons
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
-import VideocamOutlinedIcon from '@mui/icons-material/VideocamOutlined';
-import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
-import BusinessOutlinedIcon from '@mui/icons-material/BusinessOutlined';
-import AnalyticsOutlinedIcon from '@mui/icons-material/AnalyticsOutlined';
-import WarningAmberOutlinedIcon from '@mui/icons-material/WarningAmberOutlined';
-import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 
-import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
+import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
+
+import AnalyticsOutlinedIcon from '@mui/icons-material/AnalyticsOutlined';
+
+import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
+
+
 
 // Components
 import { SidebarHeader } from './SidebarHeader';
@@ -37,7 +34,7 @@ import { Theme } from '@mui/material/styles';
 
 const StyledDrawer = styled(Drawer, {
   shouldForwardProp: (prop: string) => prop !== 'collapsed',
-})<{ collapsed?: boolean }>(({ theme, collapsed }: { theme: Theme, collapsed?: boolean }) => ({
+})<{ collapsed?: boolean }>(({ collapsed }: { theme: Theme, collapsed?: boolean }) => ({
   width: collapsed ? COLLAPSED_WIDTH : DRAWER_WIDTH,
   flexShrink: 0,
   position: 'fixed',
@@ -153,22 +150,6 @@ const NavigationSection = styled(Box)({
   alignItems: 'center',
 });
 
-
-
-const MobileBackdrop = styled(Box)(({ theme }: { theme: Theme }) => ({
-  position: 'fixed',
-  top: 0,
-  left: 0,
-  right: 0,
-  bottom: 0,
-  background: 'rgba(0, 0, 0, 0.5)',
-  backdropFilter: 'blur(4px)',
-  zIndex: 1200,
-  [theme.breakpoints.up('md')]: {
-    display: 'none',
-  },
-}));
-
 interface EnhancedSidebarProps {
   isOpen: boolean;
   onToggle: () => void;
@@ -178,6 +159,11 @@ interface EnhancedSidebarProps {
 }
 
 const navigationItems = [
+  { 
+    icon: <FingerprintOutlinedIcon />, 
+    label: 'Source Identification', 
+    path: '/source-identification'
+  },
   { 
     icon: <DashboardOutlinedIcon />, 
     label: 'Dashboard', 
@@ -208,7 +194,6 @@ const navigationItems = [
 export function EnhancedSidebar({ isOpen, onToggle, selectedCity, onCitySelect, isCollapsed = false }: EnhancedSidebarProps) {
   const muiTheme = useMuiTheme();
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
-  const location = useLocation();
 
   const handleMobileClose = () => {
     if (isMobile) {
