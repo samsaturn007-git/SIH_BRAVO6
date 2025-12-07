@@ -105,6 +105,155 @@ export const fetchDataCenterReading = async (
 
 // Fetch all data centers' readings
 export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
+  // Try to fetch real CPCB RSS feed first. If that fails (network/CORS),
+  // optionally fall back to a configured backup API (e.g. Google) and
+  // finally fall back to the simulated data generator.
+  const CPCB_RSS_URL = 'https://airquality.cpcb.gov.in/caaqms/rss_feed';
+  const BACKUP_API = import.meta.env.VITE_AIR_QUALITY_BACKUP_API || '';
+
+  // Helper: parse RSS XML into a list of items
+  const parseRSS = (xmlText: string) => {
+    try {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(xmlText, 'application/xml');
+      const items = Array.from(doc.querySelectorAll('item'));
+      return items.map(item => {
+        const title = item.querySelector('title')?.textContent || '';
+        const description = item.querySelector('description')?.textContent || '';
+        const pubDate = item.querySelector('pubDate')?.textContent || '';
+        return { title, description, pubDate };
+      });
+    } catch (e) {
+      return [] as Array<{title:string;description:string;pubDate:string}>;
+    }
+  };
+
+  // Helper: try to extract pollutant values from a freeform description
+  const extractPollutants = (text: string) => {
+    const getVal = (re: RegExp) => {
+      const m = re.exec(text);
+      return m ? Number(m[1]) : NaN;
+    };
+    const pm25 = getVal(/pm2\.?5[:\s]*([0-9]+\.?[0-9]*)/i);
+    const pm10 = getVal(/pm10[:\s]*([0-9]+\.?[0-9]*)/i);
+    const no2 = getVal(/no2[:\s]*([0-9]+\.?[0-9]*)/i);
+    const so2 = getVal(/so2[:\s]*([0-9]+\.?[0-9]*)/i);
+    const o3 = getVal(/o3[:\s]*([0-9]+\.?[0-9]*)/i);
+    const co = getVal(/co[:\s]*([0-9]+\.?[0-9]*)/i);
+    return { pm25: Number.isFinite(pm25) ? pm25 : 0,
+             pm10: Number.isFinite(pm10) ? pm10 : 0,
+             no2: Number.isFinite(no2) ? no2 : 0,
+             so2: Number.isFinite(so2) ? so2 : 0,
+             o3: Number.isFinite(o3) ? o3 : 0,
+             co: Number.isFinite(co) ? co : 0 };
+  };
+
+  // Attempt CPCB RSS fetch
+  try {
+    const resp = await fetch(CPCB_RSS_URL, { headers: { accept: 'application/xml' } });
+    if (resp.ok) {
+      const xml = await resp.text();
+      const items = parseRSS(xml);
+
+      // Map RSS items to data centers by name or district
+      const mapped = CPCB_DATA_CENTERS.map(center => {
+        const match = items.find(it =>
+          it.title.toLowerCase().includes(center.name.toLowerCase()) ||
+          it.title.toLowerCase().includes(center.district.toLowerCase()) ||
+          it.description.toLowerCase().includes(center.name.toLowerCase())
+        );
+
+        if (match) {
+          const pollutants = extractPollutants(match.description + ' ' + match.title);
+          // Derive a simple AQI proxy from PM2.5 if available, otherwise use PM10
+          const aqiProxy = pollutants.pm25 ? Math.round(pollutants.pm25 * 2) : Math.round(pollutants.pm10 * 1.2 || 100);
+          // Build a DataCenterReading
+          return {
+            center,
+            aqi: Math.max(0, Math.min(500, aqiProxy)),
+            category: '',
+            pollutants: {
+              pm25: pollutants.pm25,
+              pm10: pollutants.pm10,
+              no2: pollutants.no2,
+              so2: pollutants.so2,
+              o3: pollutants.o3,
+              co: pollutants.co
+            },
+            temperature: 20,
+            humidity: 50,
+            windSpeed: 3,
+            windDirection: 0,
+            timestamp: match.pubDate ? new Date(match.pubDate) : new Date(),
+            trend: 'stable' as DataCenterReading['trend']
+          } as DataCenterReading;
+        }
+
+        // If no matching item, leave to simulated generator
+        return null;
+      });
+
+      const available = mapped.filter(Boolean) as DataCenterReading[];
+      // For centers not present in RSS, simulate with existing generator
+      const missing = CPCB_DATA_CENTERS.filter(c => !available.find(a => a.center.id === c.id));
+      const simulated = await Promise.all(missing.map(m => fetchDataCenterReading(m.id)));
+      return [...available, ...simulated];
+    }
+  } catch (e) {
+    // swallow and try backup
+    // console.warn('CPCB RSS fetch failed, trying backup', e);
+  }
+
+  // Try backup API (configurable). The backup API is expected to return
+  // a JSON array of stations with id/name/district and pollutant measurements.
+  if (BACKUP_API) {
+    try {
+      const resp = await fetch(BACKUP_API, { headers: { accept: 'application/json' } });
+      if (resp.ok) {
+        const json = await resp.json();
+        if (Array.isArray(json)) {
+          const mapped = CPCB_DATA_CENTERS.map(center => {
+            const found = json.find((s: any) =>
+              (s.id && s.id === center.id) ||
+              (s.name && s.name.toLowerCase().includes(center.name.toLowerCase())) ||
+              (s.district && s.district.toLowerCase().includes(center.district.toLowerCase()))
+            );
+            if (found) {
+              const pm25 = Number(found.pm25 || found.pm2_5 || 0);
+              const pm10 = Number(found.pm10 || 0);
+              const no2 = Number(found.no2 || 0);
+              const so2 = Number(found.so2 || 0);
+              const o3 = Number(found.o3 || 0);
+              const co = Number(found.co || 0);
+              const aqiProxy = pm25 ? Math.round(pm25 * 2) : Math.round(pm10 * 1.2 || 100);
+              return {
+                center,
+                aqi: Math.max(0, Math.min(500, aqiProxy)),
+                category: '',
+                pollutants: { pm25, pm10, no2, so2, o3, co },
+                temperature: found.temperature || 20,
+                humidity: found.humidity || 50,
+                windSpeed: found.windSpeed || 3,
+                windDirection: found.windDirection || 0,
+                timestamp: found.timestamp ? new Date(found.timestamp) : new Date(),
+                trend: 'stable' as DataCenterReading['trend']
+              } as DataCenterReading;
+            }
+            return null;
+          });
+
+          const available = mapped.filter(Boolean) as DataCenterReading[];
+          const missing = CPCB_DATA_CENTERS.filter(c => !available.find(a => a.center.id === c.id));
+          const simulated = await Promise.all(missing.map(m => fetchDataCenterReading(m.id)));
+          return [...available, ...simulated];
+        }
+      }
+    } catch (e) {
+      // ignore and fall back to simulation
+    }
+  }
+
+  // Final fallback: use simulated generator
   const readings = await Promise.all(
     CPCB_DATA_CENTERS.map(center => fetchDataCenterReading(center.id))
   );
