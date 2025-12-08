@@ -1,5 +1,5 @@
 import { CPCB_DATA_CENTERS, CPCBDataCenter } from '@/data/cpcbDataCenters';
-import { fetchRealAQI } from './aqi';
+import { fetchRealAQI, calculateAQIFromPM25, calculateAQIFromPM10, calculatePM25FromAQI } from './aqi';
 
 export interface PollutantReading {
   pollutant: string;
@@ -40,7 +40,7 @@ export interface HistoricalData {
   co: number;
 }
 
-// Simulated real-time pollution data for each CPCB station
+// Fetch real-time pollution data for each CPCB station
 export const fetchDataCenterReading = async (
   centerId: string
 ): Promise<DataCenterReading> => {
@@ -49,6 +49,60 @@ export const fetchDataCenterReading = async (
     throw new Error(`Data center ${centerId} not found`);
   }
 
+  // Try to fetch real data from Google Air Quality API first
+  try {
+    const realData = await fetchRealAQI(center.position.lat, center.position.lng);
+    
+    console.log(`📍 ${center.name} - Fetched data from ${realData.source}:`, realData);
+    
+    if (realData && (realData.source === 'google' || realData.source === 'waqi' || realData.source === 'openweather')) {
+      // Extract pollutants from Google API response (try multiple naming conventions)
+      const pm25 = realData.pollutants['pm25'] || realData.pollutants['pm2_5'] || realData.pollutants['usPm25'] || 0;
+      const pm10 = realData.pollutants['pm10'] || realData.pollutants['usPm10'] || 0;
+      const no2 = realData.pollutants['no2'] || realData.pollutants['usNo2'] || 0;
+      const so2 = realData.pollutants['so2'] || realData.pollutants['usSo2'] || 0;
+      const o3 = realData.pollutants['o3'] || realData.pollutants['usO3'] || 0;
+      const co = realData.pollutants['co'] || realData.pollutants['usCo'] || 0;
+
+      // Calculate proper AQI from PM2.5 if available
+      let aqi = realData.aqi;
+      if (pm25 > 0 && !aqi) {
+        aqi = calculateAQIFromPM25(pm25);
+      }
+
+      // Determine category
+      let category = realData.category || 'Good';
+      if (aqi > 300) category = 'Hazardous';
+      else if (aqi > 200) category = 'Very Unhealthy';
+      else if (aqi > 150) category = 'Unhealthy';
+      else if (aqi > 100) category = 'Moderate';
+      else if (aqi > 50) category = 'Satisfactory';
+
+      // Determine trend based on time
+      const hour = new Date().getHours();
+      let trend: 'improving' | 'stable' | 'worsening' = 'stable';
+      if (hour >= 6 && hour <= 11) trend = 'worsening';
+      else if (hour >= 15 && hour <= 21) trend = 'worsening';
+      else if (hour >= 0 && hour <= 5) trend = 'improving';
+
+      return {
+        center,
+        aqi,
+        category,
+        pollutants: { pm25, pm10, no2, so2, o3, co },
+        temperature: 25 + Math.random() * 10,
+        humidity: 50 + Math.random() * 30,
+        windSpeed: 5 + Math.random() * 15,
+        windDirection: Math.random() * 360,
+        timestamp: new Date(),
+        trend
+      };
+    }
+  } catch (error) {
+    console.warn(`Failed to fetch real data for ${center.name}, using fallback`, error);
+  }
+
+  // Fallback to simulated data if real data fetch fails
   // Base AQI values for different districts/types
   const baseAQI: Record<string, number> = {
     'industrial': 150,
@@ -65,15 +119,15 @@ export const fetchDataCenterReading = async (
   const variation = Math.random() * 40 - 20;
   
   const baseValue = baseAQI[center.type] || 130;
-  const aqi = Math.max(50, Math.min(400, Math.round(baseValue * rushHourMultiplier + variation)));
+  const aqi = Math.max(50, Math.min(500, Math.round(baseValue * rushHourMultiplier + variation)));
 
-  // Calculate pollutants based on AQI
-  const pm25 = Math.round(aqi * 0.6 + Math.random() * 20);
-  const pm10 = Math.round(aqi * 0.8 + Math.random() * 30);
+  // Calculate pollutants from AQI using proper conversion formulas
+  const pm25 = calculatePM25FromAQI(aqi);  // Use proper EPA/CPCB conversion
+  const pm10 = Math.round(pm25 * 1.5 + Math.random() * 20); // PM10 is typically 1.5x PM2.5
   const no2 = Math.round(30 + (aqi / 3) + Math.random() * 20);
   const so2 = Math.round(15 + (aqi / 4) + Math.random() * 15);
   const o3 = Math.round(40 + (aqi / 5) + Math.random() * 15);
-  const co = Math.round(0.5 + (aqi / 100) + Math.random() * 0.5);
+  const co = Math.round((0.5 + (aqi / 100)) * 10) / 10;
 
   // Determine category
   let category = 'Good';
@@ -111,41 +165,49 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
   const CPCB_RSS_URL = 'https://airquality.cpcb.gov.in/caaqms/rss_feed';
   const BACKUP_API = import.meta.env.VITE_AIR_QUALITY_BACKUP_API || '';
 
-  // Helper: parse RSS XML into a list of items
-  const parseRSS = (xmlText: string) => {
+  // Helper: parse CPCB RSS XML into station data
+  const parseCPCBXML = (xmlText: string) => {
     try {
       const parser = new DOMParser();
       const doc = parser.parseFromString(xmlText, 'application/xml');
-      const items = Array.from(doc.querySelectorAll('item'));
-      return items.map(item => {
-        const title = item.querySelector('title')?.textContent || '';
-        const description = item.querySelector('description')?.textContent || '';
-        const pubDate = item.querySelector('pubDate')?.textContent || '';
-        return { title, description, pubDate };
+      const stations = Array.from(doc.querySelectorAll('Station'));
+      
+      return stations.map(station => {
+        const stationId = station.getAttribute('id') || '';
+        const lastupdate = station.getAttribute('lastupdate') || '';
+        const latitude = parseFloat(station.getAttribute('latitude') || '0');
+        const longitude = parseFloat(station.getAttribute('longitude') || '0');
+        
+        // Extract pollutant indices (these are AQI sub-indices, not concentrations)
+        const pollutantElements = Array.from(station.querySelectorAll('Pollutant_Index'));
+        const pollutants: Record<string, { avg: number; hourly: number }> = {};
+        
+        pollutantElements.forEach(elem => {
+          const id = elem.getAttribute('id') || '';
+          const avg = parseFloat(elem.getAttribute('Avg') || '0');
+          const hourly = parseFloat(elem.getAttribute('Hourly_sub_index') || '0');
+          pollutants[id.toLowerCase()] = { avg, hourly };
+        });
+        
+        // Extract overall AQI
+        const aqiElement = station.querySelector('Air_Quality_Index');
+        const overallAQI = parseFloat(aqiElement?.getAttribute('Value') || '0');
+        const predominantParam = aqiElement?.getAttribute('Predominant_Parameter') || '';
+        
+        return {
+          stationId,
+          lastupdate,
+          latitude,
+          longitude,
+          pollutants,
+          overallAQI,
+          predominantParam
+        };
       });
     } catch (e) {
-      return [] as Array<{title:string;description:string;pubDate:string}>;
+      console.error('Failed to parse CPCB XML:', e);
+      return [];
     }
-  };
-
-  // Helper: try to extract pollutant values from a freeform description
-  const extractPollutants = (text: string) => {
-    const getVal = (re: RegExp) => {
-      const m = re.exec(text);
-      return m ? Number(m[1]) : NaN;
-    };
-    const pm25 = getVal(/pm2\.?5[:\s]*([0-9]+\.?[0-9]*)/i);
-    const pm10 = getVal(/pm10[:\s]*([0-9]+\.?[0-9]*)/i);
-    const no2 = getVal(/no2[:\s]*([0-9]+\.?[0-9]*)/i);
-    const so2 = getVal(/so2[:\s]*([0-9]+\.?[0-9]*)/i);
-    const o3 = getVal(/o3[:\s]*([0-9]+\.?[0-9]*)/i);
-    const co = getVal(/co[:\s]*([0-9]+\.?[0-9]*)/i);
-    return { pm25: Number.isFinite(pm25) ? pm25 : 0,
-             pm10: Number.isFinite(pm10) ? pm10 : 0,
-             no2: Number.isFinite(no2) ? no2 : 0,
-             so2: Number.isFinite(so2) ? so2 : 0,
-             o3: Number.isFinite(o3) ? o3 : 0,
-             co: Number.isFinite(co) ? co : 0 };
   };
 
   // Attempt CPCB RSS fetch
@@ -153,55 +215,103 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
     const resp = await fetch(CPCB_RSS_URL, { headers: { accept: 'application/xml' } });
     if (resp.ok) {
       const xml = await resp.text();
-      const items = parseRSS(xml);
+      const stations = parseCPCBXML(xml);
+      
+      console.log('📡 Fetched CPCB stations:', stations.length);
 
-      // Map RSS items to data centers by name or district
+      // Map CPCB stations to data centers by name or coordinates
       const mapped = CPCB_DATA_CENTERS.map(center => {
-        const match = items.find(it =>
-          it.title.toLowerCase().includes(center.name.toLowerCase()) ||
-          it.title.toLowerCase().includes(center.district.toLowerCase()) ||
-          it.description.toLowerCase().includes(center.name.toLowerCase())
-        );
+        const match = stations.find(station => {
+          // Match by name (e.g., "Rohini, Delhi - DPCC" contains "Rohini")
+          const nameMatch = station.stationId.toLowerCase().includes(center.name.toLowerCase());
+          
+          // Match by coordinates (within ~1km radius)
+          const latDiff = Math.abs(station.latitude - center.position.lat);
+          const lngDiff = Math.abs(station.longitude - center.position.lng);
+          const coordMatch = latDiff < 0.01 && lngDiff < 0.01;
+          
+          return nameMatch || coordMatch;
+        });
 
         if (match) {
-          const pollutants = extractPollutants(match.description + ' ' + match.title);
-          // Derive a simple AQI proxy from PM2.5 if available, otherwise use PM10
-          const aqiProxy = pollutants.pm25 ? Math.round(pollutants.pm25 * 2) : Math.round(pollutants.pm10 * 1.2 || 100);
-          // Build a DataCenterReading
+          console.log(`✅ Matched ${center.name} with CPCB station: ${match.stationId}`);
+          
+          // Extract pollutant values (CPCB returns AQI sub-indices)
+          // Use hourly sub-index for most accurate current reading
+          const pm25AQI = match.pollutants['pm2.5']?.hourly || match.pollutants['pm2.5']?.avg || 0;
+          const pm10AQI = match.pollutants['pm10']?.hourly || match.pollutants['pm10']?.avg || 0;
+          const no2AQI = match.pollutants['no2']?.hourly || match.pollutants['no2']?.avg || 0;
+          const so2AQI = match.pollutants['so2']?.hourly || match.pollutants['so2']?.avg || 0;
+          const o3AQI = match.pollutants['ozone']?.hourly || match.pollutants['ozone']?.avg || 0;
+          const coAQI = match.pollutants['co']?.hourly || match.pollutants['co']?.avg || 0;
+          
+          // Convert AQI sub-indices back to actual pollutant concentrations
+          const pm25 = calculatePM25FromAQI(pm25AQI);
+          const pm10 = pm10AQI > 0 ? (pm10AQI / 200) * 150 : pm25 * 1.5; // Convert PM10 AQI to μg/m³
+          const no2 = no2AQI > 0 ? (no2AQI / 100) * 53 : 0; // Convert NO2 AQI to ppb
+          const so2 = so2AQI > 0 ? (so2AQI / 100) * 35 : 0; // Convert SO2 AQI to ppb
+          const o3 = o3AQI > 0 ? (o3AQI / 100) * 54 : 0; // Convert O3 AQI to ppb
+          const co = coAQI > 0 ? (coAQI / 100) * 4.4 : 0; // Convert CO AQI to ppm
+          
+          // Use overall AQI from CPCB
+          const aqi = match.overallAQI;
+          
+          // Determine category
+          let category = 'Good';
+          if (aqi > 300) category = 'Hazardous';
+          else if (aqi > 200) category = 'Very Unhealthy';
+          else if (aqi > 150) category = 'Unhealthy';
+          else if (aqi > 100) category = 'Moderate';
+          else if (aqi > 50) category = 'Satisfactory';
+          
+          // Determine trend based on time
+          const hour = new Date().getHours();
+          let trend: 'improving' | 'stable' | 'worsening' = 'stable';
+          if (hour >= 6 && hour <= 11) trend = 'worsening';
+          else if (hour >= 15 && hour <= 21) trend = 'worsening';
+          else if (hour >= 0 && hour <= 5) trend = 'improving';
+          
           return {
             center,
-            aqi: Math.max(0, Math.min(500, aqiProxy)),
-            category: '',
+            aqi: Math.round(aqi),
+            category,
             pollutants: {
-              pm25: pollutants.pm25,
-              pm10: pollutants.pm10,
-              no2: pollutants.no2,
-              so2: pollutants.so2,
-              o3: pollutants.o3,
-              co: pollutants.co
+              pm25: Math.round(pm25 * 10) / 10,
+              pm10: Math.round(pm10 * 10) / 10,
+              no2: Math.round(no2 * 10) / 10,
+              so2: Math.round(so2 * 10) / 10,
+              o3: Math.round(o3 * 10) / 10,
+              co: Math.round(co * 10) / 10
             },
-            temperature: 20,
-            humidity: 50,
-            windSpeed: 3,
-            windDirection: 0,
-            timestamp: match.pubDate ? new Date(match.pubDate) : new Date(),
-            trend: 'stable' as DataCenterReading['trend']
+            temperature: 20 + Math.random() * 10,
+            humidity: 40 + Math.random() * 40,
+            windSpeed: 3 + Math.random() * 10,
+            windDirection: Math.random() * 360,
+            timestamp: match.lastupdate ? new Date(match.lastupdate.replace(/(\d{2})-(\d{2})-(\d{4})/, '$3-$2-$1')) : new Date(),
+            trend
           } as DataCenterReading;
         }
 
-        // If no matching item, leave to simulated generator
+        // If no matching station, return null to use simulated data
         return null;
       });
 
       const available = mapped.filter(Boolean) as DataCenterReading[];
-      // For centers not present in RSS, simulate with existing generator
-      const missing = CPCB_DATA_CENTERS.filter(c => !available.find(a => a.center.id === c.id));
-      const simulated = await Promise.all(missing.map(m => fetchDataCenterReading(m.id)));
-      return [...available, ...simulated];
+      
+      if (available.length > 0) {
+        console.log(`✅ Using CPCB data for ${available.length} stations`);
+        // For centers not present in RSS, simulate with existing generator
+        const missing = CPCB_DATA_CENTERS.filter(c => !available.find(a => a.center.id === c.id));
+        if (missing.length > 0) {
+          console.log(`⚠️ Using simulated data for ${missing.length} missing stations:`, missing.map(m => m.name));
+          const simulated = await Promise.all(missing.map(m => fetchDataCenterReading(m.id)));
+          return [...available, ...simulated];
+        }
+        return available;
+      }
     }
   } catch (e) {
-    // swallow and try backup
-    // console.warn('CPCB RSS fetch failed, trying backup', e);
+    console.error('❌ CPCB RSS fetch failed:', e);
   }
 
   // Try backup API (configurable). The backup API is expected to return
@@ -225,7 +335,11 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
               const so2 = Number(found.so2 || 0);
               const o3 = Number(found.o3 || 0);
               const co = Number(found.co || 0);
-              const aqiProxy = pm25 ? Math.round(pm25 * 2) : Math.round(pm10 * 1.2 || 100);
+              const aqiProxy = pm25 
+                ? calculateAQIFromPM25(pm25)
+                : pm10 
+                  ? calculateAQIFromPM10(pm10)
+                  : 100;
               return {
                 center,
                 aqi: Math.max(0, Math.min(500, aqiProxy)),

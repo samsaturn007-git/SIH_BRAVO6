@@ -83,6 +83,112 @@ export const getAqiImpact = (aqi: number): string => {
   return 'Health warning of emergency conditions: everyone is more likely to be affected.';
 };
 
+/**
+ * Calculate AQI from PM2.5 concentration using EPA/CPCB standard breakpoints
+ * @param pm25 - PM2.5 concentration in μg/m³
+ * @returns AQI value
+ */
+export const calculateAQIFromPM25 = (pm25: number): number => {
+  // EPA/CPCB AQI breakpoints for PM2.5 (24-hour average)
+  const breakpoints = [
+    { cLow: 0.0, cHigh: 12.0, iLow: 0, iHigh: 50 },      // Good
+    { cLow: 12.1, cHigh: 35.4, iLow: 51, iHigh: 100 },   // Moderate
+    { cLow: 35.5, cHigh: 55.4, iLow: 101, iHigh: 150 },  // Unhealthy for Sensitive Groups
+    { cLow: 55.5, cHigh: 150.4, iLow: 151, iHigh: 200 }, // Unhealthy
+    { cLow: 150.5, cHigh: 250.4, iLow: 201, iHigh: 300 },// Very Unhealthy
+    { cLow: 250.5, cHigh: 350.4, iLow: 301, iHigh: 400 },// Hazardous
+    { cLow: 350.5, cHigh: 500.4, iLow: 401, iHigh: 500 } // Hazardous (higher)
+  ];
+
+  // Find the appropriate breakpoint
+  let bp = breakpoints[0];
+  for (const breakpoint of breakpoints) {
+    if (pm25 >= breakpoint.cLow && pm25 <= breakpoint.cHigh) {
+      bp = breakpoint;
+      break;
+    }
+  }
+
+  // If concentration is higher than highest breakpoint, use the last one
+  if (pm25 > breakpoints[breakpoints.length - 1].cHigh) {
+    return 500; // Maximum AQI
+  }
+
+  // Calculate AQI using the formula: I = ((IHigh - ILow) / (CHigh - CLow)) * (C - CLow) + ILow
+  const aqi = Math.round(
+    ((bp.iHigh - bp.iLow) / (bp.cHigh - bp.cLow)) * (pm25 - bp.cLow) + bp.iLow
+  );
+
+  return aqi;
+};
+
+/**
+ * Calculate PM2.5 concentration from AQI (reverse calculation)
+ * @param aqi - AQI value
+ * @returns PM2.5 concentration in μg/m³
+ */
+export const calculatePM25FromAQI = (aqi: number): number => {
+  const breakpoints = [
+    { cLow: 0.0, cHigh: 12.0, iLow: 0, iHigh: 50 },
+    { cLow: 12.1, cHigh: 35.4, iLow: 51, iHigh: 100 },
+    { cLow: 35.5, cHigh: 55.4, iLow: 101, iHigh: 150 },
+    { cLow: 55.5, cHigh: 150.4, iLow: 151, iHigh: 200 },
+    { cLow: 150.5, cHigh: 250.4, iLow: 201, iHigh: 300 },
+    { cLow: 250.5, cHigh: 350.4, iLow: 301, iHigh: 400 },
+    { cLow: 350.5, cHigh: 500.4, iLow: 401, iHigh: 500 }
+  ];
+
+  let bp = breakpoints[0];
+  for (const breakpoint of breakpoints) {
+    if (aqi >= breakpoint.iLow && aqi <= breakpoint.iHigh) {
+      bp = breakpoint;
+      break;
+    }
+  }
+
+  // Reverse formula: C = ((CHigh - CLow) / (IHigh - ILow)) * (I - ILow) + CLow
+  const pm25 = 
+    ((bp.cHigh - bp.cLow) / (bp.iHigh - bp.iLow)) * (aqi - bp.iLow) + bp.cLow;
+
+  return Math.round(pm25 * 10) / 10;
+};
+
+/**
+ * Calculate AQI from PM10 concentration using EPA/CPCB standard breakpoints
+ * @param pm10 - PM10 concentration in μg/m³
+ * @returns AQI value
+ */
+export const calculateAQIFromPM10 = (pm10: number): number => {
+  // EPA/CPCB AQI breakpoints for PM10 (24-hour average)
+  const breakpoints = [
+    { cLow: 0, cHigh: 54, iLow: 0, iHigh: 50 },       // Good
+    { cLow: 55, cHigh: 154, iLow: 51, iHigh: 100 },   // Moderate
+    { cLow: 155, cHigh: 254, iLow: 101, iHigh: 150 }, // Unhealthy for Sensitive Groups
+    { cLow: 255, cHigh: 354, iLow: 151, iHigh: 200 }, // Unhealthy
+    { cLow: 355, cHigh: 424, iLow: 201, iHigh: 300 }, // Very Unhealthy
+    { cLow: 425, cHigh: 504, iLow: 301, iHigh: 400 }, // Hazardous
+    { cLow: 505, cHigh: 604, iLow: 401, iHigh: 500 }  // Hazardous (higher)
+  ];
+
+  let bp = breakpoints[0];
+  for (const breakpoint of breakpoints) {
+    if (pm10 >= breakpoint.cLow && pm10 <= breakpoint.cHigh) {
+      bp = breakpoint;
+      break;
+    }
+  }
+
+  if (pm10 > breakpoints[breakpoints.length - 1].cHigh) {
+    return 500;
+  }
+
+  const aqi = Math.round(
+    ((bp.iHigh - bp.iLow) / (bp.cHigh - bp.cLow)) * (pm10 - bp.cLow) + bp.iLow
+  );
+
+  return aqi;
+};
+
 // 🟡 Fetch real AQI from Google API
 interface GoogleAirQualityResponse {
   currentConditions: {
