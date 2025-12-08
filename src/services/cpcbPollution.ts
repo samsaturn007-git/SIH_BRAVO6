@@ -40,6 +40,18 @@ export interface HistoricalData {
   co: number;
 }
 
+export interface ZoneAQIData {
+  zone: string;
+  aqi: number;
+  category: string;
+  stationCount: number;
+  avgPM25: number;
+  avgPM10: number;
+  avgNO2: number;
+  stations: DataCenterReading[];
+  timestamp: Date;
+}
+
 // Fetch real-time pollution data for each CPCB station
 export const fetchDataCenterReading = async (
   centerId: string
@@ -514,4 +526,62 @@ export const filterDataCenters = (
     if (filters.district && reading.center.district !== filters.district) return false;
     return true;
   });
+};
+
+// Zone to district mapping
+const ZONE_TO_DISTRICTS: Record<string, string[]> = {
+  'Central Delhi': ['Central Delhi'],
+  'North Delhi': ['North Delhi', 'North West Delhi'],
+  'South Delhi': ['South Delhi', 'South West Delhi'],
+  'East Delhi': ['East Delhi'],
+  'West Delhi': ['West Delhi'],
+  'New Delhi': ['Central Delhi', 'New Delhi']
+};
+
+// Calculate zone-wise AQI data
+export const calculateZoneWiseAQI = (readings: DataCenterReading[]): ZoneAQIData[] => {
+  const zoneData: Record<string, DataCenterReading[]> = {};
+  
+  // Group stations by zone based on district
+  readings.forEach(reading => {
+    let zone = 'Other';
+    for (const [zoneName, districts] of Object.entries(ZONE_TO_DISTRICTS)) {
+      if (districts.includes(reading.center.district)) {
+        zone = zoneName;
+        break;
+      }
+    }
+    
+    if (!zoneData[zone]) {
+      zoneData[zone] = [];
+    }
+    zoneData[zone].push(reading);
+  });
+  
+  // Calculate aggregated AQI for each zone
+  return Object.entries(zoneData).map(([zone, stations]) => {
+    const avgAqi = Math.round(stations.reduce((sum, s) => sum + s.aqi, 0) / stations.length);
+    const avgPM25 = Math.round(stations.reduce((sum, s) => sum + s.pollutants.pm25, 0) / stations.length);
+    const avgPM10 = Math.round(stations.reduce((sum, s) => sum + s.pollutants.pm10, 0) / stations.length);
+    const avgNO2 = Math.round(stations.reduce((sum, s) => sum + s.pollutants.no2, 0) / stations.length);
+    
+    let category = 'Good';
+    if (avgAqi > 300) category = 'Hazardous';
+    else if (avgAqi > 200) category = 'Very Unhealthy';
+    else if (avgAqi > 150) category = 'Unhealthy';
+    else if (avgAqi > 100) category = 'Moderate';
+    else if (avgAqi > 50) category = 'Satisfactory';
+    
+    return {
+      zone,
+      aqi: avgAqi,
+      category,
+      stationCount: stations.length,
+      avgPM25,
+      avgPM10,
+      avgNO2,
+      stations,
+      timestamp: new Date()
+    };
+  }).sort((a, b) => b.aqi - a.aqi); // Sort by AQI descending
 };

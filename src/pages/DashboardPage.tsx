@@ -8,6 +8,7 @@ import { fetchEnvironmentalData, getAqiCategory, getAqiImpact, fetchRealAQI } fr
 import { useCity, LOCATION_COORDINATES } from '@/contexts/CityContext';
 import { fetchStreetLightData } from '@/services/streetlight';
 import { fetchTrafficData } from '@/services/traffic';
+import { fetchAllDataCenters, DataCenterReading, calculateZoneWiseAQI, ZoneAQIData } from '@/services/cpcbPollution';
 import { motion, AnimatePresence } from 'framer-motion';
 
 // Enhanced Visualization Components
@@ -170,6 +171,9 @@ export function DashboardPage() {
   const [environmentalData, setEnvironmentalData] = useState<any>(null);
   const [streetLightData, setStreetLightData] = useState<{on: number, off: number, total: number} | null>(null);
   const [trafficData, setTrafficData] = useState<{current: number, average: number, trend: 'up' | 'down' | 'same'} | null>(null);
+  const [cpcbDataReadings, setCpcbDataReadings] = useState<DataCenterReading[]>([]);
+  const [zoneAqiData, setZoneAqiData] = useState<ZoneAQIData[]>([]);
+  const [isCpcbLoading, setIsCpcbLoading] = useState(true);
   const [isLoading, setIsLoading] = useState({
     streetLights: true,
     traffic: true,
@@ -457,8 +461,71 @@ export function DashboardPage() {
     fetchAqiData();
   }, [fetchAqiData]);
 
-  // Note: Removed automatic refresh to prevent excessive API calls
-  // Data will only be fetched on page load, city change, or manual refresh
+  // Fetch CPCB real-time pollution data
+  useEffect(() => {
+    let mounted = true;
+    let timeoutId: NodeJS.Timeout;
+
+    const loadCpcbData = async () => {
+      if (!mounted) return;
+      
+      setIsCpcbLoading(true);
+      
+      // Set a maximum timeout of 10 seconds
+      timeoutId = setTimeout(() => {
+        if (mounted && isCpcbLoading) {
+          console.error('CPCB data fetch timeout - using fallback');
+          setIsCpcbLoading(false);
+          setCpcbDataReadings([]);
+        }
+      }, 10000);
+
+      try {
+        console.log('Fetching CPCB data for dashboard...');
+        const readings = await fetchAllDataCenters();
+        
+        if (mounted) {
+          clearTimeout(timeoutId);
+          console.log('Fetched CPCB readings:', readings.length);
+          setCpcbDataReadings(readings);
+          
+          // Calculate zone-wise AQI data
+          const zoneData = calculateZoneWiseAQI(readings);
+          setZoneAqiData(zoneData);
+          console.log('Zone-wise AQI data:', zoneData);
+          
+          setIsCpcbLoading(false);
+          
+          // Update data status to indicate real data is available
+          if (readings.length > 0) {
+            setDataStatus(prev => ({
+              ...prev,
+              isReal: true,
+              source: 'cpcb'
+            }));
+          }
+        }
+      } catch (error) {
+        if (mounted) {
+          clearTimeout(timeoutId);
+          console.error('Failed to fetch CPCB data:', error);
+          setCpcbDataReadings([]);
+          setZoneAqiData([]);
+          setIsCpcbLoading(false);
+        }
+      }
+    };
+
+    loadCpcbData();
+    // Refresh CPCB data every 5 minutes
+    const interval = setInterval(loadCpcbData, 5 * 60 * 1000);
+    
+    return () => {
+      mounted = false;
+      clearTimeout(timeoutId);
+      clearInterval(interval);
+    };
+  }, []);
 
   // Mock data for other charts
   const mockAqiData: AqiDataPoint[] = useMemo(() => {
@@ -538,6 +605,72 @@ export function DashboardPage() {
     // Note: Removed automatic polling to prevent excessive API calls
     // Data will only be fetched on page load or city change
   }, [selectedCity]); // Removed activeTab dependency since AQI is handled separately
+
+  // Calculate average AQI from CPCB data
+  const cpcbAverageAqi = useMemo(() => {
+    if (cpcbDataReadings.length === 0) return null;
+    const totalAqi = cpcbDataReadings.reduce((sum, reading) => sum + reading.aqi, 0);
+    return Math.round(totalAqi / cpcbDataReadings.length);
+  }, [cpcbDataReadings]);
+
+  // Get CPCB data for selected city (zone-wise accuracy)
+  const selectedCityCpcbData = useMemo(() => {
+    if (!selectedCity || zoneAqiData.length === 0) return null;
+    
+    const citySanitized = selectedCity.toLowerCase().replace(/[-\s]/g, '');
+    
+    // Try to find matching zone
+    let matchingZone = zoneAqiData.find(zone => {
+      const zoneSanitized = zone.zone.toLowerCase().replace(/[-\s]/g, '');
+      return zoneSanitized.includes(citySanitized) || citySanitized.includes(zoneSanitized);
+    });
+    
+    // If no zone match, try to find matching stations directly
+    if (!matchingZone && cpcbDataReadings.length > 0) {
+      const matchingReadings = cpcbDataReadings.filter(reading => {
+        const centerName = reading.center.name.toLowerCase().replace(/[-\s]/g, '');
+        const centerLocation = reading.center.location.toLowerCase().replace(/[-\s]/g, '');
+        const centerDistrict = reading.center.district.toLowerCase().replace(/[-\s]/g, '');
+        
+        return centerName.includes(citySanitized) || 
+               centerLocation.includes(citySanitized) || 
+               centerDistrict.includes(citySanitized) ||
+               citySanitized.includes(centerName);
+      });
+      
+      if (matchingReadings.length > 0) {
+        const avgAqi = Math.round(
+          matchingReadings.reduce((sum, r) => sum + r.aqi, 0) / matchingReadings.length
+        );
+        
+        return {
+          aqi: avgAqi,
+          readings: matchingReadings,
+          timestamp: new Date(),
+          isZoneData: false
+        };
+      }
+    }
+    
+    // Return zone data
+    if (matchingZone) {
+      return {
+        aqi: matchingZone.aqi,
+        readings: matchingZone.stations,
+        timestamp: matchingZone.timestamp,
+        zone: matchingZone.zone,
+        stationCount: matchingZone.stationCount,
+        pollutants: {
+          pm25: matchingZone.avgPM25,
+          pm10: matchingZone.avgPM10,
+          no2: matchingZone.avgNO2
+        },
+        isZoneData: true
+      };
+    }
+    
+    return null;
+  }, [selectedCity, zoneAqiData, cpcbDataReadings]);
 
   if (isLoading.streetLights || isLoading.traffic || isLoading.aqi || isLoading.environmental) {
     return (
@@ -668,6 +801,119 @@ export function DashboardPage() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto space-y-6 relative z-10">
+        {/* Zone-wise AQI Data Section */}
+        {selectedCityCpcbData && selectedCityCpcbData.isZoneData && (
+          <motion.section 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8"
+          >
+            <Card className="p-6 bg-gradient-to-br from-blue-500/10 to-blue-600/5 border-blue-200 dark:border-blue-800/30">
+              <div className="space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">{selectedCityCpcbData.zone} Zone</h3>
+                  <span className="text-xs px-2 py-1 bg-blue-100 dark:bg-blue-900/30 rounded-full text-blue-700 dark:text-blue-300 font-medium">
+                    CPCB
+                  </span>
+                </div>
+                <div className="text-3xl font-bold text-blue-600 dark:text-blue-400">
+                  {selectedCityCpcbData.aqi}
+                </div>
+                <p className="text-xs text-gray-600 dark:text-gray-400">
+                  Based on {selectedCityCpcbData.stationCount} monitoring station{selectedCityCpcbData.stationCount !== 1 ? 's' : ''}
+                </p>
+              </div>
+            </Card>
+            
+            {selectedCityCpcbData.pollutants && (
+              <>
+                <Card className="p-6 bg-gradient-to-br from-red-500/10 to-red-600/5 border-red-200 dark:border-red-800/30">
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">PM2.5</h3>
+                    <div className="text-3xl font-bold text-red-600 dark:text-red-400">
+                      {selectedCityCpcbData.pollutants.pm25}
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      μg/m³
+                    </p>
+                  </div>
+                </Card>
+                
+                <Card className="p-6 bg-gradient-to-br from-orange-500/10 to-orange-600/5 border-orange-200 dark:border-orange-800/30">
+                  <div className="space-y-3">
+                    <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">PM10</h3>
+                    <div className="text-3xl font-bold text-orange-600 dark:text-orange-400">
+                      {selectedCityCpcbData.pollutants.pm10}
+                    </div>
+                    <p className="text-xs text-gray-600 dark:text-gray-400">
+                      μg/m³
+                    </p>
+                  </div>
+                </Card>
+              </>
+            )}
+          </motion.section>
+        )}
+
+        {/* All Zones AQI Comparison */}
+        {zoneAqiData.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, delay: 0.1 }}
+            className="mb-8"
+          >
+            <Card className="p-6 bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl border border-white/20 dark:border-gray-700/20 shadow-xl">
+              <div className="mb-6">
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">All Zones AQI Comparison</h2>
+                <p className="text-sm text-gray-600 dark:text-gray-400">Real-time pollution levels across Delhi zones</p>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {zoneAqiData.map((zone, index) => (
+                  <motion.div
+                    key={zone.zone}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.4, delay: index * 0.05 }}
+                    className={`p-4 rounded-lg border-2 transition-all ${
+                      zone.aqi <= 50 ? 'bg-green-50 dark:bg-green-900/20 border-green-300 dark:border-green-700/50' :
+                      zone.aqi <= 100 ? 'bg-yellow-50 dark:bg-yellow-900/20 border-yellow-300 dark:border-yellow-700/50' :
+                      zone.aqi <= 150 ? 'bg-orange-50 dark:bg-orange-900/20 border-orange-300 dark:border-orange-700/50' :
+                      zone.aqi <= 200 ? 'bg-red-50 dark:bg-red-900/20 border-red-300 dark:border-red-700/50' :
+                      zone.aqi <= 300 ? 'bg-purple-50 dark:bg-purple-900/20 border-purple-300 dark:border-purple-700/50' :
+                      'bg-maroon-50 dark:bg-maroon-900/20 border-maroon-300 dark:border-maroon-700/50'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between mb-2">
+                      <h3 className="font-semibold text-gray-900 dark:text-white text-sm">{zone.zone}</h3>
+                      <span className={`text-xs px-2 py-1 rounded-full font-medium ${
+                        zone.aqi <= 50 ? 'bg-green-200 dark:bg-green-700/50 text-green-800 dark:text-green-200' :
+                        zone.aqi <= 100 ? 'bg-yellow-200 dark:bg-yellow-700/50 text-yellow-800 dark:text-yellow-200' :
+                        zone.aqi <= 150 ? 'bg-orange-200 dark:bg-orange-700/50 text-orange-800 dark:text-orange-200' :
+                        zone.aqi <= 200 ? 'bg-red-200 dark:bg-red-700/50 text-red-800 dark:text-red-200' :
+                        zone.aqi <= 300 ? 'bg-purple-200 dark:bg-purple-700/50 text-purple-800 dark:text-purple-200' :
+                        'bg-gray-300 dark:bg-gray-700 text-gray-800 dark:text-gray-200'
+                      }`}>
+                        {zone.category}
+                      </span>
+                    </div>
+                    <div className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                      {zone.aqi}
+                    </div>
+                    <div className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                      PM2.5: {zone.avgPM25} μg/m³ | PM10: {zone.avgPM10} μg/m³
+                    </div>
+                    <div className="text-xs text-gray-500 dark:text-gray-500">
+                      {zone.stationCount} station{zone.stationCount !== 1 ? 's' : ''}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </Card>
+          </motion.section>
+        )}
+
         {/* Enhanced Metrics Cards */}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-8">
           {/* Temperature Card */}
@@ -709,7 +955,7 @@ export function DashboardPage() {
             title="Air Quality"
             icon={<Wind className="w-5 h-5" />}
             data={{
-              current: environmentalData?.current.aqi.value || 0,
+              current: selectedCityCpcbData?.aqi ?? environmentalData?.current.aqi.value ?? 0,
               previous: environmentalData?.hourly?.[1]?.aqi.value || 0,
               unit: "AQI",
               label: "Air Quality Index"
@@ -717,7 +963,10 @@ export function DashboardPage() {
             thresholds={{ good: 50, moderate: 100, poor: 150 }}
           >
             <div className="text-xs text-gray-500">
-              {getAqiCategory(environmentalData?.current.aqi.value || 0)}
+              {getAqiCategory(selectedCityCpcbData?.aqi ?? environmentalData?.current.aqi.value ?? 0)}
+              {selectedCityCpcbData && selectedCityCpcbData.isZoneData && (
+                <span className="ml-2 font-semibold text-blue-600 dark:text-blue-400">(CPCB Zone Data)</span>
+              )}
             </div>
           </EnhancedMetricCard>
         </section>
