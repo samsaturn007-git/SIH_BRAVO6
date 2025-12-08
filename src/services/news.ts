@@ -1,4 +1,4 @@
-const API_KEY = 'REDACTED';
+const API_KEY = import.meta.env.VITE_NEWSAPI_KEY;
 const BASE_URL = 'https://newsapi.org/v2/everything';
 
 export interface Article {
@@ -14,6 +14,10 @@ export interface Article {
 
 export const getNews = async (city: string, category: string): Promise<Article[]> => {
   try {
+    if (!API_KEY) {
+      console.warn('VITE_NEWSDATA_API_KEY is not configured');
+      return [];
+    }
     const query = category === 'all' ? `"${city}"` : `"${city}" AND "${category}"`;
     const response = await fetch(`${BASE_URL}?q=${encodeURIComponent(query)}&apiKey=${API_KEY}`);
     if (!response.ok) {

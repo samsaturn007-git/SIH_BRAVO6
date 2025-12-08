@@ -164,6 +164,22 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
   // finally fall back to the simulated data generator.
   const CPCB_RSS_URL = 'https://airquality.cpcb.gov.in/caaqms/rss_feed';
   const BACKUP_API = import.meta.env.VITE_AIR_QUALITY_BACKUP_API || '';
+  const FETCH_TIMEOUT = 3000; // 3 seconds timeout
+
+  // Helper: fetch with timeout
+  const fetchWithTimeout = async (url: string, options: RequestInit = {}, timeout = FETCH_TIMEOUT) => {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), timeout);
+    
+    try {
+      const response = await fetch(url, { ...options, signal: controller.signal });
+      clearTimeout(timeoutId);
+      return response;
+    } catch (error) {
+      clearTimeout(timeoutId);
+      throw error;
+    }
+  };
 
   // Helper: parse CPCB RSS XML into station data
   const parseCPCBXML = (xmlText: string) => {
@@ -212,8 +228,10 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
 
   // Attempt CPCB RSS fetch
   try {
-    const resp = await fetch(CPCB_RSS_URL, { headers: { accept: 'application/xml' } });
+    console.log('Attempting CPCB RSS fetch...');
+    const resp = await fetchWithTimeout(CPCB_RSS_URL, { headers: { accept: 'application/xml' } });
     if (resp.ok) {
+      console.log('CPCB RSS fetch successful');
       const xml = await resp.text();
       const stations = parseCPCBXML(xml);
       
@@ -311,14 +329,15 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
       }
     }
   } catch (e) {
-    console.error('❌ CPCB RSS fetch failed:', e);
+    console.warn('CPCB RSS fetch failed, trying backup', e);
   }
 
   // Try backup API (configurable). The backup API is expected to return
   // a JSON array of stations with id/name/district and pollutant measurements.
   if (BACKUP_API) {
     try {
-      const resp = await fetch(BACKUP_API, { headers: { accept: 'application/json' } });
+      console.log('Attempting backup API fetch...');
+      const resp = await fetchWithTimeout(BACKUP_API, { headers: { accept: 'application/json' } });
       if (resp.ok) {
         const json = await resp.json();
         if (Array.isArray(json)) {
@@ -363,15 +382,23 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
         }
       }
     } catch (e) {
-      // ignore and fall back to simulation
+      console.warn('Backup API fetch failed, using simulated data', e);
     }
   }
 
   // Final fallback: use simulated generator
-  const readings = await Promise.all(
-    CPCB_DATA_CENTERS.map(center => fetchDataCenterReading(center.id))
-  );
-  return readings;
+  console.log('Using simulated data for all stations');
+  try {
+    const readings = await Promise.all(
+      CPCB_DATA_CENTERS.map(center => fetchDataCenterReading(center.id))
+    );
+    console.log('Generated simulated readings:', readings.length);
+    return readings;
+  } catch (error) {
+    console.error('Error generating simulated data:', error);
+    // Return empty array as last resort
+    return [];
+  }
 };
 
 // Fetch historical data for a specific center

@@ -1,7 +1,7 @@
-import { 
-  Drawer, 
-  Box, 
-  List, 
+import {
+  Drawer,
+  Box,
+  List,
   useMediaQuery,
   useTheme as useMuiTheme
 } from '@mui/material';
@@ -11,11 +11,9 @@ import { styled } from '@mui/material/styles';
 // Icons
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
-
+import PolicyOutlinedIcon from '@mui/icons-material/PolicyOutlined';
 import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
-
 import AnalyticsOutlinedIcon from '@mui/icons-material/AnalyticsOutlined';
-
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 
@@ -58,7 +56,7 @@ const StyledDrawer = styled(Drawer, {
     top: 0,
     boxShadow: '0 8px 32px rgba(108, 93, 211, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
     willChange: 'width, transform',
-    
+
     // Enhanced glass morphism effect with animation
     '&::before': {
       content: '""',
@@ -79,11 +77,11 @@ const StyledDrawer = styled(Drawer, {
       zIndex: -2,
       transition: 'opacity 0.3s ease',
     },
-    
+
     '&:hover::before': {
       opacity: 0.95,
     },
-    
+
     // Floating orbs for depth with faster animation
     '&::after': {
       content: '""',
@@ -99,7 +97,7 @@ const StyledDrawer = styled(Drawer, {
       zIndex: -1,
       willChange: 'transform',
     },
-    
+
     // Additional floating elements
     '&:before': {
       content: '""',
@@ -115,7 +113,7 @@ const StyledDrawer = styled(Drawer, {
       zIndex: -1,
     },
   },
-  
+
   '@keyframes float': {
     '0%, 100%': {
       transform: 'translateY(0px) translateX(0px) scale(1)',
@@ -159,34 +157,39 @@ interface EnhancedSidebarProps {
 }
 
 const navigationItems = [
-  { 
-    icon: <FingerprintOutlinedIcon />, 
-    label: 'Source Identification', 
+  {
+    icon: <FingerprintOutlinedIcon />,
+    label: 'Source Identification',
     path: '/source-identification'
   },
-  { 
-    icon: <DashboardOutlinedIcon />, 
-    label: 'Dashboard', 
+  {
+    icon: <DashboardOutlinedIcon />,
+    label: 'Dashboard',
     path: '/dashboard'
   },
-  { 
-    icon: <MapOutlinedIcon />, 
-    label: 'Map View', 
+  {
+    icon: <MapOutlinedIcon />,
+    label: 'Map View',
     path: '/map'
+  },
+  {
+    icon: <PolicyOutlinedIcon />,
+    label: 'Policy Dashboard',
+    path: '/policy-dashboard'
   },
   {
     icon: <NotificationsOutlinedIcon />,
     label: 'Alerts',
     path: '/alerts'
   },
-  { 
-    icon: <AnalyticsOutlinedIcon />, 
-    label: 'Analytics', 
+  {
+    icon: <AnalyticsOutlinedIcon />,
+    label: 'Analytics',
     path: '/analytics'
   },
-  { 
-    icon: <SettingsOutlinedIcon />, 
-    label: 'Settings', 
+  {
+    icon: <SettingsOutlinedIcon />,
+    label: 'Settings',
     path: '/settings'
   },
 ];
@@ -208,12 +211,12 @@ export function EnhancedSidebar({ isOpen, onToggle, selectedCity, onCitySelect, 
   return (
     <>
       {shouldShowBackdrop && (
-        <div 
+        <div
           className="fixed inset-0 bg-black bg-opacity-50 z-10"
           onClick={handleMobileClose}
         />
       )}
-      
+
       <StyledDrawer
         variant={drawerVariant}
         anchor="left"
@@ -230,7 +233,7 @@ export function EnhancedSidebar({ isOpen, onToggle, selectedCity, onCitySelect, 
           <SidebarHeader isCollapsed={effectiveCollapsed} />
 
           {/* Location Selector */}
-          <LocationSelector 
+          <LocationSelector
             selectedCity={selectedCity}
             onCitySelect={onCitySelect}
             isCollapsed={effectiveCollapsed}
@@ -238,7 +241,7 @@ export function EnhancedSidebar({ isOpen, onToggle, selectedCity, onCitySelect, 
 
           {/* Navigation */}
           <NavigationSection>
-            <List sx={{ 
+            <List sx={{
               padding: 0,
               width: '100%',
               display: 'flex',

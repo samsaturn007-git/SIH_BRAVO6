@@ -3,6 +3,7 @@ import { EnhancedSidebar } from "./enhanced/EnhancedSidebar";
 import { useCity } from "@/contexts/CityContext";
 import { Header } from "./Header";
 import { useTheme } from "@/contexts/ThemeContext";
+import { useLocation } from "react-router-dom";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -14,6 +15,10 @@ export function Layout({ children }: LayoutProps) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const { isDarkMode } = useTheme();
   const { selectedCity, setSelectedCity } = useCity();
+  const location = useLocation();
+
+  // Check if current page is map view
+  const isMapView = location.pathname === '/map';
 
   // Handle responsive behavior
   useEffect(() => {
@@ -63,9 +68,15 @@ export function Layout({ children }: LayoutProps) {
               height: '100vh',
             }}
           >
-            <div className="w-full max-w-full min-h-[calc(100vh-64px)] px-4 md:px-6 py-4">
-              {children}
-            </div>
+            {isMapView ? (
+              <div className="w-full h-full relative">
+                {children}
+              </div>
+            ) : (
+              <div className="w-full max-w-full min-h-[calc(100vh-64px)] px-4 md:px-6 py-4">
+                {children}
+              </div>
+            )}
           </main>
         </div>
       </div>

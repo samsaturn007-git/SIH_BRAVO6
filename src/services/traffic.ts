@@ -60,6 +60,198 @@ export interface LocationTrafficData {
 }
 
 const LOCATIONS: Record<string, Location> = {
+  // Delhi NCR Regions
+  "central-delhi": {
+    latitude: 28.6304,
+    longitude: 77.2177,
+    characteristics: {
+      type: 'mixed',
+      populationDensity: 'very_high',
+      infrastructureCapacity: 5,
+      economicActivity: 'very_high',
+      peakHours: {
+        morning: { start: 8, end: 11, intensity: 3.2 },
+        evening: { start: 17, end: 21, intensity: 3.6 }
+      },
+      baseVehicleCount: 580,
+      averageSpeed: 22,
+      congestionMultiplier: 1.7
+    },
+    trafficHotspots: [
+      { lat: 28.6282, lng: 77.2422, name: "ITO Intersection", baseMultiplier: 3.0, type: 'highway', peakTimes: [8, 9, 18, 19] },
+      { lat: 28.6139, lng: 77.2090, name: "Connaught Place", baseMultiplier: 2.5, type: 'market', peakTimes: [11, 12, 19, 20] },
+      { lat: 28.6289, lng: 77.2065, name: "Kashmere Gate", baseMultiplier: 2.8, type: 'station', peakTimes: [8, 9, 18, 19, 20] }
+    ]
+  },
+  "north-delhi": {
+    latitude: 28.7041,
+    longitude: 77.1025,
+    characteristics: {
+      type: 'residential',
+      populationDensity: 'very_high',
+      infrastructureCapacity: 5,
+      economicActivity: 'high',
+      peakHours: {
+        morning: { start: 7, end: 10, intensity: 2.9 },
+        evening: { start: 17, end: 20, intensity: 3.1 }
+      },
+      baseVehicleCount: 520,
+      averageSpeed: 24,
+      congestionMultiplier: 1.5
+    },
+    trafficHotspots: [
+      { lat: 28.7472, lng: 77.1071, name: "Rohini Sector 9", baseMultiplier: 2.4, type: 'market', peakTimes: [8, 9, 18, 19] },
+      { lat: 28.7296, lng: 77.1640, name: "Jahangirpuri Metro", baseMultiplier: 2.6, type: 'station', peakTimes: [7, 8, 18, 19] }
+    ]
+  },
+  "south-delhi": {
+    latitude: 28.5355,
+    longitude: 77.2430,
+    characteristics: {
+      type: 'residential',
+      populationDensity: 'high',
+      infrastructureCapacity: 7,
+      economicActivity: 'high',
+      peakHours: {
+        morning: { start: 8, end: 11, intensity: 2.6 },
+        evening: { start: 17, end: 20, intensity: 2.8 }
+      },
+      baseVehicleCount: 450,
+      averageSpeed: 28,
+      congestionMultiplier: 1.3
+    },
+    trafficHotspots: [
+      { lat: 28.5638, lng: 77.1836, name: "R.K. Puram Sector 1", baseMultiplier: 2.2, type: 'residential', peakTimes: [8, 9, 18, 19] },
+      { lat: 28.5244, lng: 77.2066, name: "Saket Metro", baseMultiplier: 2.4, type: 'station', peakTimes: [8, 9, 18, 19, 20] }
+    ]
+  },
+  "east-delhi": {
+    latitude: 28.6469,
+    longitude: 77.3166,
+    characteristics: {
+      type: 'mixed',
+      populationDensity: 'very_high',
+      infrastructureCapacity: 4,
+      economicActivity: 'very_high',
+      peakHours: {
+        morning: { start: 7, end: 10, intensity: 3.4 },
+        evening: { start: 17, end: 21, intensity: 3.8 }
+      },
+      baseVehicleCount: 620,
+      averageSpeed: 20,
+      congestionMultiplier: 1.8
+    },
+    trafficHotspots: [
+      { lat: 28.6469, lng: 77.3166, name: "Anand Vihar ISBT", baseMultiplier: 3.5, type: 'station', peakTimes: [7, 8, 9, 18, 19, 20] },
+      { lat: 28.6725, lng: 77.3156, name: "Vivek Vihar", baseMultiplier: 2.7, type: 'residential', peakTimes: [8, 9, 18, 19] }
+    ]
+  },
+  "west-delhi": {
+    latitude: 28.6692,
+    longitude: 77.1133,
+    characteristics: {
+      type: 'industrial',
+      populationDensity: 'very_high',
+      infrastructureCapacity: 5,
+      economicActivity: 'very_high',
+      peakHours: {
+        morning: { start: 7, end: 10, intensity: 3.0 },
+        evening: { start: 17, end: 20, intensity: 3.3 }
+      },
+      baseVehicleCount: 560,
+      averageSpeed: 23,
+      congestionMultiplier: 1.6
+    },
+    trafficHotspots: [
+      { lat: 28.6742, lng: 77.1311, name: "Punjabi Bagh", baseMultiplier: 2.6, type: 'market', peakTimes: [8, 9, 18, 19] },
+      { lat: 28.6835, lng: 77.0277, name: "Mundka Industrial Area", baseMultiplier: 3.2, type: 'industrial', peakTimes: [8, 9, 17, 18] }
+    ]
+  },
+  "noida": {
+    latitude: 28.5355,
+    longitude: 77.3910,
+    characteristics: {
+      type: 'it_hub',
+      populationDensity: 'very_high',
+      infrastructureCapacity: 7,
+      economicActivity: 'very_high',
+      peakHours: {
+        morning: { start: 8, end: 11, intensity: 3.3 },
+        evening: { start: 17, end: 21, intensity: 3.7 }
+      },
+      baseVehicleCount: 540,
+      averageSpeed: 26,
+      congestionMultiplier: 1.5
+    },
+    trafficHotspots: [
+      { lat: 28.6271, lng: 77.3665, name: "Sector 62 IT Park", baseMultiplier: 3.1, type: 'office', peakTimes: [9, 10, 18, 19, 20] },
+      { lat: 28.5744, lng: 77.3503, name: "Sector 18 Market", baseMultiplier: 2.6, type: 'mall', peakTimes: [12, 13, 19, 20, 21] }
+    ]
+  },
+  "gurugram": {
+    latitude: 28.4595,
+    longitude: 77.0266,
+    characteristics: {
+      type: 'it_hub',
+      populationDensity: 'very_high',
+      infrastructureCapacity: 6,
+      economicActivity: 'very_high',
+      peakHours: {
+        morning: { start: 8, end: 11, intensity: 3.5 },
+        evening: { start: 17, end: 21, intensity: 3.9 }
+      },
+      baseVehicleCount: 600,
+      averageSpeed: 24,
+      congestionMultiplier: 1.7
+    },
+    trafficHotspots: [
+      { lat: 28.4595, lng: 77.0266, name: "Cyber City", baseMultiplier: 3.4, type: 'office', peakTimes: [9, 10, 18, 19, 20] },
+      { lat: 28.4519, lng: 77.0267, name: "MG Road", baseMultiplier: 3.0, type: 'highway', peakTimes: [8, 9, 18, 19] }
+    ]
+  },
+  "ghaziabad": {
+    latitude: 28.6692,
+    longitude: 77.4538,
+    characteristics: {
+      type: 'residential',
+      populationDensity: 'very_high',
+      infrastructureCapacity: 5,
+      economicActivity: 'high',
+      peakHours: {
+        morning: { start: 7, end: 10, intensity: 3.1 },
+        evening: { start: 17, end: 20, intensity: 3.4 }
+      },
+      baseVehicleCount: 540,
+      averageSpeed: 23,
+      congestionMultiplier: 1.6
+    },
+    trafficHotspots: [
+      { lat: 28.6605, lng: 77.3595, name: "Vasundhara", baseMultiplier: 2.7, type: 'residential', peakTimes: [8, 9, 18, 19] },
+      { lat: 28.6410, lng: 77.3760, name: "Indirapuram", baseMultiplier: 2.9, type: 'residential', peakTimes: [8, 9, 18, 19, 20] }
+    ]
+  },
+  "faridabad": {
+    latitude: 28.4089,
+    longitude: 77.3178,
+    characteristics: {
+      type: 'industrial',
+      populationDensity: 'high',
+      infrastructureCapacity: 5,
+      economicActivity: 'very_high',
+      peakHours: {
+        morning: { start: 7, end: 10, intensity: 3.0 },
+        evening: { start: 17, end: 20, intensity: 3.2 }
+      },
+      baseVehicleCount: 520,
+      averageSpeed: 25,
+      congestionMultiplier: 1.5
+    },
+    trafficHotspots: [
+      { lat: 28.4089, lng: 77.3178, name: "Sector 16A Industrial Area", baseMultiplier: 3.0, type: 'industrial', peakTimes: [8, 9, 17, 18] },
+      { lat: 28.4334, lng: 77.3167, name: "Sector 30 Market", baseMultiplier: 2.4, type: 'market', peakTimes: [11, 12, 19, 20] }
+    ]
+  },
+  // Other cities
   "thane": {
     latitude: 19.2000,
     longitude: 72.9780,

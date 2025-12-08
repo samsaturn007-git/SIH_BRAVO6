@@ -1,10 +1,38 @@
 import { AQIPrediction, initializeAQIPredictor, predictAQI } from './ml/aqi_predictor';
+import { LOCATION_COORDINATES } from '@/contexts/CityContext';
 
-// City coordinates mapping for AQI data fetching
+// City coordinates mapping for AQI data fetching - Updated with complete Delhi NCR coverage
 const CITY_COORDINATES: Record<string, { lat: number; lng: number }> = {
-  'thane': { lat: 19.2183, lng: 72.9781 }, // Thane, Maharashtra
-  'mumbai': { lat: 19.0760, lng: 72.8777 },
+  // Import all Delhi NCR locations from CityContext
+  ...LOCATION_COORDINATES,
+  
+  // Delhi-NCR monitoring stations (keep existing CPCB stations)
   'delhi': { lat: 28.6139, lng: 77.2090 },
+  'anand-vihar': { lat: 28.6469, lng: 77.3166 },
+  'ito': { lat: 28.6282, lng: 77.2422 },
+  'rk-puram': { lat: 28.5638, lng: 77.1836 },
+  'punjabi-bagh': { lat: 28.6742, lng: 77.1311 },
+  'dwarka': { lat: 28.5706, lng: 77.0593 },
+  'rohini': { lat: 28.7472, lng: 77.1071 },
+  'vivek-vihar': { lat: 28.6725, lng: 77.3156 },
+  'najafgarh': { lat: 28.6092, lng: 76.9798 },
+  'jahangirpuri': { lat: 28.7296, lng: 77.1640 },
+  'mundka': { lat: 28.6835, lng: 77.0277 },
+  'sector-51-gurugram': { lat: 28.4394, lng: 77.0696 },
+  'teri-gram': { lat: 28.4198, lng: 77.0342 },
+  'vikas-sadan': { lat: 28.4519, lng: 77.0267 },
+  'sector-62': { lat: 28.6271, lng: 77.3665 },
+  'sector-125': { lat: 28.5437, lng: 77.3267 },
+  'knowledge-park': { lat: 28.4744, lng: 77.4860 },
+  'vasundhara': { lat: 28.6605, lng: 77.3595 },
+  'indirapuram': { lat: 28.6410, lng: 77.3760 },
+  'loni': { lat: 28.7523, lng: 77.2897 },
+  'sector-16a': { lat: 28.4089, lng: 77.3178 },
+  'sector-30': { lat: 28.4334, lng: 77.3167 },
+  
+  // Other cities (for backward compatibility)
+  'thane': { lat: 19.2183, lng: 72.9781 },
+  'mumbai': { lat: 19.0760, lng: 72.8777 },
   'bangalore': { lat: 12.9716, lng: 77.5946 },
   'hyderabad': { lat: 17.3850, lng: 78.4867 },
   'chennai': { lat: 13.0827, lng: 80.2707 },
@@ -13,11 +41,11 @@ const CITY_COORDINATES: Record<string, { lat: number; lng: number }> = {
   'ahmedabad': { lat: 23.0225, lng: 72.5714 },
   'surat': { lat: 21.1702, lng: 72.8311 },
   'jaipur': { lat: 26.9124, lng: 75.7873 },
-  'borivali': { lat: 19.2307, lng: 72.8567 }, // Borivali, Mumbai
-  'andheri': { lat: 19.1136, lng: 72.8697 }, // Andheri, Mumbai
-  'kharghar': { lat: 19.0330, lng: 73.0297 }, // Kharghar, Navi Mumbai
-  'nashik': { lat: 19.9975, lng: 73.7898 }, // Nashik, Maharashtra
-  'panvel': { lat: 18.9894, lng: 73.1105 }, // Panvel, Maharashtra
+  'borivali': { lat: 19.2307, lng: 72.8567 },
+  'andheri': { lat: 19.1136, lng: 72.8697 },
+  'kharghar': { lat: 19.0330, lng: 73.0297 },
+  'nashik': { lat: 19.9975, lng: 73.7898 },
+  'panvel': { lat: 18.9894, lng: 73.1105 },
 };
 
 export interface EnvironmentalData {
@@ -485,7 +513,7 @@ const generateHistoricalData = (timestamp: Date) => {
 const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: number) => {
   const cityKey = city.toLowerCase();
 
-  // City-specific environmental baselines
+  // City-specific environmental baselines - Updated with Delhi NCR data
   const cityData: Record<string, {
     aqi: number;
     temperature: number;
@@ -493,9 +521,52 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
     co2: number;
     windSpeed: number;
   }> = {
+    // Delhi Zones
+    'central-delhi': { aqi: 135, temperature: 26, humidity: 58, co2: 465, windSpeed: 7 },
+    'north-delhi': { aqi: 145, temperature: 25, humidity: 55, co2: 475, windSpeed: 8 },
+    'south-delhi': { aqi: 115, temperature: 27, humidity: 52, co2: 445, windSpeed: 9 },
+    'east-delhi': { aqi: 155, temperature: 26, humidity: 60, co2: 485, windSpeed: 6 },
+    'west-delhi': { aqi: 130, temperature: 26, humidity: 57, co2: 460, windSpeed: 8 },
+    'new-delhi': { aqi: 125, temperature: 27, humidity: 55, co2: 455, windSpeed: 8 },
+    
+    // NCR Cities
+    'noida': { aqi: 140, temperature: 26, humidity: 58, co2: 470, windSpeed: 7 },
+    'greater-noida': { aqi: 135, temperature: 27, humidity: 56, co2: 465, windSpeed: 8 },
+    'ghaziabad': { aqi: 150, temperature: 26, humidity: 59, co2: 480, windSpeed: 7 },
+    'gurugram': { aqi: 145, temperature: 27, humidity: 54, co2: 475, windSpeed: 9 },
+    'faridabad': { aqi: 155, temperature: 27, humidity: 57, co2: 485, windSpeed: 7 },
+    'sonipat': { aqi: 125, temperature: 25, humidity: 55, co2: 455, windSpeed: 10 },
+    'meerut': { aqi: 135, temperature: 26, humidity: 56, co2: 465, windSpeed: 9 },
+    
+    // Industrial Areas (Higher pollution)
+    'mayapuri': { aqi: 165, temperature: 27, humidity: 55, co2: 495, windSpeed: 6 },
+    'naraina': { aqi: 160, temperature: 27, humidity: 56, co2: 490, windSpeed: 6 },
+    'bawana': { aqi: 170, temperature: 26, humidity: 57, co2: 500, windSpeed: 6 },
+    'narela': { aqi: 175, temperature: 26, humidity: 58, co2: 505, windSpeed: 5 },
+    'wazirpur': { aqi: 168, temperature: 26, humidity: 57, co2: 498, windSpeed: 6 },
+    'okhla-industrial': { aqi: 172, temperature: 27, humidity: 56, co2: 502, windSpeed: 6 },
+    
+    // Landfills (Very high pollution)
+    'ghazipur-landfill': { aqi: 185, temperature: 27, humidity: 60, co2: 515, windSpeed: 5 },
+    'bhalswa': { aqi: 180, temperature: 26, humidity: 59, co2: 510, windSpeed: 5 },
+    'okhla-landfill': { aqi: 182, temperature: 27, humidity: 58, co2: 512, windSpeed: 5 },
+    
+    // Traffic Corridors (High pollution during rush hours)
+    'ring-road': { aqi: 148, temperature: 26, humidity: 56, co2: 478, windSpeed: 7 },
+    'outer-ring-road': { aqi: 152, temperature: 26, humidity: 57, co2: 482, windSpeed: 7 },
+    'nh-48': { aqi: 155, temperature: 27, humidity: 55, co2: 485, windSpeed: 8 },
+    'dnd-flyway': { aqi: 145, temperature: 26, humidity: 57, co2: 475, windSpeed: 8 },
+    'ito-ashram': { aqi: 150, temperature: 26, humidity: 58, co2: 480, windSpeed: 7 },
+    'dhaula-kuan-airport': { aqi: 143, temperature: 26, humidity: 56, co2: 473, windSpeed: 8 },
+    
+    // Legacy monitoring stations
+    'delhi': { aqi: 130, temperature: 26, humidity: 58, co2: 460, windSpeed: 8 },
+    'anand-vihar': { aqi: 155, temperature: 26, humidity: 60, co2: 485, windSpeed: 6 },
+    'ito': { aqi: 145, temperature: 26, humidity: 58, co2: 475, windSpeed: 7 },
+    
+    // Other cities
     'thane': { aqi: 82, temperature: 27, humidity: 73, co2: 418, windSpeed: 11 },
     'mumbai': { aqi: 85, temperature: 28, humidity: 75, co2: 420, windSpeed: 12 },
-    'delhi': { aqi: 120, temperature: 25, humidity: 60, co2: 450, windSpeed: 8 },
     'bangalore': { aqi: 75, temperature: 24, humidity: 65, co2: 400, windSpeed: 10 },
     'hyderabad': { aqi: 90, temperature: 29, humidity: 55, co2: 410, windSpeed: 9 },
     'chennai': { aqi: 80, temperature: 31, humidity: 80, co2: 415, windSpeed: 15 },
@@ -511,7 +582,7 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
     'panvel': { aqi: 79, temperature: 27, humidity: 70, co2: 414, windSpeed: 11 },
   };
 
-  const baseData = cityData[cityKey] || cityData['thane'];
+  const baseData = cityData[cityKey] || cityData['central-delhi'];
 
   // Add some realistic variation
   const now = new Date();
@@ -538,7 +609,7 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
     co2Variation = 20 + Math.random() * 15;
   }
 
-  // Seasonal adjustments
+  // Seasonal adjustments (Delhi NCR has distinct seasons)
   const seasonalTemp = [0, 3, 8, 2][season]; // Winter, Spring, Summer, Autumn
   const seasonalHumidity = [0, -5, -10, 5][season];
 
@@ -713,8 +784,8 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
   const now = new Date();
 
   // Get city-specific coordinates and environmental data
-  const cityKey = city?.toLowerCase() || 'thane';
-  const cityCoords = CITY_COORDINATES[cityKey] || CITY_COORDINATES['thane'];
+  const cityKey = city?.toLowerCase() || 'central-delhi';
+  const cityCoords = CITY_COORDINATES[cityKey] || CITY_COORDINATES['central-delhi'];
   const cityEnvData = getLocationBasedEnvironmentalData(cityKey, cityCoords.lat, cityCoords.lng);
 
   // 🌐 Fetch real AQI data for the specific city
@@ -779,7 +850,7 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
       humidity: realWeatherData.humidity,
       co2: cityEnvData.co2, // CO2 data is still simulated as it's not available in weather APIs
       windSpeed: realWeatherData.windSpeed,
-      city: city || 'Thane',
+      city: city || 'Central Delhi',
       aqi: {
         value: realAqi,
         category,

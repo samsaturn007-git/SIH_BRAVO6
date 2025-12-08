@@ -39,7 +39,7 @@ export const initGoogleMaps = async ({ apiKey, onError }: InitOptions): Promise<
 
       // Create and append the script
       const script = document.createElement('script');
-      script.src = `https://maps.googleapis.com/maps/api/js?key=REDACTED&libraries=visualization,webgl&callback=${callbackName}`;
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=visualization,webgl&callback=${callbackName}`;
       script.async = true;
       script.defer = true;
       script.onerror = () => {

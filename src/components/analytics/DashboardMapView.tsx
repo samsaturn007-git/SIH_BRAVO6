@@ -34,6 +34,26 @@ const formatCityName = (city: string) => {
 };
 
 const CITY_COORDINATES: Record<string, google.maps.LatLngLiteral> = {
+  // Delhi-NCR
+  delhi: { lat: 28.6139, lng: 77.2090 },
+  'anand-vihar': { lat: 28.6469, lng: 77.3166 },
+  ito: { lat: 28.6282, lng: 77.2422 },
+  'rk-puram': { lat: 28.5638, lng: 77.1836 },
+  'punjabi-bagh': { lat: 28.6742, lng: 77.1311 },
+  dwarka: { lat: 28.5706, lng: 77.0593 },
+  rohini: { lat: 28.7472, lng: 77.1071 },
+  'vivek-vihar': { lat: 28.6725, lng: 77.3156 },
+  najafgarh: { lat: 28.6092, lng: 76.9798 },
+  jahangirpuri: { lat: 28.7296, lng: 77.1640 },
+  narela: { lat: 28.8522, lng: 77.0934 },
+  bawana: { lat: 28.7952, lng: 77.0382 },
+  mundka: { lat: 28.6835, lng: 77.0277 },
+  wazirpur: { lat: 28.7037, lng: 77.1641 },
+  gurugram: { lat: 28.4594, lng: 77.0266 },
+  noida: { lat: 28.5922, lng: 77.3869 },
+  ghaziabad: { lat: 28.6692, lng: 77.4538 },
+  faridabad: { lat: 28.4089, lng: 77.3178 },
+  // Other cities
   thane: { lat: 19.2000, lng: 72.9780 },
   borivali: { lat: 19.2335, lng: 72.8474 },
   kharghar: { lat: 19.0330, lng: 73.0297 },
@@ -53,6 +73,24 @@ export function DashboardMapView() {
   const infoWindows = useRef<Record<string, google.maps.InfoWindow[]>>({});
   
   const mapRefs: Record<string, React.RefObject<HTMLDivElement>> = {
+    delhi: useRef<HTMLDivElement>(null),
+    'anand-vihar': useRef<HTMLDivElement>(null),
+    ito: useRef<HTMLDivElement>(null),
+    'rk-puram': useRef<HTMLDivElement>(null),
+    'punjabi-bagh': useRef<HTMLDivElement>(null),
+    dwarka: useRef<HTMLDivElement>(null),
+    rohini: useRef<HTMLDivElement>(null),
+    'vivek-vihar': useRef<HTMLDivElement>(null),
+    najafgarh: useRef<HTMLDivElement>(null),
+    jahangirpuri: useRef<HTMLDivElement>(null),
+    narela: useRef<HTMLDivElement>(null),
+    bawana: useRef<HTMLDivElement>(null),
+    mundka: useRef<HTMLDivElement>(null),
+    wazirpur: useRef<HTMLDivElement>(null),
+    gurugram: useRef<HTMLDivElement>(null),
+    noida: useRef<HTMLDivElement>(null),
+    ghaziabad: useRef<HTMLDivElement>(null),
+    faridabad: useRef<HTMLDivElement>(null),
     thane: useRef<HTMLDivElement>(null),
     borivali: useRef<HTMLDivElement>(null),
     kharghar: useRef<HTMLDivElement>(null),

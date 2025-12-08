@@ -49,6 +49,86 @@ const LOCATIONS: Record<string, Location> = {
 };
 
 const PARKING_SPOTS: Record<string, ParkingSpot[]> = {
+  // Delhi NCR Regions
+  "central-delhi": [
+    { name: "Connaught Place", totalSpaces: 800 },
+    { name: "India Gate Area", totalSpaces: 500 },
+    { name: "ITO Complex", totalSpaces: 400 },
+    { name: "Kashmere Gate ISBT", totalSpaces: 600 }
+  ],
+  "north-delhi": [
+    { name: "Rohini Sector 9", totalSpaces: 500 },
+    { name: "Pitampura", totalSpaces: 400 },
+    { name: "Jahangirpuri Metro", totalSpaces: 350 },
+    { name: "Model Town", totalSpaces: 300 }
+  ],
+  "south-delhi": [
+    { name: "Saket Mall", totalSpaces: 700 },
+    { name: "Greater Kailash", totalSpaces: 450 },
+    { name: "R.K. Puram", totalSpaces: 400 },
+    { name: "Hauz Khas Village", totalSpaces: 350 }
+  ],
+  "east-delhi": [
+    { name: "Anand Vihar ISBT", totalSpaces: 900 },
+    { name: "Laxmi Nagar Market", totalSpaces: 500 },
+    { name: "Preet Vihar", totalSpaces: 400 },
+    { name: "Mayur Vihar", totalSpaces: 450 }
+  ],
+  "west-delhi": [
+    { name: "Punjabi Bagh", totalSpaces: 450 },
+    { name: "Rajouri Garden Metro", totalSpaces: 500 },
+    { name: "Janakpuri", totalSpaces: 400 },
+    { name: "Paschim Vihar", totalSpaces: 350 }
+  ],
+  "new-delhi": [
+    { name: "Pragati Maidan", totalSpaces: 1000 },
+    { name: "Khan Market", totalSpaces: 400 },
+    { name: "Lodhi Garden", totalSpaces: 300 },
+    { name: "Rajpath Area", totalSpaces: 600 }
+  ],
+  "noida": [
+    { name: "Sector 18 Market", totalSpaces: 800 },
+    { name: "Sector 62 IT Park", totalSpaces: 1200 },
+    { name: "DLF Mall", totalSpaces: 700 },
+    { name: "Film City Metro", totalSpaces: 500 }
+  ],
+  "greater-noida": [
+    { name: "Pari Chowk", totalSpaces: 600 },
+    { name: "Alpha Commercial Belt", totalSpaces: 500 },
+    { name: "Knowledge Park", totalSpaces: 800 },
+    { name: "Omaxe Mall", totalSpaces: 400 }
+  ],
+  "ghaziabad": [
+    { name: "Vasundhara", totalSpaces: 500 },
+    { name: "Indirapuram", totalSpaces: 600 },
+    { name: "Kaushambi Metro", totalSpaces: 450 },
+    { name: "Raj Nagar", totalSpaces: 400 }
+  ],
+  "gurugram": [
+    { name: "Cyber City", totalSpaces: 1500 },
+    { name: "MG Road Metro", totalSpaces: 800 },
+    { name: "Sector 29 Leisure Valley", totalSpaces: 600 },
+    { name: "DLF Phase 1", totalSpaces: 700 }
+  ],
+  "faridabad": [
+    { name: "Sector 16A", totalSpaces: 500 },
+    { name: "Sector 30 Market", totalSpaces: 400 },
+    { name: "NIT Faridabad", totalSpaces: 450 },
+    { name: "Bata Chowk", totalSpaces: 350 }
+  ],
+  "sonipat": [
+    { name: "Kundli Industrial Area", totalSpaces: 600 },
+    { name: "City Center", totalSpaces: 350 },
+    { name: "Murthal Dhaba Area", totalSpaces: 400 },
+    { name: "Railway Station", totalSpaces: 300 }
+  ],
+  "meerut": [
+    { name: "Shastri Nagar", totalSpaces: 450 },
+    { name: "Garh Road", totalSpaces: 400 },
+    { name: "Begumpul", totalSpaces: 350 },
+    { name: "Railway Station", totalSpaces: 500 }
+  ],
+  // Other cities
   "mumbai": [
     { name: "Bandra Kurla Complex", totalSpaces: 800 },
     { name: "Nariman Point", totalSpaces: 600 },

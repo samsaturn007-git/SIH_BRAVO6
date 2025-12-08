@@ -11,6 +11,7 @@ import { SettingsPage } from "./pages/SettingsPage";
 import { HazardsPage } from "./pages/HazardsPage";
 import { CityUpdatesPage } from "./pages/CityUpdatesPage";
 import { SourceIdentificationPage } from "./pages/SourceIdentificationPage";
+import { PolicyDashboardPage } from "./pages/PolicyDashboardPage";
 import { AuthProvider } from "./contexts/AuthContext";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import { CityProvider } from "./contexts/CityContext";
@@ -29,128 +30,138 @@ function App() {
         <SettingsProvider>
           <CityProvider>
             <MapViewProvider>
-          <Routes>
-            {/* Redirect root to login */}
-            <Route path="/" element={<Navigate to="/login" replace />} />
-            
-            {/* Protected routes */}
-            <Route
-              path="/source-identification"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <SourceIdentificationPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <DashboardPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/analytics"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <AnalyticsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/map"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <MapView />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/cameras"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <CameraMonitoringPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/ambulance"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <AmbulanceDetection />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/parking"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <ParkingPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/alerts"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <AlertsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/city-updates"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <CityUpdatesPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/hazards"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <HazardsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/settings"
-              element={
-                <ProtectedRoute>
-                  <Layout>
-                    <SettingsPage />
-                  </Layout>
-                </ProtectedRoute>
-              }
-            />
+              <Routes>
+                {/* Redirect root to login */}
+                <Route path="/" element={<Navigate to="/login" replace />} />
 
-            {/* Public routes */}
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<SignupPage />} />
-            <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-          </Routes>
+                {/* Protected routes */}
+                <Route
+                  path="/source-identification"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <SourceIdentificationPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/dashboard"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <DashboardPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/analytics"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <AnalyticsPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/map"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <MapView />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/policy-dashboard"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <PolicyDashboardPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/cameras"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <CameraMonitoringPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/ambulance"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <AmbulanceDetection />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/parking"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <ParkingPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/alerts"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <AlertsPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/city-updates"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <CityUpdatesPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/hazards"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <HazardsPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/settings"
+                  element={
+                    <ProtectedRoute>
+                      <Layout>
+                        <SettingsPage />
+                      </Layout>
+                    </ProtectedRoute>
+                  }
+                />
+
+                {/* Public routes */}
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
+              </Routes>
             </MapViewProvider>
           </CityProvider>
         </SettingsProvider>
