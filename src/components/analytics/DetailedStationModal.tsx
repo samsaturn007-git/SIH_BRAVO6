@@ -60,12 +60,12 @@ import {
 const MAPBOX_TOKEN = 'REDACTED';
 
 const POLLUTANTS = [
-  { id: 'pm25', name: 'PM2.5', unit: 'μg/m³', color: '#FF6B6B', max: 250, safeLevel: 35 },
-  { id: 'pm10', name: 'PM10', unit: 'μg/m³', color: '#FFA500', max: 350, safeLevel: 50 },
-  { id: 'no2', name: 'NO₂', unit: 'ppb', color: '#4ECDC4', max: 200, safeLevel: 53 },
-  { id: 'so2', name: 'SO₂', unit: 'ppb', color: '#FFE66D', max: 80, safeLevel: 75 },
-  { id: 'o3', name: 'O₃', unit: 'ppb', color: '#A8E6CF', max: 180, safeLevel: 70 },
-  { id: 'co', name: 'CO', unit: 'ppm', color: '#95E1D3', max: 10, safeLevel: 4.4 }
+  { id: 'pm25', name: 'PM2.5', unit: 'μg/m³', color: '#FF6B6B', max: 250, safeLevel: 60 },
+  { id: 'pm10', name: 'PM10', unit: 'μg/m³', color: '#FFA500', max: 350, safeLevel: 100 },
+  { id: 'no2', name: 'NO₂', unit: 'ppb', color: '#4ECDC4', max: 200, safeLevel: 80 },
+  { id: 'so2', name: 'SO₂', unit: 'ppb', color: '#FFE66D', max: 80, safeLevel: 80 },
+  { id: 'o3', name: 'O₃', unit: 'ppb', color: '#A8E6CF', max: 180, safeLevel: 100 },
+  { id: 'co', name: 'CO', unit: 'ppm', color: '#95E1D3', max: 10, safeLevel: 2.0 }
 ];
 
 interface DetailedStationModalProps {
@@ -198,37 +198,37 @@ const generatePollutantRadar = (station: DataCenterReading) => {
     { 
       pollutant: 'PM2.5', 
       current: (station.pollutants.pm25 / 250) * 100, 
-      safe: (35 / 250) * 100,
+      safe: (60 / 250) * 100,
       fullMark: 100 
     },
     { 
       pollutant: 'PM10', 
       current: (station.pollutants.pm10 / 350) * 100, 
-      safe: (50 / 350) * 100,
+      safe: (100 / 350) * 100,
       fullMark: 100 
     },
     { 
       pollutant: 'NO₂', 
       current: (station.pollutants.no2 / 200) * 100, 
-      safe: (53 / 200) * 100,
+      safe: (80 / 200) * 100,
       fullMark: 100 
     },
     { 
       pollutant: 'SO₂', 
       current: (station.pollutants.so2 / 80) * 100, 
-      safe: (75 / 80) * 100,
+      safe: (80 / 80) * 100,
       fullMark: 100 
     },
     { 
       pollutant: 'O₃', 
       current: (station.pollutants.o3 / 180) * 100, 
-      safe: (70 / 180) * 100,
+      safe: (100 / 180) * 100,
       fullMark: 100 
     },
     { 
       pollutant: 'CO', 
       current: (station.pollutants.co / 10) * 100, 
-      safe: (4.4 / 10) * 100,
+      safe: (2.0 / 10) * 100,
       fullMark: 100 
     }
   ];

@@ -3,19 +3,42 @@ import Map, { Marker, Popup, Layer, Source, NavigationControl, FullscreenControl
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { motion, AnimatePresence } from 'framer-motion';
 import { DataCenterReading, getPollutionSeverity } from '@/services/cpcbPollution';
-import { Wind, Thermometer, Filter, Layers } from 'lucide-react';
+import { Wind, Thermometer, Layers, Filter } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 
 interface MapboxPollutionMapProps {
   dataReadings: DataCenterReading[];
   selectedCenter?: DataCenterReading | null;
   onCenterSelect?: (center: DataCenterReading) => void;
+  selectedPollutant?: string;
+  onPollutantChange?: (pollutant: string) => void;
+  selectedTimeRange?: string;
+  onTimeRangeChange?: (timeRange: string) => void;
+  showHeatmap?: boolean;
+  onHeatmapChange?: (show: boolean) => void;
+  showBufferRings?: boolean;
+  onBufferRingsChange?: (show: boolean) => void;
+  showStationLabels?: boolean;
+  onStationLabelsChange?: (show: boolean) => void;
+  showWindDirection?: boolean;
+  onWindDirectionChange?: (show: boolean) => void;
+  showIndustrialZones?: boolean;
+  onIndustrialZonesChange?: (show: boolean) => void;
+  showTrafficZones?: boolean;
+  onTrafficZonesChange?: (show: boolean) => void;
+  isLoadingHistorical?: boolean;
+  isConnected?: boolean;
+  apiResponseTime?: number;
+  lastUpdateTime?: Date;
+  activeStationsCount?: number;
+  totalStationsCount?: number;
 }
 
 const MAPBOX_TOKEN = 'REDACTED';
 
 // Pollutant options
 const POLLUTANTS = [
+  { id: 'aqi', name: 'AQI', color: '#8B5CF6' },
   { id: 'pm25', name: 'PM2.5', color: '#FF6B6B' },
   { id: 'pm10', name: 'PM10', color: '#FFA500' },
   { id: 'no2', name: 'NO₂', color: '#4ECDC4' },
@@ -42,7 +65,7 @@ export function MapboxPollutionMap({
   
   // Internal state management
   const [selectedCenter, setSelectedCenter] = useState<DataCenterReading | null>(externalSelectedCenter || null);
-  const [selectedPollutant, setSelectedPollutant] = useState('pm25');
+  const [selectedPollutant, setSelectedPollutant] = useState('aqi');
   const [showHeatmap] = useState(true);
   const [showBufferRings] = useState(true);
   const [showStationLabels] = useState(false);
@@ -68,9 +91,12 @@ export function MapboxPollutionMap({
     if (!showHeatmap || dataReadings.length === 0) return null;
 
     const features = dataReadings.map(reading => {
-      // Get selected pollutant value
-      const pollutantValue = reading.pollutants[selectedPollutant as keyof typeof reading.pollutants] || 0;
+      // Get selected pollutant value or AQI
+      const pollutantValue = selectedPollutant === 'aqi' 
+        ? reading.aqi 
+        : (reading.pollutants[selectedPollutant as keyof typeof reading.pollutants] || 0);
       const maxValues: Record<string, number> = {
+        aqi: 500,
         pm25: 250,
         pm10: 350,
         no2: 200,
@@ -104,7 +130,9 @@ export function MapboxPollutionMap({
     if (!showBufferRings || dataReadings.length === 0) return null;
 
     const features = dataReadings.map(reading => {
-      const pollutantValue = reading.pollutants[selectedPollutant as keyof typeof reading.pollutants] || 0;
+      const pollutantValue = selectedPollutant === 'aqi'
+        ? reading.aqi
+        : (reading.pollutants[selectedPollutant as keyof typeof reading.pollutants] || 0);
       const severity = getPollutionSeverity(reading.aqi);
       return {
         type: 'Feature' as const,
@@ -124,7 +152,7 @@ export function MapboxPollutionMap({
       type: 'FeatureCollection' as const,
       features
     };
-  }, [dataReadings, showBufferRings]);
+  }, [dataReadings, showBufferRings, selectedPollutant]);
 
   // Generate zone type data for highlighting industrial and traffic areas
   const zoneTypeData = useMemo(() => {
@@ -228,7 +256,7 @@ export function MapboxPollutionMap({
               {/* Pollutant Selector */}
               <div className="flex items-center gap-2 mb-2">
                 <Filter className="w-4 h-4 text-purple-400" />
-                <span className="text-xs font-semibold text-gray-300">Pollutant</span>
+                <span className="text-xs font-semibold text-gray-300">Display Metric</span>
               </div>
               <div className="grid grid-cols-3 gap-2">
                 {POLLUTANTS.map((pollutant) => (
@@ -272,9 +300,11 @@ export function MapboxPollutionMap({
           <div className="w-px h-8 bg-slate-700/50" />
           <div className="text-center">
             <div className="text-xl font-black text-green-400">
-              {Math.round(dataReadings.reduce((sum, r) => sum + (r.pollutants[selectedPollutant as keyof typeof r.pollutants] || 0), 0) / dataReadings.length || 0)}
+              {selectedPollutant === 'aqi'
+                ? Math.round(dataReadings.reduce((sum, r) => sum + r.aqi, 0) / dataReadings.length || 0)
+                : Math.round(dataReadings.reduce((sum, r) => sum + (r.pollutants[selectedPollutant as keyof typeof r.pollutants] || 0), 0) / dataReadings.length || 0)}
             </div>
-            <div className="text-[9px] text-gray-400 font-medium">Avg {POLLUTANTS.find(p => p.id === selectedPollutant)?.name || 'PM2.5'}</div>
+            <div className="text-[9px] text-gray-400 font-medium">Avg {POLLUTANTS.find(p => p.id === selectedPollutant)?.name || 'AQI'}</div>
           </div>
           <div className="w-px h-8 bg-slate-700/50" />
           <div className="text-center">
@@ -457,7 +487,9 @@ export function MapboxPollutionMap({
                   }}
                 >
                   <div className="text-white font-bold text-[11px] drop-shadow-lg text-center leading-tight">
-                    {Math.round(reading.pollutants[selectedPollutant as keyof typeof reading.pollutants] || 0)}
+                    {selectedPollutant === 'aqi' 
+                      ? Math.round(reading.aqi)
+                      : Math.round(reading.pollutants[selectedPollutant as keyof typeof reading.pollutants] || 0)}
                   </div>
                 </div>
 
@@ -554,13 +586,17 @@ export function MapboxPollutionMap({
                     borderWidth: '1px'
                   }}
                 >
-                  {POLLUTANTS.find(p => p.id === selectedPollutant)?.name || 'PM2.5'}: {Math.round(hoveredStation.pollutants[selectedPollutant as keyof typeof hoveredStation.pollutants] || 0)}
+                  {selectedPollutant === 'aqi' 
+                    ? `AQI: ${hoveredStation.aqi}`
+                    : `${POLLUTANTS.find(p => p.id === selectedPollutant)?.name}: ${Math.round(hoveredStation.pollutants[selectedPollutant as keyof typeof hoveredStation.pollutants] || 0)}`}
                 </Badge>
-                <Badge
-                  className="text-xs font-medium px-2 py-0.5 bg-slate-800/50 text-gray-300"
-                >
-                  AQI: {hoveredStation.aqi}
-                </Badge>
+                {selectedPollutant !== 'aqi' && (
+                  <Badge
+                    className="text-xs font-medium px-2 py-0.5 bg-slate-800/50 text-gray-300"
+                  >
+                    AQI: {hoveredStation.aqi}
+                  </Badge>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-2 text-xs">
