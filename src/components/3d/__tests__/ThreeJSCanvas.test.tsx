@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { ThreeJSCanvas } from '../ThreeJSCanvas';
 
-// Mock Three.js
+
 const mockRenderer = {
   setSize: vi.fn(),
   setPixelRatio: vi.fn(),
@@ -61,7 +61,7 @@ vi.mock('three/examples/jsm/controls/OrbitControls.js', () => ({
   OrbitControls: vi.fn(() => mockControls)
 }));
 
-// Mock PerformanceManager
+
 vi.mock('../PerformanceManager', () => ({
   PerformanceManager: vi.fn(() => ({
     updateFPS: vi.fn(),
@@ -71,7 +71,7 @@ vi.mock('../PerformanceManager', () => ({
   }))
 }));
 
-// Mock TouchControls
+
 vi.mock('../TouchControls', () => ({
   TouchControls: vi.fn(() => ({
     update: vi.fn(),
@@ -79,7 +79,7 @@ vi.mock('../TouchControls', () => ({
   }))
 }));
 
-// Mock AccessibilityManager
+
 vi.mock('../AccessibilityManager', () => ({
   AccessibilityManager: vi.fn(() => ({
     updateKeyboardNavigation: vi.fn(),
@@ -93,13 +93,13 @@ describe('ThreeJSCanvas', () => {
   beforeEach(() => {
     mockOnSceneReady = vi.fn();
     
-    // Mock WebGL support
+    
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
       value: vi.fn(() => ({})),
       writable: true
     });
 
-    // Mock requestAnimationFrame
+    
     global.requestAnimationFrame = vi.fn((cb) => {
       setTimeout(cb, 16);
       return 1;
@@ -107,13 +107,13 @@ describe('ThreeJSCanvas', () => {
 
     global.cancelAnimationFrame = vi.fn();
 
-    // Mock window.devicePixelRatio
+    
     Object.defineProperty(window, 'devicePixelRatio', {
       value: 2,
       writable: true
     });
 
-    // Mock navigator.userAgent
+    
     Object.defineProperty(navigator, 'userAgent', {
       value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
       writable: true
@@ -136,9 +136,9 @@ describe('ThreeJSCanvas', () => {
     
     await waitFor(() => {
       expect(mockOnSceneReady).toHaveBeenCalledWith(
-        expect.any(Object), // scene
-        expect.any(Object), // camera
-        expect.any(Object)  // renderer
+        expect.any(Object), 
+        expect.any(Object), 
+        expect.any(Object)  
       );
     });
   });
@@ -152,7 +152,7 @@ describe('ThreeJSCanvas', () => {
   });
 
   it('shows WebGL not supported message when WebGL is unavailable', () => {
-    // Mock WebGL not supported
+    
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
       value: vi.fn(() => null),
       writable: true

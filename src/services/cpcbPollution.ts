@@ -52,7 +52,7 @@ export interface ZoneAQIData {
   timestamp: Date;
 }
 
-// Fetch real-time pollution data for each CPCB station
+
 export const fetchDataCenterReading = async (
   centerId: string
 ): Promise<DataCenterReading> => {
@@ -61,14 +61,14 @@ export const fetchDataCenterReading = async (
     throw new Error(`Data center ${centerId} not found`);
   }
 
-  // Try to fetch real data from Google Air Quality API first
+  
   try {
     const realData = await fetchRealAQI(center.position.lat, center.position.lng);
     
     console.log(`${center.name} - Fetched data from ${realData.source}:`, realData);
     
     if (realData && (realData.source === 'google' || realData.source === 'waqi' || realData.source === 'openweather')) {
-      // Extract pollutants from Google API response (try multiple naming conventions)
+      
       const pm25 = realData.pollutants['pm25'] || realData.pollutants['pm2_5'] || realData.pollutants['usPm25'] || 0;
       const pm10 = realData.pollutants['pm10'] || realData.pollutants['usPm10'] || 0;
       const no2 = realData.pollutants['no2'] || realData.pollutants['usNo2'] || 0;
@@ -76,13 +76,13 @@ export const fetchDataCenterReading = async (
       const o3 = realData.pollutants['o3'] || realData.pollutants['usO3'] || 0;
       const co = realData.pollutants['co'] || realData.pollutants['usCo'] || 0;
 
-      // Calculate proper AQI from PM2.5 if available
+      
       let aqi = realData.aqi;
       if (pm25 > 0 && !aqi) {
         aqi = calculateAQIFromPM25(pm25);
       }
 
-      // Determine category
+      
       let category = realData.category || 'Good';
       if (aqi > 300) category = 'Hazardous';
       else if (aqi > 200) category = 'Very Unhealthy';
@@ -90,7 +90,7 @@ export const fetchDataCenterReading = async (
       else if (aqi > 100) category = 'Moderate';
       else if (aqi > 50) category = 'Satisfactory';
 
-      // Determine trend based on time
+      
       const hour = new Date().getHours();
       let trend: 'improving' | 'stable' | 'worsening' = 'stable';
       if (hour >= 6 && hour <= 11) trend = 'worsening';
@@ -114,8 +114,8 @@ export const fetchDataCenterReading = async (
     console.warn(`Failed to fetch real data for ${center.name}, using fallback`, error);
   }
 
-  // Fallback to simulated data if real data fetch fails
-  // Base AQI values for different districts/types
+  
+  
   const baseAQI: Record<string, number> = {
     'industrial': 150,
     'traffic': 180,
@@ -123,25 +123,25 @@ export const fetchDataCenterReading = async (
     'mixed': 140
   };
 
-  // Time-based variations (worse during rush hours)
+  
   const hour = new Date().getHours();
   const rushHourMultiplier = (hour >= 7 && hour <= 10) || (hour >= 17 && hour <= 20) ? 1.3 : 1.0;
   
-  // Random variation
+  
   const variation = Math.random() * 40 - 20;
   
   const baseValue = baseAQI[center.type] || 130;
   const aqi = Math.max(50, Math.min(500, Math.round(baseValue * rushHourMultiplier + variation)));
 
-  // Calculate pollutants from AQI using proper conversion formulas
-  const pm25 = calculatePM25FromAQI(aqi);  // Use proper EPA/CPCB conversion
-  const pm10 = Math.round(pm25 * 1.5 + Math.random() * 20); // PM10 is typically 1.5x PM2.5
+  
+  const pm25 = calculatePM25FromAQI(aqi);  
+  const pm10 = Math.round(pm25 * 1.5 + Math.random() * 20); 
   const no2 = Math.round(30 + (aqi / 3) + Math.random() * 20);
   const so2 = Math.round(15 + (aqi / 4) + Math.random() * 15);
   const o3 = Math.round(40 + (aqi / 5) + Math.random() * 15);
   const co = Math.round((0.5 + (aqi / 100)) * 10) / 10;
 
-  // Determine category
+  
   let category = 'Good';
   if (aqi > 300) category = 'Hazardous';
   else if (aqi > 200) category = 'Very Unhealthy';
@@ -149,7 +149,7 @@ export const fetchDataCenterReading = async (
   else if (aqi > 100) category = 'Moderate';
   else if (aqi > 50) category = 'Satisfactory';
 
-  // Determine trend based on time and type
+  
   let trend: 'improving' | 'stable' | 'worsening' = 'stable';
   if (hour >= 6 && hour <= 11) trend = 'worsening';
   else if (hour >= 15 && hour <= 21) trend = 'worsening';
@@ -169,16 +169,16 @@ export const fetchDataCenterReading = async (
   };
 };
 
-// Fetch all data centers' readings
+
 export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
-  // Try to fetch real CPCB RSS feed first. If that fails (network/CORS),
-  // optionally fall back to a configured backup API (e.g. Google) and
-  // finally fall back to the simulated data generator.
+  
+  
+  
   const CPCB_RSS_URL = 'https://airquality.cpcb.gov.in/caaqms/rss_feed';
   const BACKUP_API = import.meta.env.VITE_AIR_QUALITY_BACKUP_API || '';
-  const FETCH_TIMEOUT = 3000; // 3 seconds timeout
+  const FETCH_TIMEOUT = 3000; 
 
-  // Helper: fetch with timeout
+  
   const fetchWithTimeout = async (url: string, options: RequestInit = {}, timeout = FETCH_TIMEOUT) => {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), timeout);
@@ -193,7 +193,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
     }
   };
 
-  // Helper: parse CPCB RSS XML into station data
+  
   const parseCPCBXML = (xmlText: string) => {
     try {
       const parser = new DOMParser();
@@ -206,7 +206,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
         const latitude = parseFloat(station.getAttribute('latitude') || '0');
         const longitude = parseFloat(station.getAttribute('longitude') || '0');
         
-        // Extract pollutant indices (these are AQI sub-indices, not concentrations)
+        
         const pollutantElements = Array.from(station.querySelectorAll('Pollutant_Index'));
         const pollutants: Record<string, { avg: number; hourly: number }> = {};
         
@@ -217,7 +217,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
           pollutants[id.toLowerCase()] = { avg, hourly };
         });
         
-        // Extract overall AQI
+        
         const aqiElement = station.querySelector('Air_Quality_Index');
         const overallAQI = parseFloat(aqiElement?.getAttribute('Value') || '0');
         const predominantParam = aqiElement?.getAttribute('Predominant_Parameter') || '';
@@ -238,7 +238,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
     }
   };
 
-  // Attempt CPCB RSS fetch
+  
   try {
     console.log('Attempting CPCB RSS fetch...');
     const resp = await fetchWithTimeout(CPCB_RSS_URL, { headers: { accept: 'application/xml' } });
@@ -249,13 +249,13 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
       
       console.log('Fetched CPCB stations:', stations.length);
 
-      // Map CPCB stations to data centers by name or coordinates
+      
       const mapped = CPCB_DATA_CENTERS.map(center => {
         const match = stations.find(station => {
-          // Match by name (e.g., "Rohini, Delhi - DPCC" contains "Rohini")
+          
           const nameMatch = station.stationId.toLowerCase().includes(center.name.toLowerCase());
           
-          // Match by coordinates (within ~1km radius)
+          
           const latDiff = Math.abs(station.latitude - center.position.lat);
           const lngDiff = Math.abs(station.longitude - center.position.lng);
           const coordMatch = latDiff < 0.01 && lngDiff < 0.01;
@@ -266,8 +266,8 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
         if (match) {
           console.log(`Matched ${center.name} with CPCB station: ${match.stationId}`);
           
-          // Extract pollutant values (CPCB returns AQI sub-indices)
-          // Use hourly sub-index for most accurate current reading
+          
+          
           const pm25AQI = match.pollutants['pm2.5']?.hourly || match.pollutants['pm2.5']?.avg || 0;
           const pm10AQI = match.pollutants['pm10']?.hourly || match.pollutants['pm10']?.avg || 0;
           const no2AQI = match.pollutants['no2']?.hourly || match.pollutants['no2']?.avg || 0;
@@ -275,18 +275,18 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
           const o3AQI = match.pollutants['ozone']?.hourly || match.pollutants['ozone']?.avg || 0;
           const coAQI = match.pollutants['co']?.hourly || match.pollutants['co']?.avg || 0;
           
-          // Convert AQI sub-indices back to actual pollutant concentrations
-          const pm25 = calculatePM25FromAQI(pm25AQI);
-          const pm10 = pm10AQI > 0 ? (pm10AQI / 200) * 150 : pm25 * 1.5; // Convert PM10 AQI to μg/m³
-          const no2 = no2AQI > 0 ? (no2AQI / 100) * 53 : 0; // Convert NO2 AQI to ppb
-          const so2 = so2AQI > 0 ? (so2AQI / 100) * 35 : 0; // Convert SO2 AQI to ppb
-          const o3 = o3AQI > 0 ? (o3AQI / 100) * 54 : 0; // Convert O3 AQI to ppb
-          const co = coAQI > 0 ? (coAQI / 100) * 4.4 : 0; // Convert CO AQI to ppm
           
-          // Use overall AQI from CPCB
+          const pm25 = calculatePM25FromAQI(pm25AQI);
+          const pm10 = pm10AQI > 0 ? (pm10AQI / 200) * 150 : pm25 * 1.5; 
+          const no2 = no2AQI > 0 ? (no2AQI / 100) * 53 : 0; 
+          const so2 = so2AQI > 0 ? (so2AQI / 100) * 35 : 0; 
+          const o3 = o3AQI > 0 ? (o3AQI / 100) * 54 : 0; 
+          const co = coAQI > 0 ? (coAQI / 100) * 4.4 : 0; 
+          
+          
           const aqi = match.overallAQI;
           
-          // Determine category
+          
           let category = 'Good';
           if (aqi > 300) category = 'Hazardous';
           else if (aqi > 200) category = 'Very Unhealthy';
@@ -294,7 +294,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
           else if (aqi > 100) category = 'Moderate';
           else if (aqi > 50) category = 'Satisfactory';
           
-          // Determine trend based on time
+          
           const hour = new Date().getHours();
           let trend: 'improving' | 'stable' | 'worsening' = 'stable';
           if (hour >= 6 && hour <= 11) trend = 'worsening';
@@ -322,7 +322,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
           } as DataCenterReading;
         }
 
-        // If no matching station, return null to use simulated data
+        
         return null;
       });
 
@@ -330,7 +330,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
       
       if (available.length > 0) {
         console.log(`Using CPCB data for ${available.length} stations`);
-        // For centers not present in RSS, simulate with existing generator
+        
         const missing = CPCB_DATA_CENTERS.filter(c => !available.find(a => a.center.id === c.id));
         if (missing.length > 0) {
           console.log(`Using simulated data for ${missing.length} missing stations:`, missing.map(m => m.name));
@@ -344,8 +344,8 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
     console.warn('CPCB RSS fetch failed, trying backup', e);
   }
 
-  // Try backup API (configurable). The backup API is expected to return
-  // a JSON array of stations with id/name/district and pollutant measurements.
+  
+  
   if (BACKUP_API) {
     try {
       console.log('Attempting backup API fetch...');
@@ -398,7 +398,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
     }
   }
 
-  // Final fallback: use simulated generator
+  
   console.log('Using simulated data for all stations');
   try {
     const readings = await Promise.all(
@@ -408,12 +408,12 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
     return readings;
   } catch (error) {
     console.error('Error generating simulated data:', error);
-    // Return empty array as last resort
+    
     return [];
   }
 };
 
-// Fetch historical data for a specific center
+
 export const fetchHistoricalData = async (
   centerId: string,
   hours: number = 24
@@ -430,7 +430,7 @@ export const fetchHistoricalData = async (
     const timestamp = new Date(now.getTime() - i * 60 * 60 * 1000);
     const hour = timestamp.getHours();
     
-    // Base pollution varies by time of day
+    
     const baseAQI = center.type === 'industrial' ? 150 :
                     center.type === 'traffic' ? 180 :
                     center.type === 'residential' ? 120 : 140;
@@ -455,7 +455,7 @@ export const fetchHistoricalData = async (
   return data;
 };
 
-// Get pollution severity based on AQI
+
 export const getPollutionSeverity = (aqi: number): {
   level: string;
   color: string;
@@ -507,7 +507,7 @@ export const getPollutionSeverity = (aqi: number): {
   }
 };
 
-// Filter data centers by criteria
+
 export const filterDataCenters = (
   centers: DataCenterReading[],
   filters: {
@@ -528,7 +528,7 @@ export const filterDataCenters = (
   });
 };
 
-// Zone to district mapping
+
 const ZONE_TO_DISTRICTS: Record<string, string[]> = {
   'Central Delhi': ['Central Delhi'],
   'North Delhi': ['North Delhi', 'North West Delhi'],
@@ -538,11 +538,11 @@ const ZONE_TO_DISTRICTS: Record<string, string[]> = {
   'New Delhi': ['Central Delhi', 'New Delhi']
 };
 
-// Calculate zone-wise AQI data
+
 export const calculateZoneWiseAQI = (readings: DataCenterReading[]): ZoneAQIData[] => {
   const zoneData: Record<string, DataCenterReading[]> = {};
   
-  // Group stations by zone based on district
+  
   readings.forEach(reading => {
     let zone = 'Other';
     for (const [zoneName, districts] of Object.entries(ZONE_TO_DISTRICTS)) {
@@ -558,7 +558,7 @@ export const calculateZoneWiseAQI = (readings: DataCenterReading[]): ZoneAQIData
     zoneData[zone].push(reading);
   });
   
-  // Calculate aggregated AQI for each zone
+  
   return Object.entries(zoneData).map(([zone, stations]) => {
     const avgAqi = Math.round(stations.reduce((sum, s) => sum + s.aqi, 0) / stations.length);
     const avgPM25 = Math.round(stations.reduce((sum, s) => sum + s.pollutants.pm25, 0) / stations.length);
@@ -583,5 +583,5 @@ export const calculateZoneWiseAQI = (readings: DataCenterReading[]): ZoneAQIData
       stations,
       timestamp: new Date()
     };
-  }).sort((a, b) => b.aqi - a.aqi); // Sort by AQI descending
+  }).sort((a, b) => b.aqi - a.aqi); 
 };

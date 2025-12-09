@@ -9,7 +9,7 @@ interface CorrelationEvidencePanelProps {
   simulationResult: SimulationResult;
 }
 
-// Correlation strength data based on CPCB Source Apportionment Studies (2018-2023)
+
 const CORRELATION_DATA: Record<string, Record<string, { value: number; description: string }>> = {
   trafficReduction: {
     NO2: { value: 0.72, description: 'Very strong - CPCB 2021: 72% of NO₂ from vehicles' },
@@ -52,7 +52,7 @@ const CORRELATION_DATA: Record<string, Record<string, { value: number; descripti
 };
 
 export function CorrelationEvidencePanel({ factorChanges, simulationResult }: CorrelationEvidencePanelProps) {
-  // Get correlation strength category
+  
   const getStrengthCategory = (value: number): { label: string; color: string; bgColor: string } => {
     const abs = Math.abs(value);
     if (abs >= 0.8) return { label: 'Very Strong', color: 'text-green-400', bgColor: 'bg-green-500/20 border-green-500/50' };
@@ -62,7 +62,7 @@ export function CorrelationEvidencePanel({ factorChanges, simulationResult }: Co
     return { label: 'Very Weak', color: 'text-gray-400', bgColor: 'bg-gray-500/20 border-gray-500/50' };
   };
 
-  // Format factor name
+  
   const formatFactorName = (factorId: string): string => {
     const names: Record<string, string> = {
       trafficReduction: 'Traffic Reduction',
@@ -77,7 +77,7 @@ export function CorrelationEvidencePanel({ factorChanges, simulationResult }: Co
     return names[factorId] || factorId;
   };
 
-  // Get relevant correlations for changed factors
+  
   const relevantCorrelations: Array<{
     factor: string;
     factorChange: number;
@@ -137,7 +137,7 @@ export function CorrelationEvidencePanel({ factorChanges, simulationResult }: Co
         </div>
       </div>
 
-      {/* Correlations Table */}
+      {}
       <div className="overflow-x-auto">
         <table className="w-full">
           <thead>
@@ -161,7 +161,7 @@ export function CorrelationEvidencePanel({ factorChanges, simulationResult }: Co
                   transition={{ delay: idx * 0.05 }}
                   className="border-b border-gray-800/50 hover:bg-slate-800/30 transition-colors"
                 >
-                  {/* Factor Change */}
+                  {}
                   <td className="py-4 px-4">
                     <div className="space-y-1">
                       <div className="font-semibold text-white text-sm">
@@ -178,12 +178,12 @@ export function CorrelationEvidencePanel({ factorChanges, simulationResult }: Co
                     </div>
                   </td>
 
-                  {/* Pollutant */}
+                  {}
                   <td className="py-4 px-4">
                     <div className="font-bold text-white text-lg">{corr.pollutant}</div>
                   </td>
 
-                  {/* Correlation */}
+                  {}
                   <td className="py-4 px-4">
                     <div className="flex flex-col items-center gap-2">
                       <div
@@ -195,7 +195,7 @@ export function CorrelationEvidencePanel({ factorChanges, simulationResult }: Co
                     </div>
                   </td>
 
-                  {/* Impact */}
+                  {}
                   <td className="py-4 px-4 text-right">
                     <div className="space-y-2">
                       <div
@@ -226,7 +226,7 @@ export function CorrelationEvidencePanel({ factorChanges, simulationResult }: Co
         </table>
       </div>
 
-      {/* Scientific Basis Explanations */}
+      {}
       <div className="mt-6 space-y-3">
         <div className="flex items-center gap-2 mb-3">
           <Info className="w-5 h-5 text-blue-400" />
@@ -251,7 +251,7 @@ export function CorrelationEvidencePanel({ factorChanges, simulationResult }: Co
         ))}
       </div>
 
-      {/* Data Sources */}
+      {}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -267,12 +267,12 @@ export function CorrelationEvidencePanel({ factorChanges, simulationResult }: Co
           All values validated against real-world monitoring data from 40+ CPCB stations across Delhi NCR.
           <br />
           <span className="text-blue-400 text-[10px] mt-1 block">
-            Reference: https://cpcb.nic.in/source-apportionment-studies/ | CPCB National Data Repository
+            Reference: https:
           </span>
         </p>
       </motion.div>
 
-      {/* Legend */}
+      {}
       <div className="mt-6 pt-6 border-t border-gray-700">
         <h4 className="text-sm font-bold text-gray-300 mb-3">Correlation Strength Guide:</h4>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-2">

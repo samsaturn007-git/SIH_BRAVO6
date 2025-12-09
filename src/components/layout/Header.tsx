@@ -22,7 +22,7 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
   const navigate = useNavigate();
   const location = useLocation();
 
-  // Handle responsive behavior
+  
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
@@ -35,7 +35,7 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
   const handleSearch = useCallback((query: string) => {
     setSearchQuery(query);
     
-    // Check for specific keywords to determine navigation
+    
     const queryLower = query.toLowerCase();
     if (queryLower.includes('environmental') || queryLower.includes('aqi') || queryLower.includes('pollution')) {
       navigate(`/analytics?tab=environmental&search=${encodeURIComponent(query)}`);
@@ -48,7 +48,7 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
     } else if (queryLower.includes('streetlight') || queryLower.includes('light')) {
       navigate(`/analytics?tab=streetlight&search=${encodeURIComponent(query)}`);
     } else {
-      // Handle search based on current route if no specific keywords match
+      
       const currentPath = location.pathname;
       if (currentPath.includes('/camera')) {
         navigate(`/camera?search=${encodeURIComponent(query)}`);
@@ -73,7 +73,7 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
     navigate('/login');
   };
 
-  // Calculate header positioning based on screen size and sidebar state
+  
   const getHeaderStyle = () => {
     if (isMobile) {
       return {
@@ -92,10 +92,12 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
   return (
     <>
       <header 
-        className="fixed top-0 h-16 bg-background/95 backdrop-blur-sm border-b z-50 flex items-center"
+        className={`fixed top-0 h-16 backdrop-blur-sm border-b z-50 flex items-center transition-colors ${
+          isDarkMode ? 'bg-background/95' : 'bg-white/95'
+        }`}
         style={getHeaderStyle()}
       >
-        {/* Menu Toggle for Mobile */}
+        {}
         <Button
           variant="ghost"
           size="icon"
@@ -105,7 +107,7 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
           <Menu className="h-5 w-5" />
         </Button>
 
-        {/* Collapse Button - Desktop Only */}
+        {}
         <button
           onClick={onToggleSidebar}
           className="hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700 hover:bg-gray-300 dark:hover:bg-gray-600 transition-colors ml-4 mr-2"
@@ -118,11 +120,11 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
           )}
         </button>
 
-        {/* Search */}
+        {}
         <div className="flex-1 flex items-center px-6 gap-6">
           <div className="flex-1 flex items-center gap-2 max-w-2xl">
             
-            {/* Search */}
+            {}
             <div className="flex-1 relative">
               <Search className="absolute left-2 sm:left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <input
@@ -136,9 +138,9 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
           </div>
         </div>
 
-        {/* Right Section */}
+        {}
         <div className="flex items-center gap-1 sm:gap-2 pl-2 sm:pl-4 h-full">
-          {/* Chat Assistant Toggle */}
+          {}
           <Button
             variant="ghost"
             size="icon"
@@ -148,7 +150,7 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
             <MessageSquare className="h-4 w-4 sm:h-5 sm:w-5" />
           </Button>
 
-          {/* Dark Mode Toggle */}
+          {}
           <Button
             variant="ghost"
             size="icon"
@@ -162,7 +164,7 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
             )}
           </Button>
 
-          {/* User Profile */}
+          {}
           <div className="relative">
             <div
               className="flex items-center gap-1 sm:gap-2 cursor-pointer"
@@ -174,9 +176,6 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
                     {user?.displayName ? user.displayName[0].toUpperCase() : user?.email[0].toUpperCase()}
                   </span>
                 </div>
-                <span className="hidden sm:inline text-sm font-medium text-foreground">
-                  {user?.displayName || user?.email}
-                </span>
               </div>
               <Button variant="ghost" size="sm" className="hover:bg-muted hidden sm:flex">
                 <svg
@@ -197,7 +196,7 @@ export function Header({ onSidebarToggle, isSidebarCollapsed, onToggleSidebar }:
               </Button>
             </div>
 
-            {/* Dropdown Menu */}
+            {}
             {isDropdownOpen && (
               <div className="absolute right-0 mt-2 w-48 bg-background rounded-md shadow-lg py-1 z-50 border">
                 <Link

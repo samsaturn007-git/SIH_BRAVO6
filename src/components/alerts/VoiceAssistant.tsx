@@ -158,14 +158,14 @@ export function VoiceAssistant({ data }: VoiceAssistantProps) {
       const voices = window.speechSynthesis.getVoices();
       let preferredVoice: SpeechSynthesisVoice | null = null;
 
-      // Try to find a voice for the selected language
+      
       if (selectedLanguage === 'hi') {
         preferredVoice = voices.find(voice => voice.lang.startsWith('hi')) || null;
       } else if (selectedLanguage === 'mr') {
         preferredVoice = voices.find(voice => voice.lang.startsWith('mr')) || null;
       }
 
-      // Fallback to English female voice if preferred language voice not found
+      
       if (!preferredVoice) {
         preferredVoice = voices.find(voice => 
           voice.lang.startsWith('en') && (
@@ -213,7 +213,7 @@ export function VoiceAssistant({ data }: VoiceAssistantProps) {
     newUtterance.pitch = 1.1;
     newUtterance.volume = 1.0;
     
-    // Set language even if specific voice is not available
+    
     newUtterance.lang = selectedLanguage === 'hi' ? 'hi-IN' : 
                        selectedLanguage === 'mr' ? 'mr-IN' : 
                        'en-IN';

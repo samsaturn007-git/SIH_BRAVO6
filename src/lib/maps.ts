@@ -8,12 +8,12 @@ interface InitOptions {
 }
 
 export const initGoogleMaps = async ({ apiKey, onError }: InitOptions): Promise<void> => {
-  // Return existing initialization if already complete
+  
   if (isInitialized && window.google?.maps) {
     return Promise.resolve();
   }
 
-  // Return existing promise if initialization is in progress
+  
   if (isInitializing && initPromise) {
     return initPromise;
   }
@@ -22,14 +22,14 @@ export const initGoogleMaps = async ({ apiKey, onError }: InitOptions): Promise<
 
   initPromise = new Promise<void>((resolve, reject) => {
     try {
-      // Clean up any existing scripts
+      
       const existingScripts = document.querySelectorAll('script[src*="maps.googleapis.com"]');
       existingScripts.forEach(script => script.parentNode?.removeChild(script));
 
-      // Create a unique callback name
+      
       const callbackName = `initGoogleMaps_${Math.random().toString(36).substr(2, 9)}`;
 
-      // Define the callback
+      
       window[callbackName] = () => {
         isInitialized = true;
         isInitializing = false;
@@ -37,7 +37,7 @@ export const initGoogleMaps = async ({ apiKey, onError }: InitOptions): Promise<
         resolve();
       };
 
-      // Create and append the script
+      
       const script = document.createElement('script');
       script.src = `https://maps.googleapis.com/maps/api/js?key=${apiKey}&libraries=visualization,webgl&callback=${callbackName}`;
       script.async = true;
@@ -93,13 +93,13 @@ export const setupPhotorealisticView = (map: google.maps.Map): void => {
     throw new Error('Google Maps not initialized. Call initGoogleMaps first.');
   }
 
-  // Enable WebGL mode
+  
   map.setMapTypeId('satellite');
 
-  // Set tilt and heading for 3D effect
+  
   map.setTilt(45);
   
-  // Configure map settings for photorealistic view
+  
   const mapOptions: google.maps.MapOptions = {
     tilt: 45,
     heading: 0,
@@ -115,7 +115,7 @@ export const setupPhotorealisticView = (map: google.maps.Map): void => {
   
   map.setOptions(mapOptions);
 
-  // Enable 3D buildings
+  
   const webglOverlayView = new google.maps.WebGLOverlayView();
   webglOverlayView.setMap(map);
 };

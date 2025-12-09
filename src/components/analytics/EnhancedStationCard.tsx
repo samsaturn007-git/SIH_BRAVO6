@@ -4,6 +4,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, TrendingUp, TrendingDown, Minus, Wind, MapPin } from 'lucide-react';
 import { SparklineChart } from '@/components/visualizations/SparklineChart';
+import { useTheme } from '@/contexts/ThemeContext';
 
 interface EnhancedStationCardProps {
   reading: DataCenterReading;
@@ -18,6 +19,7 @@ export function EnhancedStationCard({
   onClick,
   historicalData = []
 }: EnhancedStationCardProps) {
+  const { isDarkMode } = useTheme();
   const severity = getPollutionSeverity(reading.aqi);
 
   return (
@@ -37,15 +39,15 @@ export function EnhancedStationCard({
             : 'border shadow-lg hover:shadow-2xl'
         }`}
         style={{
-          borderColor: isSelected ? severity.color : 'rgba(148, 163, 184, 0.2)',
-          backgroundColor: 'rgba(15, 23, 42, 0.6)',
+          borderColor: isSelected ? severity.color : isDarkMode ? 'rgba(148, 163, 184, 0.2)' : 'rgba(203, 213, 225, 0.4)',
+          backgroundColor: isDarkMode ? 'rgba(15, 23, 42, 0.6)' : 'rgba(255, 255, 255, 0.8)',
           backdropFilter: 'blur(12px)',
           boxShadow: isSelected
-            ? `0 0 30px ${severity.color}40, 0 10px 40px rgba(0, 0, 0, 0.5)`
-            : '0 4px 20px rgba(0, 0, 0, 0.3)'
+            ? `0 0 30px ${severity.color}40, 0 10px 40px ${isDarkMode ? 'rgba(0, 0, 0, 0.5)' : 'rgba(0, 0, 0, 0.1)'}`
+            : isDarkMode ? '0 4px 20px rgba(0, 0, 0, 0.3)' : '0 4px 20px rgba(0, 0, 0, 0.1)'
         }}
       >
-        {/* Gradient Overlay */}
+        {}
         <div
           className="absolute inset-0 opacity-10"
           style={{
@@ -53,7 +55,7 @@ export function EnhancedStationCard({
           }}
         />
 
-        {/* Animated Border Gradient */}
+        {}
         {isSelected && (
           <div
             className="absolute inset-0 rounded-lg animate-pulse"
@@ -66,16 +68,20 @@ export function EnhancedStationCard({
         )}
 
         <div className="relative p-6">
-          {/* Header */}
+          {}
           <div className="flex items-start justify-between mb-4">
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-2">
                 <MapPin className="w-5 h-5 text-blue-400" />
-                <h3 className="font-bold text-white text-base leading-tight">
+                <h3 className={`font-bold text-base leading-tight ${
+                  isDarkMode ? 'text-white' : 'text-slate-900'
+                }`}>
                   {reading.center.name}
                 </h3>
               </div>
-              <p className="text-sm text-gray-400 ml-7">
+              <p className={`text-sm ml-7 ${
+                isDarkMode ? 'text-gray-400' : 'text-gray-600'
+              }`}>
                 {reading.center.district}
               </p>
             </div>
@@ -98,7 +104,7 @@ export function EnhancedStationCard({
             </Badge>
           </div>
 
-          {/* AQI Display */}
+          {}
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-baseline gap-3">
               <div
@@ -111,7 +117,9 @@ export function EnhancedStationCard({
                 {reading.aqi}
               </div>
               <div>
-                <div className="text-sm font-semibold text-gray-400">AQI</div>
+                <div className={`text-sm font-semibold ${
+                  isDarkMode ? 'text-gray-400' : 'text-gray-600'
+                }`}>AQI</div>
                 <div
                   className="text-sm font-bold"
                   style={{ color: severity.color }}
@@ -121,7 +129,7 @@ export function EnhancedStationCard({
               </div>
             </div>
 
-            {/* Trend Indicator */}
+            {}
             <div
               className="flex items-center gap-2 px-3 py-2 rounded-full"
               style={{
@@ -151,12 +159,16 @@ export function EnhancedStationCard({
             </div>
           </div>
 
-          {/* Sparkline Chart */}
+          {}
           {historicalData.length > 0 && (
             <div className="mb-4 p-3 rounded-lg bg-slate-900/50 border border-slate-700/30">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-sm text-gray-300 font-semibold">24h Trend</span>
-                <span className="text-sm text-gray-400 font-mono">
+                <span className={`text-sm font-semibold ${
+                  isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                }`}>24h Trend</span>
+                <span className={`text-sm font-mono ${
+                  isDarkMode ? 'text-gray-400' : 'text-gray-600'
+                }`}>
                   {historicalData[0]} → {historicalData[historicalData.length - 1]}
                 </span>
               </div>
@@ -170,7 +182,7 @@ export function EnhancedStationCard({
             </div>
           )}
 
-          {/* Pollutant Grid */}
+          {}
           <div className="grid grid-cols-3 gap-3 mb-4">
             {[
               { label: 'PM2.5', value: reading.pollutants.pm25, color: '#FF6B6B', unit: 'μg/m³' },
@@ -185,28 +197,38 @@ export function EnhancedStationCard({
                   borderColor: `${pollutant.color}30`
                 }}
               >
-                <div className="text-sm text-gray-300 font-semibold mb-1">{pollutant.label}</div>
+                <div className={`text-sm font-semibold mb-1 ${
+                  isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                }`}>{pollutant.label}</div>
                 <div
                   className="text-xl font-bold mb-0.5"
                   style={{ color: pollutant.color }}
                 >
                   {pollutant.value.toFixed(0)}
                 </div>
-                <div className="text-xs text-gray-400">{pollutant.unit}</div>
+                <div className={`text-xs ${
+                  isDarkMode ? 'text-gray-400' : 'text-gray-600'
+                }`}>{pollutant.unit}</div>
               </div>
             ))}
           </div>
 
-          {/* Environmental Footer */}
+          {}
           <div className="flex items-center justify-between text-sm pt-3 border-t border-slate-700/30">
-            <div className="flex items-center gap-2 text-gray-300">
+            <div className={`flex items-center gap-2 ${
+              isDarkMode ? 'text-gray-300' : 'text-gray-700'
+            }`}>
               <Wind className="w-4 h-4 text-cyan-400" />
               <span className="font-medium">{reading.windSpeed.toFixed(1)} m/s</span>
             </div>
-            <div className="text-gray-300 font-medium">
+            <div className={`font-medium ${
+              isDarkMode ? 'text-gray-300' : 'text-gray-700'
+            }`}>
               {reading.temperature.toFixed(0)}°C • {reading.humidity.toFixed(0)}%
             </div>
-            <div className="text-gray-400 font-mono text-sm">
+            <div className={`font-mono text-sm ${
+              isDarkMode ? 'text-gray-400' : 'text-gray-600'
+            }`}>
               {new Date(reading.timestamp).toLocaleTimeString([], {
                 hour: '2-digit',
                 minute: '2-digit'
@@ -215,7 +237,7 @@ export function EnhancedStationCard({
           </div>
         </div>
 
-        {/* Bottom Accent Bar */}
+        {}
         <div
           className="h-1"
           style={{

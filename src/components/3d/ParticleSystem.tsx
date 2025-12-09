@@ -22,18 +22,18 @@ export class ParticleSystem {
     const sizes = new Float32Array(this.particleCount);
     const velocities = new Float32Array(this.particleCount * 3);
 
-    // Create particle positions and properties
+    
     for (let i = 0; i < this.particleCount; i++) {
       const i3 = i * 3;
       
-      // Distribute particles around campus with realistic bounds
-      positions[i3] = (Math.random() - 0.5) * 300; // x
-      positions[i3 + 1] = Math.random() * 80 + 15; // y (above ground)
-      positions[i3 + 2] = (Math.random() - 0.5) * 280; // z
+      
+      positions[i3] = (Math.random() - 0.5) * 300; 
+      positions[i3 + 1] = Math.random() * 80 + 15; 
+      positions[i3 + 2] = (Math.random() - 0.5) * 280; 
 
-      // Beautiful gradient colors (aurora-like)
+      
       const color = new THREE.Color();
-      const hue = 0.5 + Math.random() * 0.3; // Blue to cyan to purple
+      const hue = 0.5 + Math.random() * 0.3; 
       const saturation = 0.6 + Math.random() * 0.4;
       const lightness = 0.7 + Math.random() * 0.3;
       color.setHSL(hue, saturation, lightness);
@@ -41,13 +41,13 @@ export class ParticleSystem {
       colors[i3 + 1] = color.g;
       colors[i3 + 2] = color.b;
 
-      // Varied particle sizes
+      
       sizes[i] = Math.random() * 3 + 1;
 
-      // Gentle floating velocities
-      velocities[i3] = (Math.random() - 0.5) * 0.02; // x velocity
-      velocities[i3 + 1] = Math.random() * 0.01 + 0.005; // y velocity (upward)
-      velocities[i3 + 2] = (Math.random() - 0.5) * 0.02; // z velocity
+      
+      velocities[i3] = (Math.random() - 0.5) * 0.02; 
+      velocities[i3 + 1] = Math.random() * 0.01 + 0.005; 
+      velocities[i3 + 2] = (Math.random() - 0.5) * 0.02; 
     }
 
     geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
@@ -55,7 +55,7 @@ export class ParticleSystem {
     geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
     geometry.setAttribute('velocity', new THREE.BufferAttribute(velocities, 3));
 
-    // Enhanced particle material with glow effect
+    
     const material = new THREE.PointsMaterial({
       size: 2,
       transparent: true,
@@ -66,13 +66,13 @@ export class ParticleSystem {
       alphaTest: 0.1
     });
 
-    // Create particle system
+    
     this.particles = new THREE.Points(geometry, material);
     this.scene.add(this.particles);
   }
 
   private createDataStreams() {
-    // Create flowing data streams between sensors
+    
     const streamCount = 5;
     
     for (let s = 0; s < streamCount; s++) {
@@ -86,7 +86,7 @@ export class ParticleSystem {
         const i3 = i * 3;
         const t = i / streamParticleCount;
         
-        // Create curved paths between random points
+        
         const startX = (Math.random() - 0.5) * 200;
         const startZ = (Math.random() - 0.5) * 200;
         const endX = (Math.random() - 0.5) * 200;
@@ -96,7 +96,7 @@ export class ParticleSystem {
         streamPositions[i3 + 1] = 5 + Math.sin(t * Math.PI) * 10;
         streamPositions[i3 + 2] = startZ + (endZ - startZ) * t;
 
-        // Bright data stream colors
+        
         const streamColor = new THREE.Color();
         streamColor.setHSL(0.15 + s * 0.1, 0.8, 0.6 + t * 0.4);
         streamColors[i3] = streamColor.r;
@@ -130,10 +130,10 @@ export class ParticleSystem {
 
     const time = Date.now() * 0.0008;
     
-    // Gentle rotation for atmospheric effect
+    
     this.particles.rotation.y = time * 0.05;
     
-    // Update particle positions with realistic physics
+    
     const positions = this.particles.geometry.attributes.position.array as Float32Array;
     const velocities = this.particles.geometry.attributes.velocity?.array as Float32Array;
     const colors = this.particles.geometry.attributes.color.array as Float32Array;
@@ -142,24 +142,24 @@ export class ParticleSystem {
       const i3 = i * 3;
       
       if (velocities) {
-        // Apply velocity-based movement
+        
         positions[i3] += velocities[i3];
         positions[i3 + 1] += velocities[i3 + 1];
         positions[i3 + 2] += velocities[i3 + 2];
         
-        // Add wind effect
+        
         positions[i3] += Math.sin(time + i * 0.01) * 0.01;
         positions[i3 + 2] += Math.cos(time + i * 0.01) * 0.01;
       }
       
-      // Boundary wrapping with fade effect
+      
       if (positions[i3 + 1] > 100) {
         positions[i3 + 1] = 15;
         positions[i3] = (Math.random() - 0.5) * 300;
         positions[i3 + 2] = (Math.random() - 0.5) * 280;
       }
       
-      // Dynamic color shifting for aurora effect
+      
       const colorShift = Math.sin(time * 2 + i * 0.1) * 0.1;
       colors[i3] = Math.max(0, Math.min(1, colors[i3] + colorShift));
       colors[i3 + 1] = Math.max(0, Math.min(1, colors[i3 + 1] + colorShift * 0.5));
@@ -169,7 +169,7 @@ export class ParticleSystem {
     this.particles.geometry.attributes.position.needsUpdate = true;
     this.particles.geometry.attributes.color.needsUpdate = true;
     
-    // Animate data streams
+    
     this.animateDataStreams(time);
   }
 
@@ -178,12 +178,12 @@ export class ParticleSystem {
       const positions = stream.geometry.attributes.position.array as Float32Array;
       const colors = stream.geometry.attributes.color.array as Float32Array;
       
-      // Flow animation
+      
       for (let i = 0; i < positions.length; i += 3) {
         const particleIndex = i / 3;
         const flow = (time * 2 + index + particleIndex * 0.1) % (Math.PI * 2);
         
-        // Pulsing brightness
+        
         const brightness = 0.5 + Math.sin(flow) * 0.5;
         colors[i] *= brightness;
         colors[i + 1] *= brightness;
@@ -192,7 +192,7 @@ export class ParticleSystem {
       
       stream.geometry.attributes.color.needsUpdate = true;
       
-      // Rotate streams for dynamic effect
+      
       stream.rotation.y = time * (0.1 + index * 0.05);
     });
   }
@@ -202,7 +202,7 @@ export class ParticleSystem {
     
     this.particleCount = Math.min(newCount, this.maxParticles);
     
-    // Recreate particles with new count
+    
     this.dispose();
     this.createParticles();
   }
@@ -214,7 +214,7 @@ export class ParticleSystem {
       this.scene.remove(this.particles);
     }
     
-    // Dispose data streams
+    
     this.dataStreams.forEach(stream => {
       stream.geometry.dispose();
       (stream.material as THREE.Material).dispose();

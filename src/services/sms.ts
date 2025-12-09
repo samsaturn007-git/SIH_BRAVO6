@@ -24,7 +24,7 @@ export async function sendSMS(to: string, message: string) {
     return true;
   } catch (error) {
     console.error('Error sending SMS:', error);
-    // For development, log that we would have sent an SMS
+    
     console.log('Would send SMS to:', to);
     console.log('Message:', message);
     return false;

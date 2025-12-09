@@ -24,7 +24,7 @@ export class PerformanceManager {
     this.scene = scene;
     this.camera = camera;
     
-    // Detect device capabilities and set initial settings
+    
     this.settings = this.detectOptimalSettings();
     this.applySettings();
   }
@@ -53,7 +53,7 @@ export class PerformanceManager {
   }
 
   private isLowEndDevice(): boolean {
-    // Simple heuristic to detect low-end devices
+    
     const canvas = document.createElement('canvas');
     const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
     
@@ -62,13 +62,13 @@ export class PerformanceManager {
     const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
     if (debugInfo) {
       const renderer = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
-      // Check for integrated graphics or older GPUs
+      
       if (renderer.includes('Intel') || renderer.includes('Mali') || renderer.includes('Adreno')) {
         return true;
       }
     }
 
-    // Check memory (rough estimate)
+    
     const memory = (navigator as any).deviceMemory;
     if (memory && memory < 4) return true;
 
@@ -76,7 +76,7 @@ export class PerformanceManager {
   }
 
   private applySettings() {
-    // Apply shadow settings
+    
     switch (this.settings.shadowQuality) {
       case 'high':
         this.renderer.shadowMap.enabled = true;
@@ -95,7 +95,7 @@ export class PerformanceManager {
         break;
     }
 
-    // Apply pixel ratio based on performance
+    
     const pixelRatio = this.settings.antialiasing 
       ? Math.min(window.devicePixelRatio, 2)
       : Math.min(window.devicePixelRatio, 1.5);
@@ -106,15 +106,15 @@ export class PerformanceManager {
   public createLOD(object: THREE.Object3D, distances: number[] = [0, 50, 100]): THREE.LOD {
     const lod = new THREE.LOD();
     
-    // High detail (close)
+    
     lod.addLevel(object, distances[0]);
     
-    // Medium detail
+    
     const mediumDetail = object.clone();
     this.reduceMeshDetail(mediumDetail, 0.5);
     lod.addLevel(mediumDetail, distances[1]);
     
-    // Low detail (far)
+    
     const lowDetail = object.clone();
     this.reduceMeshDetail(lowDetail, 0.25);
     lod.addLevel(lowDetail, distances[2]);
@@ -126,7 +126,7 @@ export class PerformanceManager {
   private reduceMeshDetail(object: THREE.Object3D, factor: number) {
     object.traverse((child) => {
       if (child instanceof THREE.Mesh) {
-        // Simplify geometry (basic approach)
+        
         if (child.geometry instanceof THREE.BoxGeometry) {
           const geo = child.geometry;
           const newGeo = new THREE.BoxGeometry(
@@ -140,7 +140,7 @@ export class PerformanceManager {
           child.geometry = newGeo;
         }
         
-        // Reduce material quality
+        
         if (child.material instanceof THREE.MeshLambertMaterial) {
           const material = child.material.clone();
           material.transparent = true;
@@ -160,13 +160,13 @@ export class PerformanceManager {
       this.frameCount = 0;
       this.lastTime = now;
       
-      // Keep FPS history for adaptive quality
+      
       this.fpsHistory.push(this.currentFPS);
       if (this.fpsHistory.length > 10) {
         this.fpsHistory.shift();
       }
       
-      // Adaptive quality adjustment
+      
       this.adaptQuality();
     }
   }
@@ -175,10 +175,10 @@ export class PerformanceManager {
     const avgFPS = this.fpsHistory.reduce((a, b) => a + b, 0) / this.fpsHistory.length;
     
     if (avgFPS < this.settings.targetFPS * 0.8) {
-      // Performance is poor, reduce quality
+      
       this.reduceQuality();
     } else if (avgFPS > this.settings.targetFPS * 1.1) {
-      // Performance is good, can increase quality
+      
       this.increaseQuality();
     }
   }

@@ -6,7 +6,7 @@ export interface DriveImage {
   city: string;
 }
 
-// Sample images from the shared folder
+
 export const driveImages: DriveImage[] = [
   {
     id: '1HPc6ZqTHgzYmvh3LGJeqyQ1KTbjtZqOL',
@@ -15,7 +15,7 @@ export const driveImages: DriveImage[] = [
     createdTime: new Date().toISOString(),
     city: 'thane'
   },
-  // Pune images from yesterday
+  
   {
     id: '1OWRLjCIFmbymQMVEKqAhA26DP2LFXazm',
     name: 'Infrastructure Issue',
@@ -81,9 +81,9 @@ export const driveImages: DriveImage[] = [
   }
 ];
 
-// Helper function to convert any Drive URL to sharing URL
+
 export function getDirectImageUrl(url: string): string {
-  // Extract file ID from various possible formats
+  
   let fileId = '';
   
   if (url.includes('/file/d/')) {
@@ -94,12 +94,12 @@ export function getDirectImageUrl(url: string): string {
   
   if (!fileId) return url;
   
-  // Return sharing URL format that works with iframe preview
+  
   return `https://drive.google.com/file/d/${fileId}/view`;
 }
 
 export async function fetchDriveImages(city?: string): Promise<DriveImage[]> {
-  // Filter images by city if provided
+  
   const filteredImages = city 
     ? driveImages.filter(img => img.city === city.toLowerCase())
     : driveImages;

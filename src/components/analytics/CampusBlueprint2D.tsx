@@ -32,7 +32,7 @@ interface SensorData extends SensorLocation {
 
 type ViewMode = 'isometric' | 'top' | 'front';
 
-// Enhanced color scheme with gradients
+
 const SENSOR_COLORS = {
   air_quality: { primary: '#3B82F6', secondary: '#60A5FA', glow: '#93C5FD' },
   temperature: { primary: '#EF4444', secondary: '#F87171', glow: '#FCA5A5' },
@@ -61,7 +61,7 @@ export function CampusBlueprint2D() {
   const [sensorData, setSensorData] = useState<SensorData[]>(SENSOR_LOCATIONS);
   const [viewMode, setViewMode] = useState<ViewMode>('isometric');
   const [zoom, setZoom] = useState(1);
-  const [rotation, setRotation] = useState(45); // Rotation angle
+  const [rotation, setRotation] = useState(45); 
   const [panX, setPanX] = useState(0);
   const [panY, setPanY] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -76,7 +76,7 @@ export function CampusBlueprint2D() {
   const isRotating = useRef(false);
   const lastMousePos = useRef({ x: 0, y: 0 });
 
-  // Fetch real environmental data
+  
   useEffect(() => {
     const fetchSensorData = async () => {
       try {
@@ -122,7 +122,7 @@ export function CampusBlueprint2D() {
     return () => clearInterval(interval);
   }, []);
 
-  // Animation loop for dynamic effects
+  
   useEffect(() => {
     const animate = () => {
       setAnimationFrame(prev => prev + 1);
@@ -138,7 +138,7 @@ export function CampusBlueprint2D() {
     };
   }, []);
 
-  // Isometric projection helper
+  
   const toIsometric = (x: number, y: number, z: number, angle: number = rotation) => {
     const rad = (angle * Math.PI) / 180;
     const iso_x = (x - z) * Math.cos(rad);
@@ -146,7 +146,7 @@ export function CampusBlueprint2D() {
     return { x: iso_x, y: iso_y };
   };
 
-  // Draw functions
+  
   const drawIsometricBuilding = (
     ctx: CanvasRenderingContext2D,
     building: Building3D,
@@ -159,11 +159,11 @@ export function CampusBlueprint2D() {
     const [width, height, depth] = building.dimensions;
     const colors = BUILDING_COLORS[building.type];
 
-    // Calculate isometric coordinates
+    
     const base = toIsometric(bx * scale, 0, bz * scale);
     const top = toIsometric(bx * scale, height * scale, bz * scale);
     
-    // Building corners
+    
     const corners = {
       bottomFrontLeft: toIsometric((bx - width/2) * scale, 0, (bz + depth/2) * scale),
       bottomFrontRight: toIsometric((bx + width/2) * scale, 0, (bz + depth/2) * scale),
@@ -178,7 +178,7 @@ export function CampusBlueprint2D() {
     ctx.save();
     ctx.translate(centerX, centerY);
 
-    // Draw top face (lighter)
+    
     ctx.beginPath();
     ctx.moveTo(corners.topFrontLeft.x, corners.topFrontLeft.y);
     ctx.lineTo(corners.topFrontRight.x, corners.topFrontRight.y);
@@ -191,7 +191,7 @@ export function CampusBlueprint2D() {
     ctx.lineWidth = isSelected ? 3 : 1.5;
     ctx.stroke();
 
-    // Draw right face (medium)
+    
     ctx.beginPath();
     ctx.moveTo(corners.bottomFrontRight.x, corners.bottomFrontRight.y);
     ctx.lineTo(corners.topFrontRight.x, corners.topFrontRight.y);
@@ -204,7 +204,7 @@ export function CampusBlueprint2D() {
     ctx.lineWidth = isSelected ? 3 : 1.5;
     ctx.stroke();
 
-    // Draw left face (darker)
+    
     ctx.beginPath();
     ctx.moveTo(corners.bottomFrontLeft.x, corners.bottomFrontLeft.y);
     ctx.lineTo(corners.topFrontLeft.x, corners.topFrontLeft.y);
@@ -217,11 +217,11 @@ export function CampusBlueprint2D() {
     ctx.lineWidth = isSelected ? 3 : 1.5;
     ctx.stroke();
 
-    // Draw windows (modern grid pattern) - Enhanced with more details
-    const windowRows = Math.floor(height / 2.5); // More rows
-    const windowCols = 5; // More columns
     
-    // Draw shadow for depth
+    const windowRows = Math.floor(height / 2.5); 
+    const windowCols = 5; 
+    
+    
     ctx.save();
     ctx.translate(4, 4);
     ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
@@ -234,7 +234,7 @@ export function CampusBlueprint2D() {
     ctx.fill();
     ctx.restore();
     
-    // Windows on right face with reflections
+    
     for (let row = 1; row <= windowRows; row++) {
       for (let col = 0; col < windowCols; col++) {
         const winY = (row / (windowRows + 1)) * height;
@@ -254,13 +254,13 @@ export function CampusBlueprint2D() {
         ctx.fillStyle = gradient;
         ctx.fillRect(winBottom.x - 2.5, winBottom.y - 5, 5, 10);
         
-        // Window reflection
+        
         ctx.fillStyle = 'rgba(135, 206, 250, 0.2)';
         ctx.fillRect(winBottom.x - 2, winBottom.y - 4, 2, 4);
       }
     }
     
-    // Windows on left face
+    
     for (let row = 1; row <= windowRows; row++) {
       for (let col = 0; col < windowCols; col++) {
         const winY = (row / (windowRows + 1)) * height;
@@ -282,7 +282,7 @@ export function CampusBlueprint2D() {
       }
     }
     
-    // Roof details (vents, equipment)
+    
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
     ctx.lineWidth = 1;
     for (let i = 0.2; i <= 0.8; i += 0.3) {
@@ -296,17 +296,17 @@ export function CampusBlueprint2D() {
       ctx.stroke();
     }
 
-    // Building label with enhanced styling
+    
     const labelWidth = 100;
     const labelHeight = 28;
     const labelX = top.x - labelWidth/2;
     const labelY = top.y - 18;
     
-    // Label shadow
+    
     ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
     ctx.fillRect(labelX + 2, labelY + 2, labelWidth, labelHeight);
     
-    // Label background with gradient
+    
     const labelGradient = ctx.createLinearGradient(labelX, labelY, labelX + labelWidth, labelY + labelHeight);
     labelGradient.addColorStop(0, 'rgba(20, 20, 30, 0.95)');
     labelGradient.addColorStop(0.5, 'rgba(30, 30, 45, 0.95)');
@@ -314,19 +314,19 @@ export function CampusBlueprint2D() {
     ctx.fillStyle = labelGradient;
     ctx.fillRect(labelX, labelY, labelWidth, labelHeight);
     
-    // Label border
+    
     ctx.strokeStyle = colors.light + '80';
     ctx.lineWidth = 2;
     ctx.strokeRect(labelX, labelY, labelWidth, labelHeight);
     
-    // Label text
+    
     ctx.fillStyle = '#FFFFFF';
     ctx.font = 'bold 12px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(building.name, top.x, top.y + 0);
     
-    // Building type below
+    
     ctx.fillStyle = colors.light;
     ctx.font = '9px Inter, sans-serif';
     ctx.fillText(building.type.toUpperCase(), top.x, top.y + 13);
@@ -346,17 +346,17 @@ export function CampusBlueprint2D() {
     const isSelected = selectedSensor === sensor.id;
     const isHovered = hoveredSensor === sensor.id;
     
-    // Calculate position
+    
     const pos = toIsometric(sx * scale, sy * scale, sz * scale);
     
     ctx.save();
     ctx.translate(centerX + pos.x, centerY + pos.y);
 
-    // Animated pulse effect
-    const pulsePhase = (animationFrame * 0.05) + (sensor.animationPhase || 0);
-    const pulseScale = 1 + Math.sin(pulsePhase) * 0.2; // More pronounced pulsing
     
-    // Connection line to ground with gradient
+    const pulsePhase = (animationFrame * 0.05) + (sensor.animationPhase || 0);
+    const pulseScale = 1 + Math.sin(pulsePhase) * 0.2; 
+    
+    
     const groundPos = toIsometric(sx * scale, 0, sz * scale);
     const poleGradient = ctx.createLinearGradient(0, 0, groundPos.x - pos.x, groundPos.y - pos.y);
     poleGradient.addColorStop(0, colors.primary + '80');
@@ -371,7 +371,7 @@ export function CampusBlueprint2D() {
     ctx.lineTo(groundPos.x - pos.x, groundPos.y - pos.y);
     ctx.stroke();
     
-    // Draw pole segments for detail
+    
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
     ctx.lineWidth = 1;
     const segments = 5;
@@ -384,7 +384,7 @@ export function CampusBlueprint2D() {
       ctx.stroke();
     }
 
-    // Draw ground base
+    
     ctx.save();
     ctx.translate(groundPos.x - pos.x, groundPos.y - pos.y);
     ctx.fillStyle = 'rgba(100, 100, 120, 0.3)';
@@ -396,7 +396,7 @@ export function CampusBlueprint2D() {
     ctx.stroke();
     ctx.restore();
 
-    // Outer glow for active sensors
+    
     if (sensor.status === 'active') {
       const glowSize = (isSelected || isHovered) ? 25 * pulseScale : 20 * pulseScale;
       const gradient = ctx.createRadialGradient(0, 0, 0, 0, 0, glowSize);
@@ -409,8 +409,8 @@ export function CampusBlueprint2D() {
       ctx.fill();
     }
 
-    // Main sensor sphere - Larger size
-    const size = (isSelected || isHovered) ? 15 : 11; // Increased from 10:7
+    
+    const size = (isSelected || isHovered) ? 15 : 11; 
     const sphereGradient = ctx.createRadialGradient(-3, -3, 0, 0, 0, size);
     sphereGradient.addColorStop(0, '#ffffff');
     sphereGradient.addColorStop(0.3, colors.secondary);
@@ -422,13 +422,13 @@ export function CampusBlueprint2D() {
     ctx.arc(0, 0, size, 0, Math.PI * 2);
     ctx.fill();
 
-    // Inner highlight
+    
     ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
     ctx.beginPath();
     ctx.arc(-size * 0.3, -size * 0.3, size * 0.4, 0, Math.PI * 2);
     ctx.fill();
 
-    // Outer ring with double border
+    
     ctx.strokeStyle = isSelected ? '#fff' : colors.primary;
     ctx.lineWidth = isSelected || isHovered ? 3 : 2;
     ctx.beginPath();
@@ -441,7 +441,7 @@ export function CampusBlueprint2D() {
     ctx.arc(0, 0, size + 6, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Status indicator - larger
+    
     const statusColor = sensor.status === 'active' ? '#10B981' : 
                        sensor.status === 'error' ? '#EF4444' : '#6B7280';
     ctx.fillStyle = statusColor;
@@ -452,16 +452,16 @@ export function CampusBlueprint2D() {
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Enhanced label with background
+    
     if (isSelected || isHovered) {
       const labelY = -size - 20;
       const labelWidth = 90;
       
-      // Label shadow
+      
       ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
       ctx.fillRect(-labelWidth/2 + 2, labelY - 10 + 2, labelWidth, 22);
       
-      // Label background gradient
+      
       const labelGradient = ctx.createLinearGradient(-labelWidth/2, labelY - 10, labelWidth/2, labelY + 10);
       labelGradient.addColorStop(0, 'rgba(20, 20, 30, 0.95)');
       labelGradient.addColorStop(0.5, 'rgba(30, 30, 45, 0.95)');
@@ -469,34 +469,34 @@ export function CampusBlueprint2D() {
       ctx.fillStyle = labelGradient;
       ctx.fillRect(-labelWidth/2, labelY - 10, labelWidth, 22);
       
-      // Label border
+      
       ctx.strokeStyle = colors.primary + '80';
       ctx.lineWidth = 1.5;
       ctx.strokeRect(-labelWidth/2, labelY - 10, labelWidth, 22);
       
-      // Label text
+      
       ctx.fillStyle = '#FFFFFF';
       ctx.font = 'bold 11px Inter, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(sensor.name, 0, labelY);
       
-      // ID below
+      
       ctx.fillStyle = colors.secondary;
       ctx.font = '9px monospace';
       ctx.fillText(sensor.id.toUpperCase(), 0, labelY + 25);
     }
 
-    // Animated particles for active sensors - Enhanced with trails
+    
     if (sensor.status === 'active' && (isSelected || isHovered)) {
-      const orbitRadius = 22; // Larger orbit
-      const particleCount = 5; // More particles
+      const orbitRadius = 22; 
+      const particleCount = 5; 
       for (let i = 0; i < particleCount; i++) {
         const particlePhase = pulsePhase + (i * Math.PI * 2 / particleCount);
         const px = Math.cos(particlePhase) * orbitRadius;
         const py = Math.sin(particlePhase) * orbitRadius;
         
-        // Particle trail
+        
         ctx.strokeStyle = colors.primary + '40';
         ctx.lineWidth = 2;
         ctx.beginPath();
@@ -507,7 +507,7 @@ export function CampusBlueprint2D() {
         ctx.lineTo(px, py);
         ctx.stroke();
         
-        // Particle glow
+        
         const particleGradient = ctx.createRadialGradient(px, py, 0, px, py, 5);
         particleGradient.addColorStop(0, '#fff');
         particleGradient.addColorStop(0.5, colors.secondary);
@@ -517,13 +517,13 @@ export function CampusBlueprint2D() {
         ctx.arc(px, py, 5, 0, Math.PI * 2);
         ctx.fill();
         
-        // Particle border
+        
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 1;
         ctx.stroke();
       }
       
-      // Energy beams
+      
       ctx.strokeStyle = colors.primary + '30';
       ctx.lineWidth = 1.5;
       for (let i = 0; i < 8; i++) {
@@ -543,9 +543,9 @@ export function CampusBlueprint2D() {
 
   const drawGrid = (ctx: CanvasRenderingContext2D, width: number, height: number, centerX: number, centerY: number, scale: number) => {
     const gridSize = 20;
-    const gridRange = 12; // Larger grid
+    const gridRange = 12; 
     
-    // Draw major grid lines (every 40 units)
+    
     ctx.strokeStyle = 'rgba(100, 150, 255, 0.25)';
     ctx.lineWidth = 2;
     
@@ -567,13 +567,13 @@ export function CampusBlueprint2D() {
       }
     }
     
-    // Draw minor grid lines
+    
     ctx.strokeStyle = 'rgba(100, 150, 200, 0.12)';
     ctx.lineWidth = 1;
     
     for (let x = -gridRange; x <= gridRange; x++) {
       for (let z = -gridRange; z <= gridRange; z++) {
-        // Skip major grid lines
+        
         if (x % 2 === 0 && z % 2 === 0) continue;
         
         const p1 = toIsometric(x * gridSize * scale, 0, z * gridSize * scale);
@@ -592,13 +592,13 @@ export function CampusBlueprint2D() {
       }
     }
     
-    // Draw axis indicators
+    
     const origin = toIsometric(0, 0, 0);
     const xAxis = toIsometric(50 * scale, 0, 0);
     const yAxis = toIsometric(0, 40 * scale, 0);
     const zAxis = toIsometric(0, 0, 50 * scale);
     
-    // X axis (red)
+    
     ctx.strokeStyle = 'rgba(255, 100, 100, 0.6)';
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -606,21 +606,21 @@ export function CampusBlueprint2D() {
     ctx.lineTo(centerX + xAxis.x, centerY + xAxis.y);
     ctx.stroke();
     
-    // Y axis (green)
+    
     ctx.strokeStyle = 'rgba(100, 255, 100, 0.6)';
     ctx.beginPath();
     ctx.moveTo(centerX + origin.x, centerY + origin.y);
     ctx.lineTo(centerX + yAxis.x, centerY + yAxis.y);
     ctx.stroke();
     
-    // Z axis (blue)
+    
     ctx.strokeStyle = 'rgba(100, 150, 255, 0.6)';
     ctx.beginPath();
     ctx.moveTo(centerX + origin.x, centerY + origin.y);
     ctx.lineTo(centerX + zAxis.x, centerY + zAxis.y);
     ctx.stroke();
     
-    // Axis labels
+    
     ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
     ctx.font = 'bold 12px Arial';
     ctx.fillText('X', centerX + xAxis.x + 12, centerY + xAxis.y);
@@ -628,7 +628,7 @@ export function CampusBlueprint2D() {
     ctx.fillText('Z', centerX + zAxis.x, centerY + zAxis.y - 12);
   };
 
-  // Main render function
+  
   useEffect(() => {
     if (!canvasRef.current || isLoading) return;
 
@@ -649,26 +649,26 @@ export function CampusBlueprint2D() {
     const height = canvas.height / window.devicePixelRatio;
     const centerX = width / 2 + panX;
     const centerY = height / 2 + panY;
-    const scale = 3.8 * zoom; // Increased scale for larger, more detailed view
+    const scale = 3.8 * zoom; 
 
-    // Clear canvas with gradient background
+    
     const bgGradient = ctx.createLinearGradient(0, 0, 0, height);
     bgGradient.addColorStop(0, '#0F172A');
     bgGradient.addColorStop(1, '#1E293B');
     ctx.fillStyle = bgGradient;
     ctx.fillRect(0, 0, width, height);
 
-    // Ambient lighting effects
+    
     const ambientGradient = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, Math.max(width, height));
     ambientGradient.addColorStop(0, 'rgba(99, 102, 241, 0.1)');
     ambientGradient.addColorStop(1, 'transparent');
     ctx.fillStyle = ambientGradient;
     ctx.fillRect(0, 0, width, height);
 
-    // Draw grid
+    
     drawGrid(ctx, width, height, centerX, centerY, scale);
 
-    // Sort buildings and sensors by depth for proper rendering
+    
     const sortedBuildings = [...CAMPUS_BUILDINGS].sort((a, b) => {
       const depthA = a.position[0] - a.position[2];
       const depthB = b.position[0] - b.position[2];
@@ -681,22 +681,22 @@ export function CampusBlueprint2D() {
       return depthA - depthB;
     });
 
-    // Draw buildings
+    
     sortedBuildings.forEach(building => {
       drawIsometricBuilding(ctx, building, centerX, centerY, scale, false);
     });
 
-    // Draw sensors and store their positions for click detection
+    
     const sensorPositions: Array<{ id: string; x: number; y: number; radius: number }> = [];
     sortedSensors.forEach(sensor => {
       const pos = drawSensor(ctx, sensor, centerX, centerY, scale);
       sensorPositions.push({ id: sensor.id, ...pos });
     });
 
-    // Store sensor positions for interaction
+    
     (canvas as any).sensorPositions = sensorPositions;
 
-    // Draw title
+    
     ctx.fillStyle = '#E2E8F0';
     ctx.font = 'bold 20px Inter, sans-serif';
     ctx.textAlign = 'center';
@@ -705,10 +705,10 @@ export function CampusBlueprint2D() {
     ctx.strokeText('DON BOSCO INSTITUTE - ENVIRONMENTAL MONITORING', centerX, 30);
     ctx.fillText('DON BOSCO INSTITUTE - ENVIRONMENTAL MONITORING', centerX, 30);
 
-    // Draw legend
+    
     drawLegend(ctx, 20, height - 220);
 
-    // Draw control center indicator
+    
     const controlPos = toIsometric(0, 5, 0);
     ctx.save();
     ctx.translate(centerX + controlPos.x, centerY + controlPos.y);
@@ -779,7 +779,7 @@ export function CampusBlueprint2D() {
     });
   };
 
-  // Mouse interaction handlers
+  
   const handleCanvasClick = useCallback((event: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -805,7 +805,7 @@ export function CampusBlueprint2D() {
 
   const handleMouseMove = useCallback((event: React.MouseEvent<HTMLCanvasElement>) => {
     if (isRotating.current) {
-      // Rotate based on horizontal mouse movement
+      
       const deltaX = event.clientX - lastMousePos.current.x;
       setRotation(prev => (prev + deltaX * 0.5) % 360);
       lastMousePos.current = { x: event.clientX, y: event.clientY };
@@ -849,14 +849,14 @@ export function CampusBlueprint2D() {
 
   const handleMouseDown = (event: React.MouseEvent<HTMLCanvasElement>) => {
     if (event.shiftKey) {
-      // Shift + drag to rotate
+      
       isRotating.current = true;
       lastMousePos.current = { x: event.clientX, y: event.clientY };
       if (canvasRef.current) {
         canvasRef.current.style.cursor = 'ew-resize';
       }
     } else {
-      // Normal drag to pan
+      
       isDragging.current = true;
       lastMousePos.current = { x: event.clientX, y: event.clientY };
       if (canvasRef.current) {
@@ -877,16 +877,16 @@ export function CampusBlueprint2D() {
 
   return (
     <div className="space-y-4">
-      {/* Enhanced Controls */}
+      {}
       <Card className="p-4 bg-gradient-to-r from-gray-900/90 via-gray-800/90 to-gray-900/90 backdrop-blur-xl border border-gray-700/50 shadow-2xl">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          {/* View Mode - Simplified */}
+          {}
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-indigo-400" />
             <span className="text-sm font-medium text-gray-300">Isometric 2.5D View</span>
           </div>
 
-          {/* Rotation Control */}
+          {}
           <div className="flex items-center gap-3">
             <div className="flex items-center gap-2">
               <button
@@ -906,7 +906,7 @@ export function CampusBlueprint2D() {
               </button>
             </div>
             
-            {/* Preset Angles */}
+            {}
             <div className="flex items-center gap-1 px-2 py-1 bg-gray-700/30 rounded-lg">
               {[0, 45, 90, 135, 180, 225, 270, 315].map(angle => (
                 <button
@@ -924,7 +924,7 @@ export function CampusBlueprint2D() {
             </div>
           </div>
 
-          {/* Zoom Controls */}
+          {}
           <div className="flex items-center gap-2">
             <button
               onClick={() => setZoom(Math.max(0.5, zoom - 0.1))}
@@ -945,7 +945,7 @@ export function CampusBlueprint2D() {
             </button>
           </div>
 
-          {/* Reset Button */}
+          {}
           <button
             onClick={() => {
               setZoom(1);
@@ -961,7 +961,7 @@ export function CampusBlueprint2D() {
         </div>
       </Card>
 
-      {/* Canvas - Extra Large Size */}
+      {}
       <Card className="relative overflow-hidden bg-gradient-to-br from-gray-900 to-gray-800 border border-gray-700/50 shadow-2xl">
         <div ref={containerRef} className="relative w-full" style={{ height: '950px' }}>
           {isLoading ? (
@@ -984,7 +984,7 @@ export function CampusBlueprint2D() {
           )}
         </div>
 
-        {/* Live Status Badge */}
+        {}
         <div className="absolute top-4 left-4 flex items-center gap-2 px-3 py-2 bg-gray-900/80 backdrop-blur-sm rounded-lg border border-gray-700/50">
           <div className="relative">
             <div className="w-2 h-2 bg-green-500 rounded-full"></div>
@@ -993,7 +993,7 @@ export function CampusBlueprint2D() {
           <span className="text-xs text-gray-300 font-mono font-medium">LIVE MONITORING</span>
         </div>
 
-        {/* Technical Info */}
+        {}
         <div className="absolute top-4 right-4 px-3 py-2 bg-gray-900/80 backdrop-blur-sm rounded-lg border border-gray-700/50">
           <div className="text-xs text-gray-400 font-mono space-y-1">
             <div className="text-gray-300 font-semibold">CAMPUS INFO</div>
@@ -1004,7 +1004,7 @@ export function CampusBlueprint2D() {
           </div>
         </div>
 
-        {/* Controls Help */}
+        {}
         <div className="absolute bottom-4 left-4 px-3 py-2 bg-gray-900/80 backdrop-blur-sm rounded-lg border border-gray-700/50">
           <div className="text-xs text-gray-400 font-mono space-y-1">
             <div className="text-gray-300 font-semibold mb-1">CONTROLS</div>
@@ -1017,7 +1017,7 @@ export function CampusBlueprint2D() {
         </div>
       </Card>
 
-      {/* Sensor Detail Modal */}
+      {}
       {showModal && selectedSensorData && (
         <div 
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
@@ -1030,11 +1030,11 @@ export function CampusBlueprint2D() {
             className="relative max-w-2xl w-full bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border-2 border-gray-700 shadow-2xl animate-in zoom-in-95 duration-300"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
+            {}
             <div className="relative p-6 border-b border-gray-700/50 bg-gradient-to-r from-gray-800/50 to-gray-900/50">
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-4">
-                  {/* Sensor Icon */}
+                  {}
                   <div className="relative">
                     <div 
                       className="w-16 h-16 rounded-full flex items-center justify-center"
@@ -1059,7 +1059,7 @@ export function CampusBlueprint2D() {
                     </div>
                   </div>
 
-                  {/* Sensor Info */}
+                  {}
                   <div>
                     <h3 className="text-2xl font-bold text-white mb-1">
                       {selectedSensorData.name}
@@ -1084,7 +1084,7 @@ export function CampusBlueprint2D() {
                   </div>
                 </div>
 
-                {/* Close Button */}
+                {}
                 <button
                   onClick={() => {
                     setShowModal(false);
@@ -1099,9 +1099,9 @@ export function CampusBlueprint2D() {
               </div>
             </div>
 
-            {/* Modal Content */}
+            {}
             <div className="p-6 space-y-6">
-              {/* Location Info */}
+              {}
               <div className="grid grid-cols-3 gap-4 p-4 bg-gray-800/50 rounded-lg border border-gray-700/50">
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wider mb-1">Position X</p>
@@ -1117,7 +1117,7 @@ export function CampusBlueprint2D() {
                 </div>
               </div>
 
-              {/* Sensor Readings */}
+              {}
               {selectedSensorData.readings && (
                 <>
                   <div>
@@ -1215,7 +1215,7 @@ export function CampusBlueprint2D() {
                     </div>
                   </div>
 
-                  {/* Timestamp and Actions */}
+                  {}
                   <div className="flex items-center justify-between pt-4 border-t border-gray-700/50">
                     <div className="flex items-center gap-2 text-xs text-gray-400">
                       <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>

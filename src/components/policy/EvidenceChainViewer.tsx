@@ -18,7 +18,7 @@ interface EvidenceChainViewerProps {
 }
 
 export function EvidenceChainViewer({ evidenceChain }: EvidenceChainViewerProps) {
-  // Get icon for each step
+  
   const getStepIcon = (step: number) => {
     switch (step) {
       case 1:
@@ -38,7 +38,7 @@ export function EvidenceChainViewer({ evidenceChain }: EvidenceChainViewerProps)
     }
   };
 
-  // Get confidence color
+  
   const getConfidenceColor = (confidence: number) => {
     if (confidence >= 85) return 'text-green-400 bg-green-500/20 border-green-500/50';
     if (confidence >= 70) return 'text-yellow-400 bg-yellow-500/20 border-yellow-500/50';
@@ -62,10 +62,10 @@ export function EvidenceChainViewer({ evidenceChain }: EvidenceChainViewerProps)
       </div>
 
       <div className="relative">
-        {/* Vertical connecting line */}
+        {}
         <div className="absolute left-8 top-8 bottom-8 w-0.5 bg-gradient-to-b from-blue-500 via-purple-500 to-pink-500 opacity-30" />
 
-        {/* Evidence chain steps */}
+        {}
         <div className="space-y-6">
           {evidenceChain.map((step, idx) => (
             <motion.div
@@ -76,7 +76,7 @@ export function EvidenceChainViewer({ evidenceChain }: EvidenceChainViewerProps)
               className="relative"
             >
               <div className="flex items-start gap-4">
-                {/* Step number and icon */}
+                {}
                 <div className="relative z-10 flex-shrink-0">
                   <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-blue-500/30 flex items-center justify-center shadow-lg">
                     {getStepIcon(step.step)}
@@ -86,10 +86,10 @@ export function EvidenceChainViewer({ evidenceChain }: EvidenceChainViewerProps)
                   </div>
                 </div>
 
-                {/* Step content */}
+                {}
                 <div className="flex-1 pt-1">
                   <div className="bg-slate-800/70 rounded-xl p-5 border border-slate-700/50 hover:border-slate-600/50 transition-all">
-                    {/* Header */}
+                    {}
                     <div className="flex items-start justify-between mb-3">
                       <h4 className="font-bold text-white text-lg">{step.description}</h4>
                       <Badge className={`border ${getConfidenceColor(step.confidence)}`}>
@@ -97,13 +97,13 @@ export function EvidenceChainViewer({ evidenceChain }: EvidenceChainViewerProps)
                       </Badge>
                     </div>
 
-                    {/* Method */}
+                    {}
                     <div className="mb-3 p-3 bg-blue-500/5 rounded-lg border border-blue-500/20">
                       <div className="text-xs font-semibold text-blue-300 mb-1">Method:</div>
                       <div className="text-sm text-gray-300">{step.method}</div>
                     </div>
 
-                    {/* Input/Output */}
+                    {}
                     <div className="grid md:grid-cols-2 gap-3">
                       <div className="p-3 bg-slate-900/50 rounded-lg border border-slate-700/50">
                         <div className="text-xs font-semibold text-gray-400 mb-1">INPUT</div>
@@ -116,7 +116,7 @@ export function EvidenceChainViewer({ evidenceChain }: EvidenceChainViewerProps)
                     </div>
                   </div>
 
-                  {/* Arrow to next step */}
+                  {}
                   {idx < evidenceChain.length - 1 && (
                     <div className="flex items-center justify-center my-4">
                       <div className="w-1 h-8 bg-gradient-to-b from-blue-500/50 to-purple-500/50 rounded-full" />
@@ -129,7 +129,7 @@ export function EvidenceChainViewer({ evidenceChain }: EvidenceChainViewerProps)
         </div>
       </div>
 
-      {/* Summary */}
+      {}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

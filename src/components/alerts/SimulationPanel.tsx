@@ -33,13 +33,13 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
   });
   const [showConfig, setShowConfig] = useState(false);
   const [config, setConfig] = useState<SimulationConfig>({
-    interval: 3000, // 3 seconds
+    interval: 3000, 
     sensorTypes: [],
     areas: [],
     enabled: true
   });
 
-  // Available options
+  
   const availableSensorTypes = ['aqi', 'traffic', 'co2', 'temperature', 'parking', 'infrastructure'];
   const availableAreas = [
     'Downtown',
@@ -53,10 +53,10 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
   ];
 
   useEffect(() => {
-    // Check if n8n is configured
+    
     setN8nConfigured(isN8nSimulationConfigured());
     
-    // Register callbacks
+    
     alertSimulator.onAlert((alert) => {
       console.log('New alert from simulation:', alert);
       if (onNewAlert) {
@@ -69,12 +69,12 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
       setIsRunning(newStats.isRunning);
     });
 
-    // Check if already running
+    
     setIsRunning(alertSimulator.isRunning());
     setStats(alertSimulator.getStats());
 
     return () => {
-      // Cleanup handled by simulator
+      
     };
   }, [onNewAlert]);
 
@@ -147,12 +147,12 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
         </button>
       </div>
 
-      {/* Configuration Panel */}
+      {}
       {showConfig && (
         <div className="mb-6 p-4 bg-white/50 dark:bg-gray-800/50 rounded-lg space-y-4">
           <h3 className="font-semibold text-sm">Simulation Configuration</h3>
           
-          {/* Interval */}
+          {}
           <div>
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Reading Interval (ms)
@@ -169,7 +169,7 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
             />
           </div>
 
-          {/* Sensor Types */}
+          {}
           <div>
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Sensor Types (empty = all)
@@ -192,7 +192,7 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
             </div>
           </div>
 
-          {/* Areas */}
+          {}
           <div>
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Areas (empty = all)
@@ -217,7 +217,7 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
         </div>
       )}
 
-      {/* Stats Grid */}
+      {}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
         <div className="bg-white/60 dark:bg-gray-800/60 rounded-lg p-4">
           <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400 mb-1">
@@ -252,7 +252,7 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
         </div>
       </div>
 
-      {/* Status and Controls */}
+      {}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className={`w-3 h-3 rounded-full ${isRunning ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`} />
@@ -282,7 +282,7 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
         </div>
       </div>
 
-      {/* Info Banner */}
+      {}
       {isRunning && (
         <div className="mt-4 p-3 bg-blue-100 dark:bg-blue-900/30 border border-blue-300 dark:border-blue-700 rounded-lg">
           <div className="flex items-start gap-2">
@@ -300,7 +300,7 @@ export function SimulationPanel({ onNewAlert }: SimulationPanelProps) {
         </div>
       )}
 
-      {/* n8n Integration Status */}
+      {}
       {n8nConfigured && (
         <div className="mt-4 p-3 bg-gradient-to-r from-purple-100 to-blue-100 dark:from-purple-900/30 dark:to-blue-900/30 border border-purple-300 dark:border-purple-700 rounded-lg">
           <div className="flex items-start gap-2">

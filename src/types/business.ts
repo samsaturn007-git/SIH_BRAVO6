@@ -15,7 +15,7 @@ export interface BusinessSubmission {
   address: string;
   contactInfo: ContactInfo;
   imageUrl?: string;
-  posterUrl?: string;  // Optional poster image
+  posterUrl?: string;  
 }
 
 export interface BusinessPromotion extends BusinessSubmission {

@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { performance } from 'perf_hooks';
 
-// Performance benchmarking utilities
+
 class PerformanceBenchmark {
   private measurements: { [key: string]: number[] } = {};
 
@@ -53,7 +53,7 @@ class PerformanceBenchmark {
   }
 }
 
-// Mock Three.js for performance testing
+
 const createMockThreeJS = () => {
   const mockGeometry = {
     dispose: vi.fn()
@@ -113,7 +113,7 @@ describe('3D Campus Map Performance Tests', () => {
         new CampusModel(mockScene);
       });
 
-      // Should initialize within 100ms
+      
       expect(duration).toBeLessThan(100);
     });
 
@@ -123,10 +123,10 @@ describe('3D Campus Map Performance Tests', () => {
 
       const duration = benchmark.measure('sensor-creation', () => {
         const model = new CampusModel(mockScene);
-        // Sensor creation is part of initialization
+        
       });
 
-      // Should create all sensors within reasonable time
+      
       expect(duration).toBeLessThan(200);
     });
 
@@ -136,10 +136,10 @@ describe('3D Campus Map Performance Tests', () => {
 
       const duration = benchmark.measure('building-creation', () => {
         const model = new CampusModel(mockScene);
-        // Building creation is part of initialization
+        
       });
 
-      // Should create all buildings within reasonable time
+      
       expect(duration).toBeLessThan(150);
     });
   });
@@ -162,7 +162,7 @@ describe('3D Campus Map Performance Tests', () => {
 
       const avgFrameTime = durations.reduce((a, b) => a + b, 0) / frameCount;
       
-      // Should maintain 60fps (16.67ms per frame)
+      
       expect(avgFrameTime).toBeLessThan(16.67);
     });
 
@@ -170,7 +170,7 @@ describe('3D Campus Map Performance Tests', () => {
       const { CampusModel } = await import('../CampusModel');
       const mockScene = new (await import('three')).Scene();
 
-      // Test with different particle counts
+      
       const particleCounts = [25, 50, 100];
       const results: { [key: number]: number } = {};
 
@@ -183,11 +183,11 @@ describe('3D Campus Map Performance Tests', () => {
           }
         });
         
-        results[count] = duration / 10; // Average per frame
+        results[count] = duration / 10; 
       }
 
-      // Performance should scale reasonably
-      expect(results[100]).toBeLessThan(results[25] * 5); // Not more than 5x slower
+      
+      expect(results[100]).toBeLessThan(results[25] * 5); 
     });
   });
 
@@ -198,19 +198,19 @@ describe('3D Campus Map Performance Tests', () => {
 
       const models: CampusModel[] = [];
       
-      // Create multiple models
+      
       benchmark.measure('memory-allocation', () => {
         for (let i = 0; i < 10; i++) {
           models.push(new CampusModel(mockScene));
         }
       });
 
-      // Dispose all models
+      
       const disposalTime = benchmark.measure('memory-disposal', () => {
         models.forEach(model => model.dispose());
       });
 
-      // Disposal should be fast
+      
       expect(disposalTime).toBeLessThan(50);
     });
 
@@ -225,8 +225,8 @@ describe('3D Campus Map Performance Tests', () => {
         }
       });
 
-      // Should handle rapid lifecycle efficiently
-      expect(duration).toBeLessThan(1000); // 1 second for 100 cycles
+      
+      expect(duration).toBeLessThan(1000); 
     });
   });
 
@@ -245,7 +245,7 @@ describe('3D Campus Map Performance Tests', () => {
         }
       });
 
-      // Should handle hover interactions quickly
+      
       expect(duration).toBeLessThan(100);
     });
 
@@ -262,7 +262,7 @@ describe('3D Campus Map Performance Tests', () => {
         });
       });
 
-      // Should update all sensors quickly
+      
       expect(duration).toBeLessThan(50);
     });
   });
@@ -288,7 +288,7 @@ describe('3D Campus Map Performance Tests', () => {
         }
       });
 
-      // Performance monitoring should be lightweight
+      
       expect(duration).toBeLessThan(50);
     });
 
@@ -312,7 +312,7 @@ describe('3D Campus Map Performance Tests', () => {
         }
       });
 
-      // LOD creation should be efficient
+      
       expect(duration).toBeLessThan(200);
     });
   });
@@ -334,7 +334,7 @@ describe('3D Campus Map Performance Tests', () => {
         parentElement: { insertBefore: vi.fn() }
       };
 
-      // Mock document
+      
       global.document = {
         createElement: vi.fn(() => ({
           className: '',
@@ -345,7 +345,7 @@ describe('3D Campus Map Performance Tests', () => {
         body: { appendChild: vi.fn() }
       } as any;
 
-      // Mock window.matchMedia
+      
       global.window.matchMedia = vi.fn(() => ({
         matches: false,
         media: '',
@@ -369,20 +369,20 @@ describe('3D Campus Map Performance Tests', () => {
         }
       });
 
-      // Keyboard navigation should be responsive
+      
       expect(duration).toBeLessThan(100);
     });
   });
 
   describe('Benchmark Summary', () => {
     it('reports performance statistics', () => {
-      // Run a sample benchmark
+      
       for (let i = 0; i < 10; i++) {
         benchmark.measure('sample-operation', () => {
-          // Simulate some work
+          
           const start = Date.now();
           while (Date.now() - start < 1) {
-            // Busy wait for 1ms
+            
           }
         });
       }

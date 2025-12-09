@@ -19,10 +19,10 @@ const MapContainer = styled(Box)(() => ({
 
 const StyledPopup = styled(Box)(() => ({
     padding: '8px',
-    color: '#0f172a', // Dark text for the white popup
+    color: '#0f172a', 
 }));
 
-// Approximate Delhi NCR Center
+
 const DELHI_CENTER = {
     latitude: 28.6139,
     longitude: 77.2090,
@@ -33,7 +33,7 @@ export function DelhiMapboxMap() {
     const [viewState, setViewState] = useState(DELHI_CENTER);
     const [selectedMarker, setSelectedMarker] = useState<{ lat: number, lng: number, name: string } | null>(null);
 
-    // Example markers for key locations in Delhi NCR
+    
     const markers = [
         { name: 'Connaught Place', lat: 28.6304, lng: 77.2177 },
         { name: 'India Gate', lat: 28.6129, lng: 77.2295 },

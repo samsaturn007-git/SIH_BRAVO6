@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { ParticleSystem } from './ParticleSystem';
 
-// Don Bosco Institute of Technology campus layout
-// Coordinates: Latitude: 19.081211 | Longitude: 72.888557
+
+
 export const CAMPUS_CONFIG = {
   center: { lat: 19.081211, lng: 72.888557 },
   bounds: {
@@ -11,14 +11,14 @@ export const CAMPUS_CONFIG = {
     east: 72.889557,
     west: 72.887557
   },
-  scale: 1000 // Scale factor for 3D coordinates
+  scale: 1000 
 };
 
 export interface Building3D {
   id: string;
   name: string;
   position: [number, number, number];
-  dimensions: [number, number, number]; // width, height, depth
+  dimensions: [number, number, number]; 
   color: string;
   type: 'academic' | 'administrative' | 'residential' | 'recreational';
 }
@@ -31,15 +31,15 @@ export interface SensorLocation {
   status: 'active' | 'inactive' | 'error';
 }
 
-// Don Bosco Institute of Technology - Accurate Campus Layout
-// Based on satellite imagery and campus layout at Kurla West, Mumbai
+
+
 export const CAMPUS_BUILDINGS: Building3D[] = [
   {
     id: 'main_academic_block',
     name: 'Main Academic Building',
     position: [0, 15, 0],
     dimensions: [85, 30, 45],
-    color: '#2563EB', // Modern blue
+    color: '#2563EB', 
     type: 'academic'
   },
   {
@@ -47,7 +47,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Engineering Block A',
     position: [-45, 12, -25],
     dimensions: [40, 24, 35],
-    color: '#1E40AF', // Deep blue
+    color: '#1E40AF', 
     type: 'academic'
   },
   {
@@ -55,7 +55,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Engineering Block B',
     position: [45, 12, -25],
     dimensions: [40, 24, 35],
-    color: '#1E40AF', // Deep blue
+    color: '#1E40AF', 
     type: 'academic'
   },
   {
@@ -63,7 +63,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Library & Information Center',
     position: [0, 8, -55],
     dimensions: [50, 16, 25],
-    color: '#7C3AED', // Purple
+    color: '#7C3AED', 
     type: 'academic'
   },
   {
@@ -71,7 +71,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Administrative Office',
     position: [-70, 6, 15],
     dimensions: [25, 12, 20],
-    color: '#059669', // Green
+    color: '#059669', 
     type: 'administrative'
   },
   {
@@ -79,7 +79,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Computer Center',
     position: [70, 8, 15],
     dimensions: [30, 16, 25],
-    color: '#DC2626', // Red
+    color: '#DC2626', 
     type: 'academic'
   },
   {
@@ -87,7 +87,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Mechanical Workshop',
     position: [-25, 5, 45],
     dimensions: [35, 10, 20],
-    color: '#EA580C', // Orange
+    color: '#EA580C', 
     type: 'academic'
   },
   {
@@ -95,7 +95,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Electrical Workshop',
     position: [25, 5, 45],
     dimensions: [35, 10, 20],
-    color: '#EA580C', // Orange
+    color: '#EA580C', 
     type: 'academic'
   },
   {
@@ -103,7 +103,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Auditorium',
     position: [0, 10, 35],
     dimensions: [60, 20, 30],
-    color: '#BE185D', // Pink
+    color: '#BE185D', 
     type: 'recreational'
   },
   {
@@ -111,7 +111,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Canteen & Cafeteria',
     position: [-50, 4, -10],
     dimensions: [25, 8, 15],
-    color: '#0891B2', // Cyan
+    color: '#0891B2', 
     type: 'recreational'
   },
   {
@@ -119,7 +119,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Sports Ground Pavilion',
     position: [80, 3, -45],
     dimensions: [20, 6, 15],
-    color: '#65A30D', // Lime
+    color: '#65A30D', 
     type: 'recreational'
   },
   {
@@ -127,7 +127,7 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Hostel Block',
     position: [-80, 18, -40],
     dimensions: [30, 36, 25],
-    color: '#7C2D12', // Brown
+    color: '#7C2D12', 
     type: 'residential'
   },
   {
@@ -135,12 +135,12 @@ export const CAMPUS_BUILDINGS: Building3D[] = [
     name: 'Don Bosco Chapel',
     position: [0, 8, -85],
     dimensions: [25, 16, 20],
-    color: '#FBBF24', // Amber
+    color: '#FBBF24', 
     type: 'recreational'
   }
 ];
 
-// Strategic Environmental Sensor Placement - Don Bosco Institute
+
 export const SENSOR_LOCATIONS: SensorLocation[] = [
   {
     id: 'main_gate_entrance',
@@ -235,7 +235,7 @@ export const SENSOR_LOCATIONS: SensorLocation[] = [
   }
 ];
 
-// Modern Material System with Enhanced Aesthetics
+
 export const CAMPUS_MATERIALS = {
   buildings: {
     academic: new THREE.MeshPhongMaterial({ 
@@ -337,17 +337,17 @@ export class CampusModel {
   }
 
   private createGround() {
-    // Main campus ground with gradient texture
+    
     const groundGeometry = new THREE.PlaneGeometry(400, 350);
     const groundMesh = new THREE.Mesh(groundGeometry, CAMPUS_MATERIALS.ground);
     groundMesh.rotation.x = -Math.PI / 2;
     groundMesh.position.y = 0;
     groundMesh.receiveShadow = true;
     
-    // Add subtle elevation variations
+    
     const vertices = groundGeometry.attributes.position.array;
     for (let i = 0; i < vertices.length; i += 3) {
-      vertices[i + 2] += (Math.random() - 0.5) * 0.5; // Small height variations
+      vertices[i + 2] += (Math.random() - 0.5) * 0.5; 
     }
     groundGeometry.attributes.position.needsUpdate = true;
     groundGeometry.computeVertexNormals();
@@ -357,42 +357,42 @@ export class CampusModel {
   }
 
   private createPathways() {
-    // Main central avenue (LBS Road to Chapel)
+    
     const mainAvenueGeometry = new THREE.PlaneGeometry(12, 180);
     const mainAvenue = new THREE.Mesh(mainAvenueGeometry, CAMPUS_MATERIALS.pathways);
     mainAvenue.rotation.x = -Math.PI / 2;
     mainAvenue.position.set(0, 0.15, -10);
     this.scene.add(mainAvenue);
 
-    // East-West connector (Academic blocks)
+    
     const eastWestGeometry = new THREE.PlaneGeometry(180, 8);
     const eastWest = new THREE.Mesh(eastWestGeometry, CAMPUS_MATERIALS.pathways);
     eastWest.rotation.x = -Math.PI / 2;
     eastWest.position.set(0, 0.15, -25);
     this.scene.add(eastWest);
 
-    // Workshop access road
+    
     const workshopRoadGeometry = new THREE.PlaneGeometry(120, 6);
     const workshopRoad = new THREE.Mesh(workshopRoadGeometry, CAMPUS_MATERIALS.pathways);
     workshopRoad.rotation.x = -Math.PI / 2;
     workshopRoad.position.set(0, 0.15, 45);
     this.scene.add(workshopRoad);
 
-    // Hostel pathway
+    
     const hostelPathGeometry = new THREE.PlaneGeometry(6, 80);
     const hostelPath = new THREE.Mesh(hostelPathGeometry, CAMPUS_MATERIALS.pathways);
     hostelPath.rotation.x = -Math.PI / 2;
     hostelPath.position.set(-80, 0.15, -20);
     this.scene.add(hostelPath);
 
-    // Sports complex pathway
+    
     const sportsPathGeometry = new THREE.PlaneGeometry(6, 60);
     const sportsPath = new THREE.Mesh(sportsPathGeometry, CAMPUS_MATERIALS.pathways);
     sportsPath.rotation.x = -Math.PI / 2;
     sportsPath.position.set(80, 0.15, -30);
     this.scene.add(sportsPath);
 
-    // Circular plaza around main building
+    
     const plazaGeometry = new THREE.RingGeometry(25, 35, 32);
     const plaza = new THREE.Mesh(plazaGeometry, CAMPUS_MATERIALS.pathways);
     plaza.rotation.x = -Math.PI / 2;
@@ -401,42 +401,42 @@ export class CampusModel {
   }
 
   private createGreenSpaces() {
-    // Central quadrangle garden
+    
     const centralQuadGeometry = new THREE.CircleGeometry(20, 24);
     const centralQuad = new THREE.Mesh(centralQuadGeometry, CAMPUS_MATERIALS.greenSpaces);
     centralQuad.rotation.x = -Math.PI / 2;
     centralQuad.position.set(0, 0.25, -10);
     this.scene.add(centralQuad);
 
-    // Library garden
+    
     const libraryGardenGeometry = new THREE.CircleGeometry(12, 16);
     const libraryGarden = new THREE.Mesh(libraryGardenGeometry, CAMPUS_MATERIALS.greenSpaces);
     libraryGarden.rotation.x = -Math.PI / 2;
     libraryGarden.position.set(0, 0.25, -55);
     this.scene.add(libraryGarden);
 
-    // Hostel garden complex
+    
     const hostelGardenGeometry = new THREE.PlaneGeometry(40, 30);
     const hostelGarden = new THREE.Mesh(hostelGardenGeometry, CAMPUS_MATERIALS.greenSpaces);
     hostelGarden.rotation.x = -Math.PI / 2;
     hostelGarden.position.set(-80, 0.25, -10);
     this.scene.add(hostelGarden);
 
-    // Sports ground (grass field)
+    
     const sportsFieldGeometry = new THREE.PlaneGeometry(80, 50);
     const sportsField = new THREE.Mesh(sportsFieldGeometry, CAMPUS_MATERIALS.greenSpaces);
     sportsField.rotation.x = -Math.PI / 2;
     sportsField.position.set(80, 0.25, -70);
     this.scene.add(sportsField);
 
-    // Chapel garden
+    
     const chapelGardenGeometry = new THREE.CircleGeometry(15, 20);
     const chapelGarden = new THREE.Mesh(chapelGardenGeometry, CAMPUS_MATERIALS.greenSpaces);
     chapelGarden.rotation.x = -Math.PI / 2;
     chapelGarden.position.set(0, 0.25, -85);
     this.scene.add(chapelGarden);
 
-    // Engineering courtyard gardens
+    
     const engGardenAGeometry = new THREE.PlaneGeometry(20, 15);
     const engGardenA = new THREE.Mesh(engGardenAGeometry, CAMPUS_MATERIALS.greenSpaces);
     engGardenA.rotation.x = -Math.PI / 2;
@@ -448,7 +448,7 @@ export class CampusModel {
     engGardenB.position.set(45, 0.25, -5);
     this.scene.add(engGardenB);
 
-    // Decorative trees around campus
+    
     this.createTrees();
   }
 
@@ -460,14 +460,14 @@ export class CampusModel {
     ];
 
     treePositions.forEach(pos => {
-      // Tree trunk
+      
       const trunkGeometry = new THREE.CylinderGeometry(0.8, 1.2, 8);
       const trunkMaterial = new THREE.MeshLambertMaterial({ color: 0x8B4513 });
       const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
       trunk.position.set(pos[0], 4, pos[2]);
       this.scene.add(trunk);
 
-      // Tree foliage
+      
       const foliageGeometry = new THREE.SphereGeometry(6, 12, 8);
       const foliageMaterial = new THREE.MeshLambertMaterial({ 
         color: 0x228B22,
@@ -492,7 +492,7 @@ export class CampusModel {
     const buildingGroup = new THREE.Group();
     const [width, height, depth] = building.dimensions;
     
-    // Main building body
+    
     const bodyGeometry = new THREE.BoxGeometry(width, height, depth);
     const material = CAMPUS_MATERIALS.buildings[building.type];
     const body = new THREE.Mesh(bodyGeometry, material);
@@ -500,16 +500,16 @@ export class CampusModel {
     body.receiveShadow = true;
     buildingGroup.add(body);
 
-    // Add windows on all four sides
+    
     this.addBuildingWindows(buildingGroup, building);
     
-    // Add entrance
+    
     this.addBuildingEntrance(buildingGroup, building);
     
-    // Add roof details
+    
     this.addBuildingRoof(buildingGroup, building);
     
-    // Add building label (floating text)
+    
     this.addBuildingLabel(buildingGroup, building);
     
     buildingGroup.position.set(...building.position);
@@ -529,7 +529,7 @@ export class CampusModel {
     const windowsPerRowFront = Math.floor(width / windowSpacing);
     const windowsPerRowSide = Math.floor(depth / windowSpacing);
 
-    // Window material - glass-like with glow
+    
     const windowMaterial = new THREE.MeshPhongMaterial({
       color: 0x87CEEB,
       emissive: 0x4A90E2,
@@ -539,15 +539,15 @@ export class CampusModel {
       shininess: 100
     });
 
-    // Create windows for all sides
+    
     for (let floor = 0; floor < floors; floor++) {
       const y = -height / 2 + 2 + floor * floorHeight;
 
-      // Front and back windows
+      
       for (let i = 0; i < windowsPerRowFront; i++) {
         const x = -width / 2 + windowSpacing / 2 + i * windowSpacing;
         
-        // Front
+        
         const frontWindow = new THREE.Mesh(
           new THREE.PlaneGeometry(windowWidth, windowHeight),
           windowMaterial
@@ -555,12 +555,12 @@ export class CampusModel {
         frontWindow.position.set(x, y, depth / 2 + 0.1);
         group.add(frontWindow);
 
-        // Window frame
+        
         const frame = this.createWindowFrame(windowWidth, windowHeight);
         frame.position.set(x, y, depth / 2 + 0.12);
         group.add(frame);
 
-        // Back
+        
         const backWindow = frontWindow.clone();
         backWindow.position.set(x, y, -depth / 2 - 0.1);
         backWindow.rotation.y = Math.PI;
@@ -572,11 +572,11 @@ export class CampusModel {
         group.add(backFrame);
       }
 
-      // Left and right windows
+      
       for (let i = 0; i < windowsPerRowSide; i++) {
         const z = -depth / 2 + windowSpacing / 2 + i * windowSpacing;
         
-        // Left
+        
         const leftWindow = new THREE.Mesh(
           new THREE.PlaneGeometry(windowWidth, windowHeight),
           windowMaterial
@@ -590,7 +590,7 @@ export class CampusModel {
         leftFrame.rotation.y = Math.PI / 2;
         group.add(leftFrame);
 
-        // Right
+        
         const rightWindow = leftWindow.clone();
         rightWindow.position.set(width / 2 + 0.1, y, z);
         rightWindow.rotation.y = -Math.PI / 2;
@@ -613,7 +613,7 @@ export class CampusModel {
     const thickness = 0.1;
     const depth = 0.05;
 
-    // Top, bottom, left, right borders
+    
     const borders = [
       { w: width + thickness * 2, h: thickness, x: 0, y: height / 2 },
       { w: width + thickness * 2, h: thickness, x: 0, y: -height / 2 },
@@ -636,7 +636,7 @@ export class CampusModel {
   private addBuildingEntrance(group: THREE.Group, building: Building3D) {
     const [width, height, depth] = building.dimensions;
 
-    // Main door
+    
     const doorGeometry = new THREE.BoxGeometry(3, 4, 0.3);
     const doorMaterial = new THREE.MeshPhongMaterial({
       color: 0x8B4513,
@@ -647,7 +647,7 @@ export class CampusModel {
     door.castShadow = true;
     group.add(door);
 
-    // Door handles
+    
     const handleGeometry = new THREE.CylinderGeometry(0.1, 0.1, 0.8);
     const handleMaterial = new THREE.MeshPhongMaterial({
       color: 0xFFD700,
@@ -658,7 +658,7 @@ export class CampusModel {
     handle.position.set(-0.8, -height / 2 + 2, depth / 2 + 0.4);
     group.add(handle);
 
-    // Canopy
+    
     const canopyGeometry = new THREE.BoxGeometry(6, 0.3, 3.5);
     const canopyMaterial = new THREE.MeshPhongMaterial({
       color: 0x404040,
@@ -671,7 +671,7 @@ export class CampusModel {
     canopy.castShadow = true;
     group.add(canopy);
 
-    // Support pillars
+    
     const pillarGeometry = new THREE.CylinderGeometry(0.2, 0.2, 3);
     const pillarMaterial = new THREE.MeshPhongMaterial({
       color: 0x2C2C2C,
@@ -685,7 +685,7 @@ export class CampusModel {
       group.add(pillar);
     });
 
-    // Entrance light
+    
     const light = new THREE.PointLight(0xFFE4B5, 0.8, 12);
     light.position.set(0, -height / 2 + 5.5, depth / 2 + 2.5);
     light.castShadow = true;
@@ -696,7 +696,7 @@ export class CampusModel {
     const [width, height, depth] = building.dimensions;
     const roofY = height / 2;
 
-    // Main roof
+    
     const roofGeometry = new THREE.BoxGeometry(width + 1, 0.5, depth + 1);
     const roofMaterial = new THREE.MeshPhongMaterial({
       color: 0x2C2C2C,
@@ -708,7 +708,7 @@ export class CampusModel {
     roof.receiveShadow = true;
     group.add(roof);
 
-    // Roof edges (parapets)
+    
     const parapetHeight = 1;
     const parapetMaterial = new THREE.MeshPhongMaterial({
       color: 0x3C3C3C,
@@ -732,7 +732,7 @@ export class CampusModel {
       group.add(parapet);
     });
 
-    // AC units
+    
     const acMaterial = new THREE.MeshPhongMaterial({
       color: 0x808080,
       shininess: 50
@@ -752,7 +752,7 @@ export class CampusModel {
       acUnit.castShadow = true;
       group.add(acUnit);
 
-      // AC fan
+      
       const fan = new THREE.Mesh(
         new THREE.CylinderGeometry(0.8, 0.8, 0.2, 16),
         new THREE.MeshPhongMaterial({ color: 0x404040, shininess: 70 })
@@ -766,7 +766,7 @@ export class CampusModel {
       group.add(fan);
     }
 
-    // Antenna (for main buildings)
+    
     if (building.type === 'academic' || building.id === 'main_academic_block') {
       const antennaGeometry = new THREE.CylinderGeometry(0.1, 0.1, 8);
       const antennaMaterial = new THREE.MeshPhongMaterial({
@@ -778,7 +778,7 @@ export class CampusModel {
       antenna.castShadow = true;
       group.add(antenna);
 
-      // Antenna top
+      
       const topSphere = new THREE.Mesh(
         new THREE.SphereGeometry(0.3),
         antennaMaterial
@@ -791,31 +791,31 @@ export class CampusModel {
   private addBuildingLabel(group: THREE.Group, building: Building3D) {
     const [width, height, depth] = building.dimensions;
     
-    // Create a sprite for the label (always faces camera)
+    
     const canvas = document.createElement('canvas');
     const context = canvas.getContext('2d')!;
     canvas.width = 512;
     canvas.height = 128;
     
-    // Background
+    
     context.fillStyle = 'rgba(17, 24, 39, 0.9)';
     context.roundRect(0, 0, canvas.width, canvas.height, 10);
     context.fill();
     
-    // Border
+    
     context.strokeStyle = 'rgba(99, 102, 241, 0.8)';
     context.lineWidth = 4;
     context.roundRect(0, 0, canvas.width, canvas.height, 10);
     context.stroke();
     
-    // Text
+    
     context.fillStyle = '#FFFFFF';
     context.font = 'bold 48px Arial';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     context.fillText(building.name, canvas.width / 2, canvas.height / 2 - 10);
     
-    // Subtext
+    
     context.font = '24px Arial';
     context.fillStyle = '#9CA3AF';
     context.fillText(building.type.toUpperCase(), canvas.width / 2, canvas.height / 2 + 30);
@@ -835,14 +835,14 @@ export class CampusModel {
       this.scene.add(sensorGroup);
     });
     
-    // Enable enhanced sensor visibility by default
+    
     this.enhanceSensorVisibility();
   }
 
   private createSensorNode(sensor: SensorLocation): THREE.Group {
     const group = new THREE.Group();
     
-    // Modern sensor base platform
+    
     const baseGeometry = new THREE.CylinderGeometry(2, 2.5, 0.5);
     const baseMaterial = new THREE.MeshPhongMaterial({ 
       color: 0x1F2937,
@@ -853,7 +853,7 @@ export class CampusModel {
     base.receiveShadow = true;
     group.add(base);
 
-    // Sleek sensor pole with metallic finish
+    
     const poleGeometry = new THREE.CylinderGeometry(0.2, 0.25, 8);
     const poleMaterial = new THREE.MeshPhongMaterial({ 
       color: 0x374151,
@@ -865,7 +865,7 @@ export class CampusModel {
     pole.castShadow = true;
     group.add(pole);
 
-    // Modern sensor housing with rounded edges
+    
     const housingGeometry = new THREE.BoxGeometry(3, 2, 2);
     const housingMaterial = new THREE.MeshPhongMaterial({ 
       color: 0xF9FAFB,
@@ -878,7 +878,7 @@ export class CampusModel {
     housing.castShadow = true;
     group.add(housing);
 
-    // Glowing status indicator with pulsing effect
+    
     const indicatorGeometry = new THREE.SphereGeometry(0.4);
     const indicatorMaterial = CAMPUS_MATERIALS.sensors[sensor.status].clone();
     indicatorMaterial.emissive = new THREE.Color(
@@ -889,7 +889,7 @@ export class CampusModel {
     indicator.position.set(0, 10.2, 1.2);
     group.add(indicator);
 
-    // Enhanced sensor type icons with modern design
+    
     let iconGeometry: THREE.BufferGeometry;
     let iconColor = sensor.status === 'active' ? 0x3B82F6 : 0x6B7280;
     
@@ -910,7 +910,7 @@ export class CampusModel {
         iconGeometry = new THREE.ConeGeometry(0.3, 0.8, 6);
         iconColor = 0xF59E0B;
         break;
-      default: // multi_sensor
+      default: 
         iconGeometry = new THREE.OctahedronGeometry(0.6);
         iconColor = 0x10B981;
     }
@@ -924,7 +924,7 @@ export class CampusModel {
     icon.position.set(0, 10.5, 0);
     group.add(icon);
 
-    // Data transmission antenna
+    
     const antennaGeometry = new THREE.CylinderGeometry(0.05, 0.05, 1.5);
     const antennaMaterial = new THREE.MeshPhongMaterial({ 
       color: 0x374151,
@@ -934,12 +934,12 @@ export class CampusModel {
     antenna.position.set(0, 11.5, 0);
     group.add(antenna);
 
-    // Holographic data display (for multi-sensors)
+    
     if (sensor.type === 'multi_sensor') {
       this.createHolographicDisplay(group);
     }
 
-    // Position the entire group
+    
     group.position.set(...sensor.position);
     group.userData = { 
       id: sensor.id, 
@@ -952,7 +952,7 @@ export class CampusModel {
   }
 
   private createHolographicDisplay(sensorGroup: THREE.Group) {
-    // Create floating holographic rings
+    
     for (let i = 0; i < 3; i++) {
       const ringGeometry = new THREE.RingGeometry(1.5 + i * 0.5, 1.7 + i * 0.5, 16);
       const ringMaterial = new THREE.MeshBasicMaterial({
@@ -967,7 +967,7 @@ export class CampusModel {
       sensorGroup.add(ring);
     }
 
-    // Floating data particles
+    
     for (let i = 0; i < 8; i++) {
       const particleGeometry = new THREE.SphereGeometry(0.1);
       const particleMaterial = new THREE.MeshBasicMaterial({
@@ -998,7 +998,7 @@ export class CampusModel {
     const sensor = this.sensors.get(id);
     if (!sensor) return;
 
-    // Update indicator material
+    
     const indicator = sensor.children.find(child => 
       child instanceof THREE.Mesh && child.geometry instanceof THREE.SphereGeometry
     ) as THREE.Mesh;
@@ -1007,7 +1007,7 @@ export class CampusModel {
       indicator.material = CAMPUS_MATERIALS.sensors[status];
     }
 
-    // Update user data
+    
     sensor.userData.status = status;
   }
 
@@ -1016,10 +1016,10 @@ export class CampusModel {
     if (!sensor) return;
 
     if (isHovered) {
-      // Scale up the entire sensor group
+      
       sensor.scale.setScalar(1.2);
       
-      // Add glow effect to indicator
+      
       const indicator = sensor.children.find(child => 
         child instanceof THREE.Mesh && child.geometry instanceof THREE.SphereGeometry
       ) as THREE.Mesh;
@@ -1028,7 +1028,7 @@ export class CampusModel {
         indicator.material.emissive.setHex(0x444444);
       }
 
-      // Store original position for hover animation
+      
       if (!sensor.userData.originalY) {
         sensor.userData.originalY = sensor.position.y;
       }
@@ -1041,10 +1041,10 @@ export class CampusModel {
     const sensor = this.sensors.get(id);
     if (!sensor) return;
 
-    // Reset scale
+    
     sensor.scale.setScalar(1);
     
-    // Remove glow effect
+    
     const indicator = sensor.children.find(child => 
       child instanceof THREE.Mesh && child.geometry instanceof THREE.SphereGeometry
     ) as THREE.Mesh;
@@ -1057,12 +1057,12 @@ export class CampusModel {
   public animateSensors() {
     const time = Date.now() * 0.001;
     
-    // Animate particle system
+    
     this.particleSystem.animate();
     
     this.sensors.forEach(sensor => {
       if (sensor.userData.status === 'active') {
-        // Gentle pulsing animation for active sensors
+        
         const indicator = sensor.children.find(child => 
           child instanceof THREE.Mesh && child.geometry instanceof THREE.SphereGeometry
         ) as THREE.Mesh;
@@ -1072,7 +1072,7 @@ export class CampusModel {
           indicator.scale.setScalar(scale);
         }
 
-        // Enhanced icon rotation with type-specific behavior
+        
         const icon = sensor.children.find(child => 
           child instanceof THREE.Mesh && 
           !(child.geometry instanceof THREE.CylinderGeometry) &&
@@ -1097,27 +1097,27 @@ export class CampusModel {
             case 'noise':
               icon.rotation.z = Math.sin(time * 4) * 0.2;
               break;
-            default: // multi_sensor
+            default: 
               icon.rotation.x = time * 0.2;
               icon.rotation.y = time * 0.3;
               icon.rotation.z = time * 0.1;
           }
         }
 
-        // Gentle breathing animation for the entire sensor
+        
         const breathingScale = 1 + Math.sin(time * 2 + sensor.position.x * 0.01) * 0.02;
         sensor.scale.setScalar(breathingScale);
 
-        // Enhanced data visualization for multi-sensors
+        
         if (sensor.userData.type === 'multi_sensor') {
           this.animateDataRings(sensor, time);
           this.animateHolographicDisplay(sensor, time);
         }
 
-        // Energy field effect for active sensors
+        
         this.animateEnergyField(sensor, time);
       } else if (sensor.userData.status === 'error') {
-        // Blinking animation for error sensors
+        
         const indicator = sensor.children.find(child => 
           child instanceof THREE.Mesh && child.geometry instanceof THREE.SphereGeometry
         ) as THREE.Mesh;
@@ -1131,7 +1131,7 @@ export class CampusModel {
   }
 
   private animateDataRings(sensor: THREE.Group, time: number) {
-    // Create or update enhanced data rings for multi-sensors
+    
     let dataRings = sensor.userData.dataRings as THREE.Mesh[] | undefined;
     
     if (!dataRings) {
@@ -1154,43 +1154,43 @@ export class CampusModel {
       sensor.userData.dataRings = dataRings;
     }
 
-    // Enhanced ring animations
+    
     dataRings.forEach((ring, index) => {
-      // Counter-rotating rings
+      
       ring.rotation.z = time * (0.3 + index * 0.15) * (index % 2 === 0 ? 1 : -1);
       
-      // Pulsing scale effect
+      
       const pulsePhase = time * 2 + index * Math.PI / 2;
       const scale = 1 + Math.sin(pulsePhase) * 0.15;
       ring.scale.setScalar(scale);
       
-      // Dynamic opacity with wave effect
+      
       const opacityBase = 0.4 - index * 0.08;
       const opacityWave = Math.sin(time * 1.8 + index * 0.5) * 0.3;
       (ring.material as THREE.MeshBasicMaterial).opacity = Math.max(0.1, opacityBase + opacityWave);
       
-      // Color shifting
+      
       const hue = (0.5 + index * 0.1 + time * 0.1) % 1;
       (ring.material as THREE.MeshBasicMaterial).color.setHSL(hue, 0.8, 0.6);
     });
   }
 
   private animateHolographicDisplay(sensor: THREE.Group, time: number) {
-    // Animate holographic elements
+    
     sensor.children.forEach(child => {
       if (child instanceof THREE.Mesh && child.geometry instanceof THREE.RingGeometry) {
-        // Floating motion
+        
         child.position.y += Math.sin(time * 2 + child.position.y) * 0.01;
         
-        // Rotation
+        
         child.rotation.z += 0.01;
         
-        // Opacity pulsing
+        
         const material = child.material as THREE.MeshBasicMaterial;
         material.opacity = 0.3 + Math.sin(time * 3 + child.position.y) * 0.2;
       }
       
-      // Animate floating particles
+      
       if (child instanceof THREE.Mesh && child.geometry instanceof THREE.SphereGeometry && 
           (child.material as THREE.MeshBasicMaterial).color.getHex() === 0x00FFFF) {
         const angle = time * 0.5 + child.position.x * 0.1;
@@ -1203,7 +1203,7 @@ export class CampusModel {
   }
 
   private animateEnergyField(sensor: THREE.Group, time: number) {
-    // Create energy field if it doesn't exist
+    
     if (!sensor.userData.energyField && sensor.userData.status === 'active') {
       const fieldGeometry = new THREE.SphereGeometry(4, 16, 12);
       const fieldMaterial = new THREE.MeshBasicMaterial({
@@ -1219,7 +1219,7 @@ export class CampusModel {
       sensor.userData.energyField = energyField;
     }
 
-    // Animate energy field
+    
     const energyField = sensor.userData.energyField as THREE.Mesh;
     if (energyField && sensor.userData.status === 'active') {
       energyField.rotation.x = time * 0.2;
@@ -1234,10 +1234,10 @@ export class CampusModel {
   }
 
   public dispose() {
-    // Clean up particle system
+    
     this.particleSystem.dispose();
 
-    // Clean up geometries and materials
+    
     this.buildings.forEach(building => {
       building.traverse((child) => {
         if (child instanceof THREE.Mesh) {
@@ -1276,7 +1276,7 @@ export class CampusModel {
     this.originalBuildingMaterials.clear();
   }
 
-  // Building Transparency Control for Sensor Visibility
+  
   public toggleBuildingTransparency(enable: boolean) {
     this.buildingTransparencyEnabled = enable;
     
@@ -1286,22 +1286,22 @@ export class CampusModel {
           const material = child.material as THREE.Material;
           
           if (enable) {
-            // Store original material if not already stored
+            
             const materialId = `${buildingId}_${child.uuid}`;
             if (!this.originalBuildingMaterials.has(materialId)) {
               this.originalBuildingMaterials.set(materialId, material.clone());
             }
             
-            // Make building semi-transparent
+            
             if (material instanceof THREE.MeshPhongMaterial || 
                 material instanceof THREE.MeshLambertMaterial) {
               material.transparent = true;
               material.opacity = 0.3;
-              material.depthWrite = false; // Allow objects behind to be visible
-              material.side = THREE.DoubleSide; // Render both sides
+              material.depthWrite = false; 
+              material.side = THREE.DoubleSide; 
             }
           } else {
-            // Restore original material
+            
             const materialId = `${buildingId}_${child.uuid}`;
             const originalMaterial = this.originalBuildingMaterials.get(materialId);
             
@@ -1322,15 +1322,15 @@ export class CampusModel {
     });
   }
 
-  // Enhanced Sensor Visibility - Always render sensors on top
+  
   public enhanceSensorVisibility() {
     this.sensors.forEach(sensorGroup => {
       sensorGroup.traverse(child => {
         if (child instanceof THREE.Mesh) {
-          // Make sensors render on top with higher renderOrder
+          
           child.renderOrder = 999;
           
-          // Enable depth testing but make it more visible
+          
           const material = child.material as THREE.Material;
           if (material) {
             material.depthTest = true;
@@ -1341,7 +1341,7 @@ export class CampusModel {
     });
   }
 
-  // X-Ray Vision Mode - Show sensors through walls with enhanced glow
+  
   public setXRayMode(enabled: boolean) {
     this.sensors.forEach(sensorGroup => {
       sensorGroup.traverse(child => {
@@ -1349,20 +1349,20 @@ export class CampusModel {
           const material = child.material;
           
           if (enabled) {
-            // Make sensors glow through walls
+            
             if (material instanceof THREE.MeshPhongMaterial || 
                 material instanceof THREE.MeshBasicMaterial ||
                 material instanceof THREE.MeshLambertMaterial) {
-              (material as any).depthTest = false; // Render through everything
-              child.renderOrder = 1000; // Render on top
+              (material as any).depthTest = false; 
+              child.renderOrder = 1000; 
               
-              // Increase emissive glow
+              
               if (material instanceof THREE.MeshPhongMaterial) {
                 material.emissiveIntensity = 0.8;
               }
             }
           } else {
-            // Restore normal rendering
+            
             if (material instanceof THREE.MeshPhongMaterial || 
                 material instanceof THREE.MeshBasicMaterial ||
                 material instanceof THREE.MeshLambertMaterial) {
@@ -1381,7 +1381,7 @@ export class CampusModel {
     });
   }
 
-  // Get building transparency state
+  
   public isBuildingTransparencyEnabled(): boolean {
     return this.buildingTransparencyEnabled;
   }

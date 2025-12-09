@@ -29,7 +29,7 @@ export function RadialProgress({
   return (
     <div className="relative flex flex-col items-center">
       <svg width={size} height={size} className="transform -rotate-90">
-        {/* Background circle */}
+        {}
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -39,7 +39,7 @@ export function RadialProgress({
           fill="none"
         />
         
-        {/* Progress circle */}
+        {}
         <motion.circle
           cx={size / 2}
           cy={size / 2}
@@ -57,7 +57,7 @@ export function RadialProgress({
           }}
         />
 
-        {/* Center value */}
+        {}
         {showValue && (
           <text
             x={size / 2}

@@ -38,23 +38,23 @@ const INCIDENT_TYPES = [
   "Crowd Management"
 ];
 
-// Generate realistic hourly data based on time patterns
+
 const generateHourlyData = (baseCount: number) => {
   return Array.from({ length: 24 }, (_, hour) => {
     let multiplier = 1;
 
-    // More incidents during rush hours
+    
     if (hour >= 8 && hour <= 10) multiplier = 1.5;
     if (hour >= 17 && hour <= 19) multiplier = 1.8;
-    // Fewer incidents during early morning
+    
     if (hour >= 1 && hour <= 4) multiplier = 0.3;
     
-    // Add some randomness
+    
     const randomFactor = 0.7 + Math.random() * 0.6;
     
-    // Calculate base numbers
+    
     const baseAlertCount = Math.round(baseCount * multiplier * randomFactor);
-    const baseIncidentCount = Math.round(baseAlertCount * 0.4); // 40% of alerts become incidents
+    const baseIncidentCount = Math.round(baseAlertCount * 0.4); 
 
     return {
       hour: `${hour.toString().padStart(2, '0')}:00`,
@@ -64,7 +64,7 @@ const generateHourlyData = (baseCount: number) => {
   });
 };
 
-// Calculate risk level based on incident count and camera status
+
 const calculateRiskLevel = (incidentCount: number, totalCameras: number, activeCameras: number): SecurityData['zones'][0]['riskLevel'] => {
   const incidentRisk = incidentCount > 5 ? 2 : incidentCount > 2 ? 1 : 0;
   const cameraRisk = (activeCameras / totalCameras) < 0.8 ? 1 : 0;
@@ -75,19 +75,19 @@ const calculateRiskLevel = (incidentCount: number, totalCameras: number, activeC
   return 'Low';
 };
 
-// Generate mock security data with realistic patterns
+
 const generateMockData = (location: string, timestamp: Date): SecurityData => {
-  const baseAlertCount = 8; // Base number of alerts per hour
+  const baseAlertCount = 8; 
   const hourlyData = generateHourlyData(baseAlertCount);
   
-  // Calculate current hour's data
+  
   const currentHourData = hourlyData[timestamp.getHours()];
   
-  // Generate zone data
+  
   const locationZones = ZONES[location] || ZONES["Thane"];
   const zones = locationZones.map(zoneName => {
     const totalCameras = 30 + Math.floor(Math.random() * 10);
-    const activeCameras = totalCameras - Math.floor(Math.random() * 5); // Some cameras might be inactive
+    const activeCameras = totalCameras - Math.floor(Math.random() * 5); 
     const incidentCount = Math.floor(Math.random() * 6);
     const alertCount = incidentCount + Math.floor(Math.random() * 3);
 
@@ -100,7 +100,7 @@ const generateMockData = (location: string, timestamp: Date): SecurityData => {
     };
   });
 
-  // Generate incident type distribution
+  
   const totalIncidents = zones.reduce((sum, zone) => sum + zone.incidentCount, 0);
   const incidentTypes = INCIDENT_TYPES.map(type => ({
     type,
@@ -125,7 +125,7 @@ export const fetchSecurityData = async (city?: string): Promise<SecurityData> =>
     const timestamp = new Date();
     const location = city || "Thane";
 
-    // Simulate API delay
+    
     await new Promise(resolve => setTimeout(resolve, 500));
 
     return generateMockData(location, timestamp);

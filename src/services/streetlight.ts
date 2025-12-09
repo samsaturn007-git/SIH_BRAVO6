@@ -1,8 +1,8 @@
-// Enhanced interfaces for city-specific street light characteristics
+
 interface CityLightingCharacteristics {
   cityType: 'business' | 'it_hub' | 'residential' | 'industrial' | 'religious' | 'mixed';
   populationDensity: 'low' | 'medium' | 'high' | 'very_high';
-  infrastructureAge: 'new' | 'modern' | 'aging' | 'old'; // Affects fault rates
+  infrastructureAge: 'new' | 'modern' | 'aging' | 'old'; 
   economicActivity: 'low' | 'medium' | 'high' | 'very_high';
   lightingRequirements: {
     securityLevel: 'basic' | 'standard' | 'high' | 'maximum';
@@ -21,9 +21,9 @@ interface CityLightingCharacteristics {
   };
   baseMetrics: {
     lightsPerKm: number;
-    averagePowerPerLight: number; // Watts
+    averagePowerPerLight: number; 
     faultRateMultiplier: number;
-    energyEfficiencyRating: number; // 1-10 scale
+    energyEfficiencyRating: number; 
   };
 }
 
@@ -31,8 +31,8 @@ interface LightingZone {
   name: string;
   type: 'commercial' | 'residential' | 'industrial' | 'highway' | 'park' | 'temple' | 'station' | 'market' | 'office' | 'hospital';
   lightCount: number;
-  faultProneness: number; // 1-5 scale
-  energyEfficiency: number; // 1-10 scale
+  faultProneness: number; 
+  energyEfficiency: number; 
   priorityLevel: 'low' | 'medium' | 'high' | 'critical';
   lastMaintenance?: string;
   specialFeatures?: string[];
@@ -45,10 +45,10 @@ export interface StreetLightData {
     totalLights: number;
     activeLights: number;
     faultyLights: number;
-    energyConsumption: number; // in kWh
+    energyConsumption: number; 
     timestamp: string;
-    operationalEfficiency: number; // Percentage
-    maintenanceScore: number; // 1-10 scale
+    operationalEfficiency: number; 
+    maintenanceScore: number; 
   };
   hourly: Array<{
     hour: string;
@@ -64,7 +64,7 @@ export interface StreetLightData {
     status: 'critical' | 'moderate' | 'minor';
     type: 'electrical' | 'physical' | 'sensor' | 'connectivity';
     estimatedRepairTime: string;
-    priority: number; // 1-5 scale
+    priority: number; 
   }>;
   energyStats: {
     daily: number;
@@ -90,7 +90,7 @@ export interface StreetLightData {
   };
 }
 
-// Helper function to generate city-specific lighting data
+
 const generateCityLightingData = (
   location: string,
   characteristics: CityLightingCharacteristics,
@@ -100,7 +100,7 @@ const generateCityLightingData = (
   const currentHour = new Date().getHours();
   const isDayTime = currentHour >= 6 && currentHour <= 18;
 
-  // Calculate faults based on infrastructure age and zone characteristics
+  
   const faultReport = zones.map(zone => {
     const baseFaultRate = characteristics.infrastructureAge === 'new' ? 0.01 :
                          characteristics.infrastructureAge === 'modern' ? 0.02 :
@@ -143,12 +143,12 @@ const generateCityLightingData = (
   const totalFaultyLights = faultReport.reduce((sum, fault) => sum + fault.count, 0);
   const activeLights = totalLights - totalFaultyLights;
 
-  // Calculate energy consumption based on characteristics
-  const baseEnergyPerLight = characteristics.baseMetrics.averagePowerPerLight / 1000; // Convert to kW
+  
+  const baseEnergyPerLight = characteristics.baseMetrics.averagePowerPerLight / 1000; 
   const efficiencyFactor = characteristics.baseMetrics.energyEfficiencyRating / 10;
   const hourlyEnergyUsage = activeLights * baseEnergyPerLight * efficiencyFactor;
 
-  // Generate hourly data with smart features
+  
   const hourly = Array.from({ length: 24 }, (_, i) => {
     const hour = i;
     const isDayTime = hour >= 6 && hour <= 18;
@@ -159,9 +159,9 @@ const generateCityLightingData = (
     let motionActivated = 0;
 
     if (!isDayTime) {
-      // Apply smart lighting features
+      
       if (characteristics.operationalPatterns.dimming) {
-        // Dim lights during low activity hours (11 PM - 5 AM)
+        
         if (hour >= 23 || hour <= 5) {
           dimmedLights = Math.round(activeLights * 0.6);
           activeCount = activeLights - dimmedLights;
@@ -177,7 +177,7 @@ const generateCityLightingData = (
         motionActivated = Math.round(activeLights * 0.2);
       }
 
-      // Add realistic variation
+      
       energyUsage *= (0.9 + Math.random() * 0.2);
     }
 
@@ -193,7 +193,7 @@ const generateCityLightingData = (
   const dailyEnergy = hourly.reduce((sum, h) => sum + h.energyUsage, 0);
   const monthlyEnergy = dailyEnergy * 30;
 
-  // Calculate efficiency metrics
+  
   const targetEfficiency = characteristics.lightingRequirements.energyEfficiencyFocus === 'maximum' ? 95 :
                           characteristics.lightingRequirements.energyEfficiencyFocus === 'high' ? 85 :
                           characteristics.lightingRequirements.energyEfficiencyFocus === 'medium' ? 75 : 65;
@@ -376,7 +376,7 @@ const MOCK_DATA: Record<string, StreetLightData> = {
       operationalPatterns: {
         duskToDawn: true,
         motionSensors: true,
-        dimming: false, // High security requirements
+        dimming: false, 
         smartControls: true
       },
       maintenanceSchedule: {
@@ -416,7 +416,7 @@ const MOCK_DATA: Record<string, StreetLightData> = {
       operationalPatterns: {
         duskToDawn: true,
         motionSensors: false,
-        dimming: false, // Religious sites need consistent lighting
+        dimming: false, 
         smartControls: false
       },
       maintenanceSchedule: {
@@ -482,11 +482,11 @@ const MOCK_DATA: Record<string, StreetLightData> = {
 };
 
 export const fetchStreetLightData = async (city?: string): Promise<StreetLightData> => {
-  // Simulate API delay
+  
   await new Promise(resolve => setTimeout(resolve, 500));
 
   if (!city || !MOCK_DATA[city]) {
-    return MOCK_DATA["borivali"]; // Default to Borivali if city not specified or not found
+    return MOCK_DATA["borivali"]; 
   }
 
   return {

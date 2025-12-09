@@ -17,7 +17,7 @@ import 'mapbox-gl/dist/mapbox-gl.css';
 
 const MAPBOX_TOKEN = 'REDACTED';
 
-// Delhi NCR boundary
+
 const DELHI_NCR_BOUNDARY = {
   type: 'Feature' as const,
   geometry: {
@@ -33,7 +33,7 @@ const DELHI_NCR_BOUNDARY = {
   properties: { name: 'Delhi NCR Region' }
 };
 
-// Enhanced sensor markers with more data
+
 const sensors = [
   { id: 1, name: 'North West Station', lat: 28.80, lng: 77.10, color: '#ef4444', status: 'critical', aqi: 165, temp: 28 },
   { id: 2, name: 'Central Delhi', lat: 28.65, lng: 77.20, color: '#ef4444', status: 'critical', aqi: 158, temp: 30 },
@@ -42,7 +42,7 @@ const sensors = [
   { id: 5, name: 'South East Area', lat: 28.55, lng: 77.32, color: '#eab308', status: 'moderate', aqi: 128, temp: 28 },
 ];
 
-// Enhanced regions with more detail
+
 const regions = [
   { id: 'north-west', name: 'North West', health: 35, color: '#ef4444', coordinates: [[77.05, 28.75], [77.15, 28.75], [77.15, 28.85], [77.05, 28.85]], population: '2.5M' },
   { id: 'central', name: 'Central', health: 42, color: '#ef4444', coordinates: [[77.15, 28.60], [77.25, 28.60], [77.25, 28.70], [77.15, 28.70]], population: '1.8M' },
@@ -70,15 +70,15 @@ export function EnhancedEnvironmentalMap() {
     bearing: 0
   });
 
-  // Real-time data simulation (for future use)
+  
   useEffect(() => {
     const interval = setInterval(() => {
-      // Placeholder for real-time updates
+      
     }, 5000);
     return () => clearInterval(interval);
   }, []);
 
-  // Enhanced chart data
+  
   const environmentalTrendData = useMemo(() => [
     { time: '00:00', aqi: 145, temp: 24, humidity: 65 },
     { time: '04:00', aqi: 138, temp: 22, humidity: 70 },
@@ -105,7 +105,7 @@ export function EnhancedEnvironmentalMap() {
     { name: 'Agriculture', value: 15, change: -2 },
   ], []);
 
-  // GeoJSON for regions
+  
   const regionsGeoJSON = useMemo(() => ({
     type: 'FeatureCollection' as const,
     features: regions.map(region => ({
@@ -162,14 +162,14 @@ export function EnhancedEnvironmentalMap() {
 
   return (
     <div className="absolute inset-0 w-full h-full overflow-hidden text-white flex bg-slate-950">
-      {/* Animated Background */}
+      {}
       <div className="absolute inset-0 bg-gradient-to-br from-slate-950 via-blue-950/20 to-slate-900">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.15),transparent_60%)]"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_60%,rgba(168,85,247,0.12),transparent_60%)]"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_80%,rgba(34,197,94,0.08),transparent_60%)]"></div>
       </div>
 
-      {/* Animated Grid Pattern */}
+      {}
       <div className="absolute inset-0 opacity-5">
         <div className="absolute inset-0" style={{
           backgroundImage: `linear-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px),
@@ -178,7 +178,7 @@ export function EnhancedEnvironmentalMap() {
         }}></div>
       </div>
 
-      {/* Enhanced Left Sidebar with Glassmorphism */}
+      {}
       <AnimatePresence>
         {leftSidebarOpen && (
           <motion.div
@@ -187,11 +187,11 @@ export function EnhancedEnvironmentalMap() {
             exit={{ x: -400, opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="relative w-80 bg-slate-900/40 backdrop-blur-2xl border-r border-white/10 shadow-2xl overflow-hidden">
-            {/* Glassmorphism overlay */}
+            {}
             <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent pointer-events-none"></div>
             
             <div className="relative h-full p-5 space-y-4 overflow-y-auto custom-scrollbar">
-        {/* Header with Live Indicator */}
+        {}
         <div className="flex items-center justify-between mb-2">
           <div>
             <div className="flex items-center gap-2 mb-2">
@@ -211,7 +211,7 @@ export function EnhancedEnvironmentalMap() {
           </div>
         </div>
 
-        {/* Overall Health Score */}
+        {}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -250,7 +250,7 @@ export function EnhancedEnvironmentalMap() {
           </div>
         </motion.div>
 
-        {/* Regional Breakdown */}
+        {}
         <div className="space-y-2">
           <h3 className="text-xs font-bold text-white mb-3 flex items-center gap-2">
             <MapPin className="w-4 h-4 text-purple-400" />
@@ -307,7 +307,7 @@ export function EnhancedEnvironmentalMap() {
           })}
         </div>
 
-        {/* 24h Trend Chart */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -340,7 +340,7 @@ export function EnhancedEnvironmentalMap() {
           </div>
         </motion.div>
 
-        {/* CO₂ Emissions by Sector */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -389,7 +389,7 @@ export function EnhancedEnvironmentalMap() {
           </div>
         </motion.div>
 
-        {/* CO₂ Emissions by Sector */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -439,7 +439,7 @@ export function EnhancedEnvironmentalMap() {
         </motion.div>
             </div>
 
-            {/* Toggle Button */}
+            {}
             <button
               onClick={() => setLeftSidebarOpen(false)}
               className="absolute -right-3 top-1/2 -translate-y-1/2 w-6 h-12 bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-r-xl flex items-center justify-center hover:bg-slate-800/60 transition-all shadow-xl z-50"
@@ -450,7 +450,7 @@ export function EnhancedEnvironmentalMap() {
         )}
       </AnimatePresence>
 
-      {/* Left Sidebar Toggle (when closed) */}
+      {}
       {!leftSidebarOpen && (
         <motion.button
           initial={{ opacity: 0 }}
@@ -462,11 +462,11 @@ export function EnhancedEnvironmentalMap() {
         </motion.button>
       )}
 
-      {/* Enhanced Center Map */}
+      {}
       <div className="flex-1 relative">
-        {/* Floating Top Controls */}
+        {}
         <div className="absolute top-6 left-1/2 transform -translate-x-1/2 z-10 flex gap-3">
-          {/* Map Style Selector */}
+          {}
           <div className="bg-slate-900/40 backdrop-blur-2xl rounded-2xl p-2 border border-white/10 shadow-2xl">
             <div className="flex items-center gap-2 mb-2 px-2">
               <MapIcon className="w-3 h-3 text-blue-400" />
@@ -490,7 +490,7 @@ export function EnhancedEnvironmentalMap() {
             </div>
           </div>
 
-          {/* Layer Toggles */}
+          {}
           <div className="flex gap-2 bg-slate-900/40 backdrop-blur-2xl rounded-2xl p-2 border border-white/10 shadow-2xl">
             <button
               onClick={() => setShowHeatmap(!showHeatmap)}
@@ -528,7 +528,7 @@ export function EnhancedEnvironmentalMap() {
           </div>
         </div>
 
-        {/* Map */}
+        {}
         <Map
           {...viewState}
           onMove={(evt) => setViewState(evt.viewState)}
@@ -536,12 +536,12 @@ export function EnhancedEnvironmentalMap() {
           mapboxAccessToken={MAPBOX_TOKEN}
           style={{ width: '100%', height: '100%' }}
         >
-          {/* Navigation Controls */}
+          {}
           <NavigationControl />
           <FullscreenControl />
           <ScaleControl />
 
-          {/* Delhi NCR Region Highlight */}
+          {}
           {showDelhiNCR && (
             <Source type="geojson" data={DELHI_NCR_BOUNDARY}>
               <Layer
@@ -570,7 +570,7 @@ export function EnhancedEnvironmentalMap() {
             <Layer {...regionBorderStyle} />
           </Source>
 
-          {/* Enhanced Sensor Markers */}
+          {}
           {sensors.map((sensor) => (
             <Marker
               key={sensor.id}
@@ -582,7 +582,7 @@ export function EnhancedEnvironmentalMap() {
                 onClick={() => setSelectedSensor(sensor)}
                 className="relative group cursor-pointer"
               >
-                {/* Multi-layer pulsing rings */}
+                {}
                 <div className="absolute inset-0 animate-ping" style={{ animationDuration: '2s' }}>
                   <div
                     className="w-14 h-14 rounded-full opacity-40"
@@ -596,7 +596,7 @@ export function EnhancedEnvironmentalMap() {
                   />
                 </div>
 
-                {/* Main marker with gradient */}
+                {}
                 <div
                   className="relative w-14 h-14 rounded-full flex items-center justify-center shadow-2xl border-4 border-white/40 backdrop-blur-sm transition-transform group-hover:scale-125"
                   style={{
@@ -607,7 +607,7 @@ export function EnhancedEnvironmentalMap() {
                   <Activity className="w-6 h-6 text-white drop-shadow-lg" />
                 </div>
 
-                {/* Floating label with animation */}
+                {}
                 <div className="absolute -top-12 left-1/2 transform -translate-x-1/2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-300 group-hover:-translate-y-1">
                   <div className="bg-slate-900/98 backdrop-blur-xl px-4 py-2 rounded-xl border border-slate-700/50 shadow-2xl">
                     <div className="text-sm font-bold text-white mb-0.5">{sensor.name}</div>
@@ -622,7 +622,7 @@ export function EnhancedEnvironmentalMap() {
             </Marker>
           ))}
 
-          {/* Sensor Popup */}
+          {}
           {selectedSensor && (
             <Popup
               longitude={selectedSensor.lng}
@@ -676,7 +676,7 @@ export function EnhancedEnvironmentalMap() {
           )}
         </Map>
 
-        {/* Enhanced Map Controls */}
+        {}
         <div className="absolute bottom-6 left-6 flex flex-col gap-2">
           <motion.button
             whileHover={{ scale: 1.1 }}
@@ -711,7 +711,7 @@ export function EnhancedEnvironmentalMap() {
           </motion.button>
         </div>
 
-        {/* Legend */}
+        {}
         <div className="absolute bottom-6 right-6 bg-slate-900/40 backdrop-blur-2xl rounded-2xl p-4 border border-white/10 shadow-2xl">
           <h4 className="text-xs font-bold text-white mb-3 flex items-center gap-2">
             <div className="w-1.5 h-1.5 rounded-full bg-blue-500 animate-pulse"></div>
@@ -741,7 +741,7 @@ export function EnhancedEnvironmentalMap() {
         </div>
       </div>
 
-      {/* Enhanced Right Sidebar with Glassmorphism */}
+      {}
       <AnimatePresence>
         {rightSidebarOpen && (
           <motion.div
@@ -750,11 +750,11 @@ export function EnhancedEnvironmentalMap() {
             exit={{ x: 400, opacity: 0 }}
             transition={{ duration: 0.3, ease: "easeInOut" }}
             className="relative w-80 bg-slate-900/40 backdrop-blur-2xl border-l border-white/10 shadow-2xl overflow-hidden">
-            {/* Glassmorphism overlay */}
+            {}
             <div className="absolute inset-0 bg-gradient-to-bl from-white/5 to-transparent pointer-events-none"></div>
             
             <div className="relative h-full p-5 space-y-4 overflow-y-auto custom-scrollbar">
-        {/* Weather Conditions */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -793,7 +793,7 @@ export function EnhancedEnvironmentalMap() {
           </div>
         </motion.div>
 
-        {/* Pollutants Radar */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -819,7 +819,7 @@ export function EnhancedEnvironmentalMap() {
           </div>
         </motion.div>
 
-        {/* Air Quality Forecast */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -861,7 +861,7 @@ export function EnhancedEnvironmentalMap() {
           </div>
         </motion.div>
 
-        {/* Quick Stats */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -895,7 +895,7 @@ export function EnhancedEnvironmentalMap() {
           </div>
         </motion.div>
 
-        {/* Recommendations */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -923,7 +923,7 @@ export function EnhancedEnvironmentalMap() {
         </motion.div>
             </div>
 
-            {/* Toggle Button */}
+            {}
             <button
               onClick={() => setRightSidebarOpen(false)}
               className="absolute -left-3 top-1/2 -translate-y-1/2 w-6 h-12 bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-l-xl flex items-center justify-center hover:bg-slate-800/60 transition-all shadow-xl z-50"
@@ -934,7 +934,7 @@ export function EnhancedEnvironmentalMap() {
         )}
       </AnimatePresence>
 
-      {/* Right Sidebar Toggle (when closed) */}
+      {}
       {!rightSidebarOpen && (
         <motion.button
           initial={{ opacity: 0 }}
@@ -946,7 +946,7 @@ export function EnhancedEnvironmentalMap() {
         </motion.button>
       )}
 
-      {/* Custom Styles */}
+      {}
       <style>{`
         .sensor-popup .mapboxgl-popup-content {
           background: transparent !important;

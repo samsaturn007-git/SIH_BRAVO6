@@ -69,7 +69,7 @@ export function VisualizationControls({
   );
 }
 
-// Predefined visualization type sets for different metrics
+
 export const temperatureVisualizationTypes = [
   {
     id: 'line',

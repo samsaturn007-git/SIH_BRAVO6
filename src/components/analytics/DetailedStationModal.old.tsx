@@ -75,7 +75,7 @@ interface DetailedStationModalProps {
   onClose: () => void;
 }
 
-// Generate realistic forecast data
+
 const generateForecastData = (currentAQI: number) => {
   const hours = Array.from({ length: 24 }, (_, i) => i);
   return hours.map(hour => {
@@ -93,7 +93,7 @@ const generateForecastData = (currentAQI: number) => {
   });
 };
 
-// Generate historical data for trends
+
 const generateHistoricalData = (currentAQI: number) => {
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   return days.map(day => ({
@@ -105,7 +105,7 @@ const generateHistoricalData = (currentAQI: number) => {
   }));
 };
 
-// Generate pollutant comparison data
+
 const generatePollutantRadar = (station: DataCenterReading) => {
   return [
     { pollutant: 'PM2.5', value: (station.pollutants.pm25 / 250) * 100, fullMark: 100 },
@@ -152,9 +152,9 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
           className="bg-gradient-to-br from-white to-gray-50 border border-gray-200 rounded-3xl max-w-[95vw] w-full max-h-[95vh] overflow-hidden shadow-2xl relative z-[10000]"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Modal Content with Scroll */}
+          {}
           <div className="h-full overflow-y-auto custom-scrollbar bg-white">
-            {/* Header with Logo and Actions */}
+            {}
             <div className="relative bg-white border-b border-gray-200 px-8 py-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -191,13 +191,13 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
               </div>
             </div>
 
-            {/* Main Content Grid */}
+            {}
             <div className="p-8 space-y-6">
-              {/* Top Section: Map + Location Info */}
+              {}
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Map View - Takes 2 columns */}
+                {}
                 <Card className="lg:col-span-2 relative overflow-hidden bg-white border-gray-200 h-[500px]">
-                  {/* View Options Sidebar */}
+                  {}
                   <div className="absolute top-4 left-4 z-10 bg-white rounded-xl shadow-lg border border-gray-200 p-4 w-48">
                     <div className="flex items-center justify-between mb-4">
                       <span className="text-sm font-semibold text-gray-700">View Options</span>
@@ -206,7 +206,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </Button>
                     </div>
 
-                    {/* Pollutant Filters */}
+                    {}
                     <div className="space-y-3">
                       <div className="text-xs font-semibold text-gray-500 mb-2">Pollutant</div>
                       {POLLUTANTS.slice(0, 4).map((pollutant) => (
@@ -249,7 +249,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </div>
                   </div>
 
-                  {/* Map */}
+                  {}
                   <Map
                     mapboxAccessToken={MAPBOX_TOKEN}
                     longitude={station.center.position.lng}
@@ -258,7 +258,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     style={{ width: '100%', height: '100%' }}
                     mapStyle="mapbox://styles/mapbox/light-v11"
                   >
-                    {/* Station Marker */}
+                    {}
                     <Marker
                       longitude={station.center.position.lng}
                       latitude={station.center.position.lat}
@@ -282,7 +282,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </Marker>
 
-                    {/* Heat Circle */}
+                    {}
                     <Source
                       id="heatzone"
                       type="geojson"
@@ -307,7 +307,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       />
                     </Source>
 
-                    {/* Pollutant Overlays */}
+                    {}
                     {selectedPollutantOverlay && (
                       <>
                         <div className="absolute top-4 right-4 bg-white rounded-lg shadow-lg border border-gray-200 px-4 py-2">
@@ -337,7 +337,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     )}
                   </Map>
 
-                  {/* Map Controls */}
+                  {}
                   <div className="absolute bottom-4 left-4 flex flex-col gap-2">
                     <Button size="sm" className="bg-white hover:bg-gray-50 text-gray-700 shadow-lg border border-gray-200 w-10 h-10 p-0">
                       <Navigation className="w-5 h-5" />
@@ -350,7 +350,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </Button>
                   </div>
 
-                  {/* Search Location */}
+                  {}
                   <div className="absolute top-4 right-4 bg-white rounded-xl shadow-lg border border-gray-200 px-4 py-2 flex items-center gap-2 min-w-[250px]">
                     <MapPin className="w-4 h-4 text-gray-400" />
                     <input
@@ -365,9 +365,9 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                   </div>
                 </Card>
 
-                {/* Location Info + AQI Gauge - Takes 1 column */}
+                {}
                 <div className="space-y-6">
-                  {/* Location Card */}
+                  {}
                   <Card className="p-6 bg-white border-gray-200">
                     <div className="flex items-start gap-2 mb-4">
                       <MapPin className="w-5 h-5 text-gray-400 mt-1" />
@@ -382,10 +382,10 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* AQI Gauge */}
+                    {}
                     <div className="flex items-center justify-center my-8">
                       <div className="relative w-48 h-48">
-                        {/* Circular Progress */}
+                        {}
                         <svg className="w-full h-full transform -rotate-90">
                           <circle
                             cx="96"
@@ -416,7 +416,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* Status Badge */}
+                    {}
                     <div className="flex items-center justify-center gap-2 mb-4">
                       <div className="w-2 h-2 rounded-full bg-yellow-400"></div>
                       <span className="text-sm font-semibold" style={{ color: severity.color }}>
@@ -424,7 +424,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </span>
                     </div>
 
-                    {/* Action Buttons */}
+                    {}
                     <div className="flex gap-2">
                       <Button
                         onClick={() => setIsWatchlisted(!isWatchlisted)}
@@ -445,7 +445,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                 </div>
               </div>
 
-              {/* Air Quality Forecast */}
+              {}
               <Card className="p-6 bg-white border-gray-200">
                 <div className="flex items-center justify-between mb-6">
                   <h3 className="text-2xl font-bold text-gray-900">
@@ -468,9 +468,9 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                   </div>
                 </div>
 
-                {/* Forecast Graph */}
+                {}
                 <div className="relative h-80 bg-gradient-to-b from-green-50 to-transparent rounded-xl p-6">
-                  {/* Current AQI Indicator */}
+                  {}
                   <div className="absolute top-6 right-6 bg-white rounded-lg shadow-md border border-gray-200 px-4 py-2">
                     <div className="text-xs text-gray-500 mb-1">
                       Thu Aug 11, 2023
@@ -483,9 +483,9 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </div>
                   </div>
 
-                  {/* Graph area with smooth curve */}
+                  {}
                   <div className="relative h-full">
-                    {/* Grid lines */}
+                    {}
                     <div className="absolute inset-0">
                       {[0, 25, 50, 75, 100].map((percent) => (
                         <div
@@ -496,7 +496,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       ))}
                     </div>
 
-                    {/* SVG Line Chart */}
+                    {}
                     <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
                       <defs>
                         <linearGradient id="areaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -505,7 +505,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         </linearGradient>
                       </defs>
                       
-                      {/* Area under curve */}
+                      {}
                       <path
                         d={`M 0,${100 - (forecastData[0]?.aqi || 0) / maxForecastAQI * 100} ${forecastData.map((d, i) => 
                           `L ${(i / (forecastData.length - 1)) * 100},${100 - (d.aqi / maxForecastAQI * 100)}`
@@ -514,7 +514,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         vectorEffect="non-scaling-stroke"
                       />
                       
-                      {/* Line */}
+                      {}
                       <path
                         d={`M 0,${100 - (forecastData[0]?.aqi || 0) / maxForecastAQI * 100} ${forecastData.map((d, i) => 
                           `L ${(i / (forecastData.length - 1)) * 100},${100 - (d.aqi / maxForecastAQI * 100)}`
@@ -525,7 +525,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         vectorEffect="non-scaling-stroke"
                       />
                       
-                      {/* Data points */}
+                      {}
                       {forecastData.map((d, i) => (
                         <circle
                           key={i}
@@ -538,7 +538,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         />
                       ))}
                       
-                      {/* Highlighted point */}
+                      {}
                       <circle
                         cx="50%"
                         cy={`${100 - (forecastData[12]?.aqi || 0) / maxForecastAQI * 100}%`}
@@ -549,7 +549,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       />
                     </svg>
 
-                    {/* Dotted forecast line */}
+                    {}
                     <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
                       <path
                         d={`M 50,${100 - (forecastData[12]?.aqi || 0) / maxForecastAQI * 100} ${forecastData.slice(12).map((d, i) => 
@@ -564,7 +564,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </svg>
                   </div>
 
-                  {/* X-axis labels */}
+                  {}
                   <div className="absolute bottom-0 left-0 right-0 flex justify-between text-xs text-gray-500 px-6">
                     {['04:00', '06:00', '08:00', '10:00', '12:00', '14:00', '16:00', '18:00'].map((time, idx) => (
                       <span key={idx}>{time}</span>
@@ -573,7 +573,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                 </div>
               </Card>
 
-              {/* Health Tips Button */}
+              {}
               <div className="flex justify-between items-center">
                 <Button
                   variant="outline"
@@ -594,7 +594,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
             </div>
           </div>
 
-          {/* Custom Scrollbar Styles */}
+          {}
           <style>{`
             .custom-scrollbar::-webkit-scrollbar {
               width: 8px;

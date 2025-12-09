@@ -23,11 +23,11 @@ interface TemperatureVisualizationProps {
 }
 
 const getTemperatureColor = (temp: number) => {
-  if (temp <= 10) return '#3B82F6'; // Blue - Cold
-  if (temp <= 20) return '#06B6D4'; // Cyan - Cool  
-  if (temp <= 25) return '#10B981'; // Green - Mild
-  if (temp <= 30) return '#F59E0B'; // Amber - Warm
-  return '#EF4444'; // Red - Hot
+  if (temp <= 10) return '#3B82F6'; 
+  if (temp <= 20) return '#06B6D4'; 
+  if (temp <= 25) return '#10B981'; 
+  if (temp <= 30) return '#F59E0B'; 
+  return '#EF4444'; 
 };
 
 const getTemperatureCategory = (temp: number): string => {
@@ -95,7 +95,7 @@ export function TemperatureVisualization({
   const trend = currentTemp - previousTemp;
   const trendPercent = previousTemp !== 0 ? (trend / previousTemp) * 100 : 0;
   
-  // Prepare data for different visualization types
+  
   const lineData = [{
     id: 'temperature',
     data: data.map(d => ({ x: d.x, y: d.y }))
@@ -316,7 +316,7 @@ export function TemperatureVisualization({
       "before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/5 before:to-transparent before:pointer-events-none",
       className
     )}>
-      {/* Liquid Glass Background */}
+      {}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute inset-0 bg-gradient-to-br from-orange-400/30 via-red-500/20 to-yellow-500/30" />
         <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-radial from-orange-300/30 to-transparent rounded-full blur-2xl animate-pulse" />
@@ -345,7 +345,7 @@ export function TemperatureVisualization({
             </div>
           </div>
           
-          {/* Trend Badge */}
+          {}
           <Badge className={cn(
             "text-xs font-medium backdrop-blur-sm border border-white/30 shadow-lg",
             Math.abs(trendPercent) < 1 ? "bg-white/20 text-gray-700 dark:text-gray-300" :
@@ -376,7 +376,7 @@ export function TemperatureVisualization({
           {renderVisualization()}
         </div>
         
-        {/* Temperature Range Info */}
+        {}
         <div className="mt-4 p-3 bg-white/10 dark:bg-gray-800/10 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg">
           <div className="flex justify-between items-center text-sm">
             <div className="flex items-center gap-2">

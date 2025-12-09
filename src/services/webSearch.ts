@@ -17,7 +17,7 @@ export async function searchWeb(query: string, city: string): Promise<string[]> 
     return data.items.map((item: any) => item.snippet);
   } catch (error) {
     console.error('Web search error:', error);
-    // Return mock results as fallback
+    
     return [
       `${city} is implementing smart city initiatives to improve urban life.`,
       `Recent developments in ${city} focus on sustainable infrastructure.`,

@@ -28,7 +28,7 @@ import { useSettings } from '@/contexts/SettingsContext';
 import { fetchTrafficData, type LocationTrafficData } from '@/services/traffic';
 import { emailService } from '@/services/email';
 
-// Enhanced interfaces for traffic analytics
+
 interface TrafficPrediction {
   timeframe: '1h' | '4h' | '24h';
   predictions: {
@@ -94,7 +94,7 @@ export function TrafficAnalytics() {
 
   const AUTHORITY_EMAIL = 'dushyantdbhagwat@gmail.com';
 
-  // Load traffic data
+  
   const loadTrafficData = useCallback(async () => {
     try {
       setIsLoading(true);
@@ -108,17 +108,17 @@ export function TrafficAnalytics() {
     }
   }, [selectedCity]);
 
-  // Initial data load
+  
   useEffect(() => {
     loadTrafficData();
 
-    // Check if notifications are already permitted
+    
     if (Notification.permission === 'granted') {
       setNotificationsEnabled(true);
     }
   }, [loadTrafficData]);
 
-  // Auto-refresh data
+  
   useEffect(() => {
     if (!autoRefresh) return;
 
@@ -129,19 +129,19 @@ export function TrafficAnalytics() {
     return () => clearInterval(interval);
   }, [autoRefresh, loadTrafficData, settings.dashboard.refreshInterval]);
 
-  // Generate enhanced traffic data with city-specific predictions and analytics
+  
   const enhancedTrafficData = useMemo(() => {
     if (!trafficData) return null;
 
     const currentHour = new Date().getHours();
     const cityCharacteristics = trafficData.cityCharacteristics;
 
-    // Generate city-specific predictions for next 24 hours
+    
     const predictions = Array.from({ length: 24 }, (_, i) => {
       const hour = (currentHour + i) % 24;
       const baseData = trafficData.hourlyData.find(h => parseInt(h.hour) === hour) || trafficData.hourlyData[0];
 
-      // Use city-specific characteristics for more accurate predictions
+      
       const cityBaseVehicles = cityCharacteristics ?
         (cityCharacteristics.type === 'it_hub' ? 520 :
          cityCharacteristics.type === 'business' ? 450 :
@@ -149,29 +149,29 @@ export function TrafficAnalytics() {
          cityCharacteristics.type === 'religious' ? 350 :
          cityCharacteristics.type === 'mixed' ? 320 : 400) : 400;
 
-      // Apply city-specific time patterns
+      
       let timeOfDayFactor = 1.0;
       if (cityCharacteristics?.type === 'it_hub') {
-        // IT hubs have strong morning/evening peaks and lunch rush
+        
         timeOfDayFactor = hour >= 8 && hour <= 10 ? 3.5 :
                          hour >= 17 && hour <= 20 ? 3.8 :
                          hour >= 13 && hour <= 14 ? 1.8 : 1.2;
       } else if (cityCharacteristics?.type === 'business') {
-        // Business districts have traditional rush hours
+        
         timeOfDayFactor = hour >= 8 && hour <= 11 ? 2.8 :
                          hour >= 17 && hour <= 20 ? 3.2 : 1.3;
       } else if (cityCharacteristics?.type === 'religious') {
-        // Religious cities have early morning and evening temple rush
+        
         timeOfDayFactor = hour >= 6 && hour <= 9 ? 2.2 :
                          hour >= 16 && hour <= 19 ? 2.4 : 1.1;
       } else {
-        // Default residential/mixed patterns
+        
         timeOfDayFactor = hour >= 7 && hour <= 9 ? 2.0 :
                          hour >= 17 && hour <= 19 ? 2.2 : 1.0;
       }
 
-      // Add prediction uncertainty that increases over time
-      const uncertainty = i * 0.05; // 5% uncertainty per hour
+      
+      const uncertainty = i * 0.05; 
       const variation = (Math.random() - 0.5) * uncertainty;
 
       return {
@@ -179,12 +179,12 @@ export function TrafficAnalytics() {
         congestionLevel: Math.min(100, Math.max(0,
           (baseData.vehicleCount / cityBaseVehicles) * 100 * (1 + variation)
         )),
-        confidence: Math.max(0.5, 1 - (i * 0.03)), // Confidence decreases over time
+        confidence: Math.max(0.5, 1 - (i * 0.03)), 
         vehicleCount: Math.round(baseData.vehicleCount * (1 + variation))
       };
     });
 
-    // Calculate current metrics using city-specific characteristics
+    
     const cityBaseVehicles = cityCharacteristics ?
       (cityCharacteristics.type === 'it_hub' ? 520 :
        cityCharacteristics.type === 'business' ? 450 :
@@ -200,12 +200,12 @@ export function TrafficAnalytics() {
       Math.max(10, cityCharacteristics.averageSpeed - (currentCongestion * 0.3)) :
       Math.max(15, 35 - (currentCongestion * 0.3));
 
-    // Calculate efficiency based on infrastructure and congestion
+    
     const infrastructureBonus = cityCharacteristics ?
       (cityCharacteristics.infrastructureRating / 10) * 20 : 0;
     const efficiency = Math.round(Math.max(0, 100 - currentCongestion * 0.6 + infrastructureBonus));
 
-    // Calculate wait time based on congestion and infrastructure
+    
     const baseWaitTime = currentCongestion * 0.08;
     const infrastructureFactor = cityCharacteristics ?
       (10 - cityCharacteristics.infrastructureRating) / 10 : 0.5;
@@ -224,7 +224,7 @@ export function TrafficAnalytics() {
     };
   }, [trafficData]);
 
-  // Calculate city-specific KPIs
+  
   const trafficKPIs = useMemo((): TrafficKPI[] => {
     if (!enhancedTrafficData) return [];
 
@@ -233,7 +233,7 @@ export function TrafficAnalytics() {
     const currentHour = new Date().getHours();
     const previousHourData = enhancedTrafficData.hourlyData[Math.max(0, currentHour - 1)];
 
-    // Calculate city-specific benchmarks
+    
     const cityBenchmarks = {
       'it_hub': { efficiency: 75, waitTime: 4.5, signalOpt: 88, routeEff: 85 },
       'business': { efficiency: 80, waitTime: 3.5, signalOpt: 92, routeEff: 88 },
@@ -245,21 +245,21 @@ export function TrafficAnalytics() {
     const benchmark = cityBenchmarks[cityCharacteristics?.type as keyof typeof cityBenchmarks] ||
                      cityBenchmarks.mixed;
 
-    // Calculate signal optimization based on infrastructure and city type
+    
     const signalOptimization = Math.round(
       benchmark.signalOpt +
       (cityCharacteristics?.infrastructureRating || 5) - 5 +
       (metrics.efficiency > benchmark.efficiency ? 5 : -3)
     );
 
-    // Calculate route efficiency based on congestion and city characteristics
+    
     const routeEfficiency = Math.round(
       benchmark.routeEff +
       (100 - metrics.congestionLevel) * 0.1 +
       (cityCharacteristics?.infrastructureRating || 5) - 5
     );
 
-    // Calculate trends based on previous hour
+    
     const efficiencyTrend = metrics.efficiency - benchmark.efficiency;
     const waitTimeTrend = metrics.waitTime - benchmark.waitTime;
 
@@ -306,7 +306,7 @@ export function TrafficAnalytics() {
       const permission = await Notification.requestPermission();
       setNotificationsEnabled(permission === 'granted');
 
-      // Show test notification if permission granted
+      
       if (permission === 'granted') {
         new Notification('Notifications Enabled', {
           body: 'You will now receive traffic alerts.',
@@ -318,7 +318,7 @@ export function TrafficAnalytics() {
     }
   };
 
-  // Utility functions
+  
   const getStatusColor = (level: number) => {
     if (level >= 75) return 'text-red-500';
     if (level >= 50) return 'text-yellow-500';
@@ -339,7 +339,7 @@ export function TrafficAnalytics() {
     }
   };
 
-  // Prepare chart data
+  
   const hourlyChartData = useMemo(() => {
     if (!enhancedTrafficData) return [];
 
@@ -366,7 +366,7 @@ export function TrafficAnalytics() {
 
     return enhancedTrafficData.hotspots.map(hotspot => ({
       location: hotspot.name,
-      congestion: hotspot.congestionLevel * 100, // Convert to percentage
+      congestion: hotspot.congestionLevel * 100, 
       vehicles: hotspot.vehicleCount,
       color: hotspot.congestionLevel >= 1.5 ? '#ef4444' :
              hotspot.congestionLevel >= 1.0 ? '#f59e0b' : '#10b981'
@@ -407,15 +407,15 @@ export function TrafficAnalytics() {
 
     setIsSimulating(true);
     
-    // Generate random high congestion between 75-95%
+    
     const newCongestion = Math.floor(Math.random() * 20) + 75;
     
-    // Update metrics
+    
     setCongestionLevel(newCongestion);
-    setAverageSpeed(Math.max(15, 50 - newCongestion/2)); // Speed decreases with congestion
+    setAverageSpeed(Math.max(15, 50 - newCongestion/2)); 
     setVehicleCount(Math.floor(Math.random() * 300) + 800);
 
-    // Send alert
+    
     const subject = `High Traffic Alert - ${selectedCity}`;
     const message = `
 High Traffic Alert for ${selectedCity}
@@ -447,9 +447,9 @@ Smart City Traffic Management System
       console.error('Failed to send alert:', error);
     }
 
-    // Reset simulation state after 5 seconds
+    
     setTimeout(() => {
-      loadTrafficData(); // Reload original data
+      loadTrafficData(); 
       setIsSimulating(false);
     }, 5000);
   };
@@ -467,7 +467,7 @@ Smart City Traffic Management System
 
   return (
     <div className="space-y-6">
-      {/* Header with Controls */}
+      {}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <h2 className="text-2xl font-bold">Traffic Flow Analytics</h2>
@@ -478,7 +478,7 @@ Smart City Traffic Management System
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* Time Range Selector */}
+          {}
           <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             {(['1h', '4h', '24h', '7d'] as TimeRange[]).map((range) => (
               <Button
@@ -493,7 +493,7 @@ Smart City Traffic Management System
             ))}
           </div>
 
-          {/* View Mode Selector */}
+          {}
           <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             <Button
               variant={viewMode === 'overview' ? "default" : "ghost"}
@@ -524,7 +524,7 @@ Smart City Traffic Management System
             </Button>
           </div>
 
-          {/* Action Buttons */}
+          {}
           <Button
             variant="outline"
             size="sm"
@@ -570,7 +570,7 @@ Smart City Traffic Management System
         </div>
       </div>
 
-      {/* City Information and Last Update */}
+      {}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-sm text-gray-500">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
@@ -601,7 +601,7 @@ Smart City Traffic Management System
         </div>
       </div>
 
-      {/* Enhanced KPI Cards */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {trafficKPIs.map((kpi, index) => (
           <Card key={index} className="p-4 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
@@ -622,7 +622,7 @@ Smart City Traffic Management System
         ))}
       </div>
 
-      {/* Core Metrics */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-600/5">
           <div className="flex items-center justify-between">
@@ -678,10 +678,10 @@ Smart City Traffic Management System
         </Card>
       </div>
 
-      {/* Main Charts Section */}
+      {}
       {viewMode === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Hourly Traffic Flow Chart */}
+          {}
           <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
@@ -748,7 +748,7 @@ Smart City Traffic Management System
             </div>
           </Card>
 
-          {/* Traffic Hotspots */}
+          {}
           <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
               <MapPin className="h-5 w-5" />
@@ -798,7 +798,7 @@ Smart City Traffic Management System
         </div>
       )}
 
-      {/* Predictive Analytics View */}
+      {}
       {viewMode === 'predictive' && (
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
@@ -904,10 +904,10 @@ Smart City Traffic Management System
         </Card>
       )}
 
-      {/* Comparative Analysis View */}
+      {}
       {viewMode === 'comparative' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Weekly Comparison */}
+          {}
           <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
               <BarChart3 className="h-5 w-5" />
@@ -977,14 +977,14 @@ Smart City Traffic Management System
             </div>
           </Card>
 
-          {/* Performance Metrics */}
+          {}
           <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
               <Activity className="h-5 w-5" />
               Performance Metrics
             </h3>
             <div className="space-y-6">
-              {/* Efficiency Score */}
+              {}
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm font-medium">Traffic Efficiency</span>
@@ -998,7 +998,7 @@ Smart City Traffic Management System
                 </div>
               </div>
 
-              {/* Environmental Impact */}
+              {}
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm font-medium">CO₂ Reduction</span>
@@ -1009,7 +1009,7 @@ Smart City Traffic Management System
                 </div>
               </div>
 
-              {/* Fuel Savings */}
+              {}
               <div>
                 <div className="flex justify-between items-center mb-2">
                   <span className="text-sm font-medium">Fuel Savings</span>
@@ -1020,7 +1020,7 @@ Smart City Traffic Management System
                 </div>
               </div>
 
-              {/* City-Specific Key Insights */}
+              {}
               <div className="mt-6 p-4 bg-blue-500/10 rounded-lg">
                 <h4 className="font-medium text-blue-400 mb-2">City-Specific Insights</h4>
                 <ul className="text-sm space-y-1">
@@ -1071,7 +1071,7 @@ Smart City Traffic Management System
         </div>
       )}
 
-      {/* High Traffic Alert */}
+      {}
       {enhancedTrafficData.currentMetrics.congestionLevel >= 75 && (
         <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4">
           <div className="flex items-center gap-2 text-red-500">

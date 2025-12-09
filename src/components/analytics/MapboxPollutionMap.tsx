@@ -36,7 +36,7 @@ interface MapboxPollutionMapProps {
 
 const MAPBOX_TOKEN = 'REDACTED';
 
-// Pollutant options
+
 const POLLUTANTS = [
   { id: 'aqi', name: 'AQI', color: '#8B5CF6' },
   { id: 'pm25', name: 'PM2.5', color: '#FF6B6B' },
@@ -63,7 +63,7 @@ export function MapboxPollutionMap({
   const [hoveredStation, setHoveredStation] = useState<DataCenterReading | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
   
-  // Internal state management
+  
   const [selectedCenter, setSelectedCenter] = useState<DataCenterReading | null>(externalSelectedCenter || null);
   const [selectedPollutant, setSelectedPollutant] = useState('aqi');
   const [showHeatmap] = useState(true);
@@ -79,19 +79,19 @@ export function MapboxPollutionMap({
     externalOnCenterSelect?.(center);
   };
   
-  // Sync external selected center
+  
   useEffect(() => {
     if (externalSelectedCenter !== undefined) {
       setSelectedCenter(externalSelectedCenter);
     }
   }, [externalSelectedCenter]);
 
-  // Generate heatmap data
+  
   const heatmapData = useMemo(() => {
     if (!showHeatmap || dataReadings.length === 0) return null;
 
     const features = dataReadings.map(reading => {
-      // Get selected pollutant value or AQI
+      
       const pollutantValue = selectedPollutant === 'aqi' 
         ? reading.aqi 
         : (reading.pollutants[selectedPollutant as keyof typeof reading.pollutants] || 0);
@@ -110,7 +110,7 @@ export function MapboxPollutionMap({
         type: 'Feature' as const,
         properties: {
           value: pollutantValue,
-          intensity: pollutantValue / maxValue // Normalize to 0-1
+          intensity: pollutantValue / maxValue 
         },
         geometry: {
           type: 'Point' as const,
@@ -125,7 +125,7 @@ export function MapboxPollutionMap({
     };
   }, [dataReadings, showHeatmap, selectedPollutant]);
 
-  // Generate buffer rings data
+  
   const bufferData = useMemo(() => {
     if (!showBufferRings || dataReadings.length === 0) return null;
 
@@ -154,7 +154,7 @@ export function MapboxPollutionMap({
     };
   }, [dataReadings, showBufferRings, selectedPollutant]);
 
-  // Generate zone type data for highlighting industrial and traffic areas
+  
   const zoneTypeData = useMemo(() => {
     if (dataReadings.length === 0) return { industrial: null, traffic: null };
 
@@ -198,7 +198,7 @@ export function MapboxPollutionMap({
     };
   }, [dataReadings]);
 
-  // Initial fly to Delhi NCR on component mount
+  
   useEffect(() => {
     if (mapRef.current && !isInitialized) {
       setTimeout(() => {
@@ -214,7 +214,7 @@ export function MapboxPollutionMap({
     }
   }, [isInitialized]);
 
-  // Fly to selected center with smooth animation
+  
   useEffect(() => {
     if (selectedCenter && mapRef.current) {
       mapRef.current.flyTo({
@@ -231,7 +231,7 @@ export function MapboxPollutionMap({
 
   return (
     <div className="relative w-full h-screen">
-      {/* Toggle Controls Button */}
+      {}
       <motion.button
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -241,7 +241,7 @@ export function MapboxPollutionMap({
         <Layers className="w-5 h-5 text-blue-400" />
       </motion.button>
 
-      {/* Floating Controls Panel - Top Left */}
+      {}
       <AnimatePresence>
         {showControls && (
           <motion.div 
@@ -251,9 +251,9 @@ export function MapboxPollutionMap({
             transition={{ duration: 0.3 }}
             className="absolute top-4 left-4 z-20 max-w-md space-y-3"
           >
-            {/* Compact Controls Bar */}
+            {}
             <div className="bg-slate-900/95 backdrop-blur-xl border border-slate-700/50 rounded-xl p-3 shadow-xl">
-              {/* Pollutant Selector */}
+              {}
               <div className="flex items-center gap-2 mb-2">
                 <Filter className="w-4 h-4 text-purple-400" />
                 <span className="text-xs font-semibold text-gray-300">Display Metric</span>
@@ -283,13 +283,13 @@ export function MapboxPollutionMap({
         )}
       </AnimatePresence>
 
-      {/* Stats Panel - Bottom Left */}
+      {}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         className="absolute bottom-4 left-4 z-10 bg-slate-900/95 backdrop-blur-xl border border-slate-700/50 rounded-xl p-3 shadow-xl"
       >
-        {/* Stats Display */}
+        {}
         <div className="flex items-center gap-3">
           <div className="text-center">
             <div className="text-xl font-black text-blue-400">
@@ -316,7 +316,7 @@ export function MapboxPollutionMap({
         </div>
       </motion.div>
 
-      {/* Map Canvas - Full Screen */}
+      {}
       <div className="absolute inset-0 w-full h-full">
 
         <Map
@@ -328,12 +328,12 @@ export function MapboxPollutionMap({
           style={{ width: '100%', height: '100%' }}
           attributionControl={false}
         >
-          {/* Navigation Controls */}
+          {}
           <NavigationControl />
           <FullscreenControl />
           <ScaleControl />
 
-          {/* Heatmap Layer */}
+          {}
           {showHeatmap && heatmapData && (
             <Source type="geojson" data={heatmapData}>
               <Layer
@@ -360,7 +360,7 @@ export function MapboxPollutionMap({
             </Source>
           )}
 
-          {/* Buffer Rings */}
+          {}
           {showBufferRings && bufferData && (
           <Source type="geojson" data={bufferData}>
             <Layer
@@ -385,7 +385,7 @@ export function MapboxPollutionMap({
           </Source>
         )}
 
-        {/* Industrial Zones Highlight */}
+        {}
         {showIndustrialZones && zoneTypeData.industrial && (
           <Source type="geojson" data={zoneTypeData.industrial}>
             <Layer
@@ -410,7 +410,7 @@ export function MapboxPollutionMap({
           </Source>
         )}
 
-        {/* Traffic Zones Highlight */}
+        {}
         {showTrafficZones && zoneTypeData.traffic && (
           <Source type="geojson" data={zoneTypeData.traffic}>
             <Layer
@@ -435,7 +435,7 @@ export function MapboxPollutionMap({
           </Source>
         )}
 
-        {/* Station Markers */}
+        {}
         {dataReadings.map((reading) => {
           const severity = getPollutionSeverity(reading.aqi);
           const isSelected = selectedCenter?.center.id === reading.center.id;
@@ -461,7 +461,7 @@ export function MapboxPollutionMap({
                 onHoverStart={() => setHoveredStation(reading)}
                 onHoverEnd={() => setHoveredStation(null)}
               >
-                {/* Subtle Pulse Animation */}
+                {}
                 <motion.div
                   className="absolute inset-0 rounded-full"
                   animate={{
@@ -478,7 +478,7 @@ export function MapboxPollutionMap({
                   }}
                 />
 
-                {/* Main Marker */}
+                {}
                 <div
                   className="relative w-12 h-12 rounded-full flex items-center justify-center shadow-xl border-3 border-white/30 backdrop-blur-sm transition-all duration-200"
                   style={{
@@ -493,7 +493,7 @@ export function MapboxPollutionMap({
                   </div>
                 </div>
 
-                {/* Selection Ring */}
+                {}
                 {isSelected && (
                   <motion.div
                     className="absolute inset-0 rounded-full border-3"
@@ -509,7 +509,7 @@ export function MapboxPollutionMap({
                   />
                 )}
 
-                {/* Station Label */}
+                {}
                 {showStationLabels && (
                   <div 
                     className="absolute top-full mt-1 left-1/2 transform -translate-x-1/2 whitespace-nowrap"
@@ -523,7 +523,7 @@ export function MapboxPollutionMap({
                   </div>
                 )}
 
-                {/* Wind Direction Indicator */}
+                {}
                 {showWindDirection && (
                   <motion.div
                     className="absolute"
@@ -558,7 +558,7 @@ export function MapboxPollutionMap({
           );
         })}
 
-        {/* Hover Popup */}
+        {}
         {hoveredStation && !selectedCenter && (
           <Popup
             longitude={hoveredStation.center.position.lng}
@@ -619,7 +619,7 @@ export function MapboxPollutionMap({
           </Popup>
         )}
 
-        {/* Loading Overlay */}
+        {}
         {dataReadings.length === 0 && (
           <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-sm flex items-center justify-center z-50">
             <div className="text-center">
@@ -631,7 +631,7 @@ export function MapboxPollutionMap({
       </Map>
       </div>
 
-      {/* AQI Legend - Bottom Right */}
+      {}
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

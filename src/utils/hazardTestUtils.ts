@@ -1,12 +1,12 @@
 import { supabase, HAZARDS_BUCKET, HAZARDS_FOLDER_PATH, getImageUrl } from '@/lib/supabase';
 
-// Utility functions for testing the Hazards component
+
 
 export const testSupabaseConnection = async (): Promise<boolean> => {
   try {
     console.log('Testing Supabase connection...');
     
-    // Test basic connection
+    
     const { data, error } = await supabase.storage.listBuckets();
     
     if (error) {
@@ -28,7 +28,7 @@ export const testHazardsBucket = async (): Promise<boolean> => {
   try {
     console.log(`Testing hazards folder: ${HAZARDS_BUCKET}/${HAZARDS_FOLDER_PATH}...`);
 
-    // Check if bucket exists
+    
     const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
 
     if (bucketsError) {
@@ -43,7 +43,7 @@ export const testHazardsBucket = async (): Promise<boolean> => {
       return false;
     }
 
-    // Test listing files in hazards folder
+    
     const { data: files, error: filesError } = await supabase.storage
       .from(HAZARDS_BUCKET)
       .list(HAZARDS_FOLDER_PATH, { limit: 10 });
@@ -105,7 +105,7 @@ export const testImageAccess = async (imageName: string): Promise<boolean> => {
     const publicUrl = getImagePublicUrl(imageName);
     console.log(`Public URL: ${publicUrl}`);
     
-    // Test if image is accessible
+    
     const response = await fetch(publicUrl, { method: 'HEAD' });
     
     if (response.ok) {
@@ -128,18 +128,18 @@ export const runFullDiagnostics = async (): Promise<void> => {
   console.log('Running Hazards Component Diagnostics...');
   console.log('=' * 50);
   
-  // Test 1: Supabase Connection
+  
   const connectionOk = await testSupabaseConnection();
   
-  // Test 2: Hazards Bucket
+  
   const bucketOk = await testHazardsBucket();
   
-  // Test 3: List Images
+  
   if (bucketOk) {
     await listHazardImages();
   }
   
-  // Test 4: Test Image Access (if images exist)
+  
   if (bucketOk) {
     const { data: files } = await supabase.storage
       .from(HAZARDS_BUCKET)
@@ -160,7 +160,7 @@ export const runFullDiagnostics = async (): Promise<void> => {
   }
 };
 
-// Helper function to format file sizes
+
 export const formatBytes = (bytes: number, decimals = 2): string => {
   if (bytes === 0) return '0 Bytes';
   
@@ -173,12 +173,12 @@ export const formatBytes = (bytes: number, decimals = 2): string => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 };
 
-// Helper function to validate image metadata
+
 export const validateImageMetadata = (metadata: any): boolean => {
   const required = ['incidentType', 'severity', 'status'];
   const optional = ['latitude', 'longitude', 'description', 'address', 'city', 'reportedBy'];
   
-  // Check required fields
+  
   for (const field of required) {
     if (!metadata[field]) {
       console.warn(`Missing required field: ${field}`);
@@ -186,21 +186,21 @@ export const validateImageMetadata = (metadata: any): boolean => {
     }
   }
   
-  // Validate severity values
+  
   const validSeverities = ['low', 'medium', 'high', 'critical'];
   if (!validSeverities.includes(metadata.severity)) {
     console.warn(`Invalid severity: ${metadata.severity}`);
     return false;
   }
   
-  // Validate status values
+  
   const validStatuses = ['reported', 'investigating', 'resolved'];
   if (!validStatuses.includes(metadata.status)) {
     console.warn(`Invalid status: ${metadata.status}`);
     return false;
   }
   
-  // Validate coordinates if present
+  
   if (metadata.latitude !== undefined) {
     if (typeof metadata.latitude !== 'number' || metadata.latitude < -90 || metadata.latitude > 90) {
       console.warn(`Invalid latitude: ${metadata.latitude}`);
@@ -219,7 +219,7 @@ export const validateImageMetadata = (metadata: any): boolean => {
   return true;
 };
 
-// Export for console usage
+
 if (typeof window !== 'undefined') {
   (window as any).hazardTestUtils = {
     testSupabaseConnection,

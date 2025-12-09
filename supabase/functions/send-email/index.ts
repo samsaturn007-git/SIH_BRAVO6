@@ -7,7 +7,7 @@ const corsHeaders = {
 };
 
 serve(async (req) => {
-  // Handle CORS
+  
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
@@ -15,7 +15,7 @@ serve(async (req) => {
   try {
     const { to, subject, message, from } = await req.json();
 
-    // Configure SMTP client (using Gmail SMTP)
+    
     const client = new SmtpClient();
     await client.connectTLS({
       hostname: 'smtp.gmail.com',
@@ -24,7 +24,7 @@ serve(async (req) => {
       password: Deno.env.get('SMTP_PASSWORD'),
     });
 
-    // Send email
+    
     await client.send({
       from: from || Deno.env.get('SMTP_USERNAME'),
       to: to,

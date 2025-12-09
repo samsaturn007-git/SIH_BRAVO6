@@ -17,7 +17,7 @@ export class AccessibilityManager {
   private focusIndicator: THREE.Mesh | null = null;
   private ariaLiveRegion: HTMLElement | null = null;
 
-  // Keyboard navigation state
+  
   private keys: { [key: string]: boolean } = {};
   private keyboardSpeed = 0.5;
 
@@ -26,7 +26,7 @@ export class AccessibilityManager {
     this.scene = scene;
     this.domElement = domElement;
     
-    // Detect user preferences
+    
     this.settings = this.detectAccessibilityPreferences();
     
     this.setupAccessibilityFeatures();
@@ -52,7 +52,7 @@ export class AccessibilityManager {
   private setupKeyboardNavigation() {
     if (!this.settings.keyboardNavigation) return;
 
-    // Make the canvas focusable
+    
     this.domElement.setAttribute('tabindex', '0');
     this.domElement.setAttribute('role', 'application');
     this.domElement.setAttribute('aria-label', '3D Campus Map - Use arrow keys to navigate, Enter to select sensors');
@@ -90,7 +90,7 @@ export class AccessibilityManager {
     this.domElement.addEventListener('keydown', handleKeyDown);
     this.domElement.addEventListener('keyup', handleKeyUp);
 
-    // Store cleanup functions
+    
     (this.domElement as any).keyboardCleanup = () => {
       this.domElement.removeEventListener('keydown', handleKeyDown);
       this.domElement.removeEventListener('keyup', handleKeyUp);
@@ -100,7 +100,7 @@ export class AccessibilityManager {
   private setupScreenReaderSupport() {
     if (!this.settings.screenReaderSupport) return;
 
-    // Add screen reader instructions
+    
     const instructions = document.createElement('div');
     instructions.className = 'sr-only';
     instructions.innerHTML = `
@@ -122,7 +122,7 @@ export class AccessibilityManager {
   private setupFocusIndicator() {
     if (!this.settings.focusIndicators) return;
 
-    // Create focus indicator ring
+    
     const geometry = new THREE.RingGeometry(3, 3.5, 16);
     const material = new THREE.MeshBasicMaterial({
       color: this.settings.highContrast ? 0xFFFF00 : 0x00AAFF,
@@ -137,7 +137,7 @@ export class AccessibilityManager {
   }
 
   private setupAriaLiveRegion() {
-    // Create ARIA live region for announcements
+    
     this.ariaLiveRegion = document.createElement('div');
     this.ariaLiveRegion.setAttribute('aria-live', 'polite');
     this.ariaLiveRegion.setAttribute('aria-atomic', 'true');
@@ -151,7 +151,7 @@ export class AccessibilityManager {
     const camera = this.camera as THREE.PerspectiveCamera;
     const speed = this.keyboardSpeed * (this.settings.reducedMotion ? 0.5 : 1);
 
-    // Camera movement
+    
     if (this.keys['ArrowUp'] || this.keys['KeyW']) {
       camera.position.z -= speed;
     }
@@ -165,7 +165,7 @@ export class AccessibilityManager {
       camera.position.x += speed;
     }
 
-    // Zoom
+    
     if (this.keys['Equal'] || this.keys['NumpadAdd']) {
       camera.position.y = Math.max(20, camera.position.y - speed);
     }
@@ -173,7 +173,7 @@ export class AccessibilityManager {
       camera.position.y = Math.min(200, camera.position.y + speed);
     }
 
-    // Update camera look-at
+    
     camera.lookAt(0, 0, 0);
   }
 
@@ -198,7 +198,7 @@ export class AccessibilityManager {
       this.focusIndicator.position.y += 8;
       this.focusIndicator.visible = true;
       
-      // Animate focus indicator
+      
       const animate = () => {
         if (this.focusIndicator && this.focusIndicator.visible) {
           this.focusIndicator.rotation.z += 0.02;
@@ -208,14 +208,14 @@ export class AccessibilityManager {
       animate();
     }
 
-    // Announce sensor information
+    
     this.announceSensorInfo(sensor);
   }
 
   private selectFocusedObject() {
     if (!this.focusedObject) return;
 
-    // Trigger sensor selection event
+    
     const event = new CustomEvent('sensorSelected', {
       detail: { sensorId: this.focusedObject.userData.id }
     });
@@ -279,7 +279,7 @@ export class AccessibilityManager {
       material.color.setHex(enabled ? 0xFFFF00 : 0x00AAFF);
     }
 
-    // Update sensor materials for high contrast
+    
     this.scene.traverse((object) => {
       if (object.userData.id && object instanceof THREE.Group) {
         const indicator = object.children.find(child => 
@@ -290,12 +290,12 @@ export class AccessibilityManager {
           const material = indicator.material as THREE.MeshBasicMaterial;
           const currentColor = material.color.getHex();
           
-          // Increase contrast
-          if (currentColor === 0x10B981) { // Active green
+          
+          if (currentColor === 0x10B981) { 
             material.color.setHex(0x00FF00);
-          } else if (currentColor === 0xEF4444) { // Error red
+          } else if (currentColor === 0xEF4444) { 
             material.color.setHex(0xFF0000);
-          } else if (currentColor === 0x6B7280) { // Inactive gray
+          } else if (currentColor === 0x6B7280) { 
             material.color.setHex(0x000000);
           }
         }
@@ -320,19 +320,19 @@ export class AccessibilityManager {
   }
 
   public dispose() {
-    // Clean up keyboard listeners
+    
     if ((this.domElement as any).keyboardCleanup) {
       (this.domElement as any).keyboardCleanup();
     }
 
-    // Clean up focus indicator
+    
     if (this.focusIndicator) {
       this.scene.remove(this.focusIndicator);
       this.focusIndicator.geometry.dispose();
       (this.focusIndicator.material as THREE.Material).dispose();
     }
 
-    // Clean up ARIA live region
+    
     if (this.ariaLiveRegion && this.ariaLiveRegion.parentElement) {
       this.ariaLiveRegion.parentElement.removeChild(this.ariaLiveRegion);
     }

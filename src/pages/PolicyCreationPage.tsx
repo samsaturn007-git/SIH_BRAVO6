@@ -22,6 +22,7 @@ import { savePolicy } from '@/services/policyStorage';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { useTheme } from '@/contexts/ThemeContext';
 import {
   ArrowLeft,
   Play,
@@ -54,6 +55,7 @@ interface PolicyCreationPageProps {
 
 export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
   const navigate = useNavigate();
+  const { isDarkMode } = useTheme();
   
   const [stationData, setStationData] = useState<DataCenterReading | null>(null);
   const [availableStations, setAvailableStations] = useState<DataCenterReading[]>([]);
@@ -66,7 +68,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
   const [activeStep, setActiveStep] = useState<'configure' | 'simulate' | 'policy'>('configure');
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'pollutant' | 'source' | 'weather' | 'intervention'>('all');
   
-  // New interactive features state
+  
   const [showScenarios, setShowScenarios] = useState(true);
   const [scenarios, setScenarios] = useState<InteractiveScenario[]>([]);
   const [selectedScenario, setSelectedScenario] = useState<InteractiveScenario | null>(null);
@@ -75,7 +77,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
   const [showSeasonalAnalysis, setShowSeasonalAnalysis] = useState(false);
 
   useEffect(() => {
-    // Load station data from session storage or fetch stations list
+    
     const loadStationData = async () => {
       const savedData = sessionStorage.getItem('policyStationData');
       if (savedData) {
@@ -84,7 +86,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
         const availableFactors = getSimulationFactors(station);
         setFactors(availableFactors);
         
-        // Calculate dominant sources using AI
+        
         const sourceAnalysis = identifyPollutionSources(
           station.pollutants,
           {
@@ -99,10 +101,10 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
           .filter(s => s.percentage > 15)
           .map(s => s.name);
         
-        // Get scenarios with AI suggestion
+        
         setScenarios(getInteractiveScenarios(dominantSources));
         
-        // Initialize with no changes
+        
         setFactorChanges(
           availableFactors.map(f => ({
             factorId: f.id,
@@ -111,7 +113,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
           }))
         );
       } else {
-        // No saved data, fetch stations list for selection
+        
         setIsLoadingStations(true);
         try {
           const stations = await fetchAllDataCenters();
@@ -134,13 +136,13 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     setStationData(station);
     setShowStationSelector(false);
     
-    // Save to session storage
+    
     sessionStorage.setItem('policyStationData', JSON.stringify(station));
     
     const availableFactors = getSimulationFactors(station);
     setFactors(availableFactors);
     
-    // Calculate dominant sources using AI
+    
     const sourceAnalysis = identifyPollutionSources(
       station.pollutants,
       {
@@ -155,10 +157,10 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
       .filter(s => s.percentage > 15)
       .map(s => s.name);
     
-    // Get scenarios with AI suggestion
+    
     setScenarios(getInteractiveScenarios(dominantSources));
     
-    // Initialize with no changes
+    
     setFactorChanges(
       availableFactors.map(f => ({
         factorId: f.id,
@@ -175,11 +177,11 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     const result = simulateFactorChanges(stationData, changedFactors);
     setSimulationResult(result);
     
-    // Generate timeline projection
+    
     const timeline = simulateTimeProgression(
       stationData.aqi || 350,
       changedFactors,
-      168 // 7 days
+      168 
     );
     setTimelineData(timeline);
     
@@ -189,7 +191,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
   const handleApplyScenario = (scenario: InteractiveScenario) => {
     setSelectedScenario(scenario);
     
-    // Apply preset changes from scenario
+    
     const newChanges = factors.map(factor => {
       const presetChange = scenario.presetChanges.find(pc => pc.factorId === factor.id);
       if (presetChange) {
@@ -205,7 +207,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     setFactorChanges(newChanges);
     setShowScenarios(false);
     
-    // Automatically run simulation
+    
     setTimeout(() => {
       handleRunSimulation();
     }, 500);
@@ -217,7 +219,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     const changedFactors = factorChanges.filter(fc => fc.changePercentage !== 0);
     
     try {
-      // Prepare context for Gemini
+      
       const geminiContext = {
         stationName: stationData.center.name,
         currentAQI: stationData.aqi,
@@ -242,13 +244,13 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
         timeframe: '3-12 months'
       };
 
-      // Generate policy content using Gemini AI
+      
       const geminiResponse = await generatePolicyWithGemini(geminiContext);
       
       console.log('Gemini Response:', geminiResponse);
       console.log('Implementation Plan Phases:', geminiResponse.implementationPlan);
       
-      // Create the full policy object with Gemini-generated content
+      
       const aiGeneratedPolicy: GeneratedPolicy = {
         id: `POLICY-${Date.now()}`,
         title: `Air Quality Improvement Policy - ${stationData.center.name}`,
@@ -277,7 +279,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
       setActiveStep('policy');
     } catch (error) {
       console.error('Error generating policy with AI:', error);
-      // Fallback to original method if AI fails
+      
       const policyWithValidation = generatePolicyWithValidation(stationData, changedFactors, simulationResult);
       setGeneratedPolicy(policyWithValidation);
       setActiveStep('policy');
@@ -305,10 +307,10 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     try {
       savePolicy(generatedPolicy, status);
       
-      // Show success message (you can add a toast notification here)
+      
       alert(`Policy ${status === 'draft' ? 'saved as draft' : 'published'} successfully!`);
       
-      // Navigate back to policy dashboard
+      
       if (onBack) {
         onBack();
       } else {
@@ -333,25 +335,35 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
   };
 
   if (!stationData) {
-    // Show station selector if flagged
+    
     if (showStationSelector) {
       return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 flex items-center justify-center p-6">
+        <div className={`min-h-screen flex items-center justify-center p-6 ${
+          isDarkMode 
+            ? 'bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900' 
+            : 'bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50'
+        }`}>
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
-            className="max-w-6xl w-full bg-white/10 backdrop-blur-xl rounded-2xl shadow-2xl p-8 border border-white/20"
+            className={`max-w-6xl w-full backdrop-blur-xl rounded-2xl shadow-2xl p-8 border ${
+              isDarkMode 
+                ? 'bg-white/10 border-white/20' 
+                : 'bg-white/90 border-slate-200'
+            }`}
           >
             <div className="text-center mb-8">
-              <h2 className="text-3xl font-bold text-white mb-2 flex items-center justify-center gap-3">
+              <h2 className={`text-3xl font-bold mb-2 flex items-center justify-center gap-3 ${
+                isDarkMode ? 'text-white' : 'text-slate-900'
+              }`}>
                 <MapPin className="w-8 h-8 text-blue-400" />
                 Select Air Quality Monitoring Station
               </h2>
-              <p className="text-blue-200">Choose a station to create policy for</p>
+              <p className={isDarkMode ? 'text-blue-200' : 'text-slate-600'}>Choose a station to create policy for</p>
             </div>
 
             {isLoadingStations ? (
-              <div className="text-white text-center py-12">
+              <div className={`text-center py-12 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>
                 <Activity className="w-12 h-12 animate-spin mx-auto mb-4 text-blue-400" />
                 <p>Loading stations...</p>
               </div>
@@ -372,14 +384,24 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.05 }}
                       onClick={() => handleStationSelect(station)}
-                      className="bg-white/5 hover:bg-white/10 backdrop-blur-md rounded-xl p-4 border border-white/10 hover:border-white/30 transition-all text-left group"
+                      className={`backdrop-blur-md rounded-xl p-4 border transition-all text-left group ${
+                        isDarkMode 
+                          ? 'bg-white/5 hover:bg-white/10 border-white/10 hover:border-white/30' 
+                          : 'bg-slate-50/80 hover:bg-slate-100/90 border-slate-200 hover:border-slate-300'
+                      }`}
                     >
                       <div className="flex items-start justify-between mb-3">
                         <div className="flex-1">
-                          <h3 className="text-white font-bold text-lg mb-1 group-hover:text-blue-300 transition-colors">
+                          <h3 className={`font-bold text-lg mb-1 transition-colors ${
+                            isDarkMode 
+                              ? 'text-white group-hover:text-blue-300' 
+                              : 'text-slate-900 group-hover:text-blue-600'
+                          }`}>
                             {station.center.name}
                           </h3>
-                          <p className="text-gray-300 text-sm flex items-center gap-1">
+                          <p className={`text-sm flex items-center gap-1 ${
+                            isDarkMode ? 'text-gray-300' : 'text-slate-600'
+                          }`}>
                             <MapPin className="w-3 h-3" />
                             {station.center.location}
                           </p>
@@ -390,17 +412,17 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                       </div>
                       
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="bg-black/20 rounded px-2 py-1">
-                          <span className="text-gray-400">PM2.5:</span>
-                          <span className="text-white font-semibold ml-1">{station.pollutants.pm25.toFixed(1)}</span>
+                        <div className={isDarkMode ? 'bg-black/20 rounded px-2 py-1' : 'bg-slate-200/60 rounded px-2 py-1'}>
+                          <span className={isDarkMode ? 'text-gray-400' : 'text-slate-600'}>PM2.5:</span>
+                          <span className={`font-semibold ml-1 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{station.pollutants.pm25.toFixed(1)}</span>
                         </div>
-                        <div className="bg-black/20 rounded px-2 py-1">
-                          <span className="text-gray-400">PM10:</span>
-                          <span className="text-white font-semibold ml-1">{station.pollutants.pm10.toFixed(1)}</span>
+                        <div className={isDarkMode ? 'bg-black/20 rounded px-2 py-1' : 'bg-slate-200/60 rounded px-2 py-1'}>
+                          <span className={isDarkMode ? 'text-gray-400' : 'text-slate-600'}>PM10:</span>
+                          <span className={`font-semibold ml-1 ${isDarkMode ? 'text-white' : 'text-slate-900'}`}>{station.pollutants.pm10.toFixed(1)}</span>
                         </div>
                       </div>
                       
-                      <div className="mt-2 text-xs text-gray-400">
+                      <div className={`mt-2 text-xs ${isDarkMode ? 'text-gray-400' : 'text-slate-500'}`}>
                         Updated: {new Date(station.timestamp).toLocaleString()}
                       </div>
                     </motion.button>
@@ -414,8 +436,12 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     }
 
     return (
-      <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 flex items-center justify-center">
-        <div className="text-white text-center">
+      <div className={`min-h-screen flex items-center justify-center ${
+        isDarkMode 
+          ? 'bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900' 
+          : 'bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50'
+      }`}>
+        <div className={isDarkMode ? 'text-white text-center' : 'text-slate-900 text-center'}>
           <Activity className="w-12 h-12 animate-spin mx-auto mb-4" />
           <p>Loading station data...</p>
         </div>
@@ -424,8 +450,12 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900 p-6">
-      {/* Header */}
+    <div className={`min-h-screen p-6 ${
+      isDarkMode 
+        ? 'bg-gradient-to-br from-gray-900 via-blue-900 to-gray-900' 
+        : 'bg-gradient-to-br from-slate-50 via-blue-50 to-slate-50'
+    }`}>
+      {}
       <motion.div
         initial={{ opacity: 0, y: -20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -439,23 +469,25 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                 onBack ? onBack() : navigate('/policy-dashboard');
               }}
               variant="ghost"
-              className="text-white hover:bg-white/10"
+              className={isDarkMode ? 'text-white hover:bg-white/10' : 'text-slate-900 hover:bg-slate-200'}
             >
               <ArrowLeft className="w-5 h-5 mr-2" />
               Back
             </Button>
             <div>
-              <h1 className="text-3xl font-black text-white flex items-center gap-3">
+              <h1 className={`text-3xl font-black flex items-center gap-3 ${
+                isDarkMode ? 'text-white' : 'text-slate-900'
+              }`}>
                 <Sparkles className="w-8 h-8 text-purple-400" />
                 Advanced Policy Simulation System
               </h1>
-              <p className="text-blue-200 mt-1">
+              <p className={isDarkMode ? 'text-blue-200 mt-1' : 'text-slate-600 mt-1'}>
                 Create data-driven policies for <span className="font-bold">{stationData.center.name}</span>
               </p>
             </div>
           </div>
           
-          {/* Step Indicator */}
+          {}
           <div className="flex items-center gap-3">
             {[
               { id: 'configure', label: 'Configure', icon: Target },
@@ -467,7 +499,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                   className={`flex items-center gap-2 px-4 py-2 rounded-lg ${
                     activeStep === step.id
                       ? 'bg-blue-500 text-white'
-                      : 'bg-white/10 text-gray-400'
+                      : isDarkMode ? 'bg-white/10 text-gray-400' : 'bg-slate-200 text-slate-600'
                   }`}
                 >
                   <step.icon className="w-4 h-4" />
@@ -479,23 +511,25 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
           </div>
         </div>
 
-        {/* Current Status */}
-        <Card className="p-4 bg-gray-800/50 border-gray-700 backdrop-blur-lg">
+        {}
+        <Card className={`p-4 backdrop-blur-lg ${
+          isDarkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white/80 border-slate-200'
+        }`}>
           <div className="grid grid-cols-5 gap-4">
             <div className="text-center">
-              <div className="text-sm text-gray-400 mb-1">Current AQI</div>
+              <div className={`text-sm mb-1 ${isDarkMode ? 'text-gray-400' : 'text-slate-600'}`}>Current AQI</div>
               <div className="text-2xl font-black text-red-400">{stationData.aqi}</div>
             </div>
-            <div className="text-center border-l border-gray-700">
-              <div className="text-sm text-gray-400 mb-1">PM2.5</div>
+            <div className={`text-center border-l ${isDarkMode ? 'border-gray-700' : 'border-slate-300'}`}>
+              <div className={`text-sm mb-1 ${isDarkMode ? 'text-gray-400' : 'text-slate-600'}`}>PM2.5</div>
               <div className="text-2xl font-black text-orange-400">{stationData.pollutants.pm25.toFixed(1)}</div>
             </div>
-            <div className="text-center border-l border-gray-700">
-              <div className="text-sm text-gray-400 mb-1">PM10</div>
+            <div className={`text-center border-l ${isDarkMode ? 'border-gray-700' : 'border-slate-300'}`}>
+              <div className={`text-sm mb-1 ${isDarkMode ? 'text-gray-400' : 'text-slate-600'}`}>PM10</div>
               <div className="text-2xl font-black text-yellow-400">{stationData.pollutants.pm10.toFixed(1)}</div>
             </div>
-            <div className="text-center border-l border-gray-700">
-              <div className="text-sm text-gray-400 mb-1">NO₂</div>
+            <div className={`text-center border-l ${isDarkMode ? 'border-gray-700' : 'border-slate-300'}`}>
+              <div className={`text-sm mb-1 ${isDarkMode ? 'text-gray-400' : 'text-slate-600'}`}>NO₂</div>
               <div className="text-2xl font-black text-blue-400">{stationData.pollutants.no2.toFixed(1)}</div>
             </div>
             <div className="text-center border-l border-gray-700">
@@ -515,10 +549,14 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
             exit={{ opacity: 0, x: 20 }}
             className="space-y-6"
           >
-            {/* Category Filter */}
-            <Card className="p-4 bg-gray-800/50 border-gray-700">
+            {}
+            <Card className={`p-4 ${
+              isDarkMode ? 'bg-gray-800/50 border-gray-700' : 'bg-white/80 border-slate-200'
+            }`}>
               <div className="flex items-center gap-3 flex-wrap">
-                <span className="text-sm font-semibold text-gray-300">Filter by Category:</span>
+                <span className={`text-sm font-semibold ${
+                  isDarkMode ? 'text-gray-300' : 'text-slate-700'
+                }`}>Filter by Category:</span>
                 {['all', 'pollutant', 'source', 'weather', 'intervention'].map(cat => (
                   <Button
                     key={cat}
@@ -527,7 +565,9 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                     className={`${
                       selectedCategory === cat
                         ? 'bg-blue-500 text-white'
-                        : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                        : isDarkMode 
+                          ? 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                          : 'bg-slate-200 text-slate-700 hover:bg-slate-300'
                     }`}
                   >
                     {cat.charAt(0).toUpperCase() + cat.slice(1)}
@@ -536,7 +576,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               </div>
             </Card>
 
-            {/* Interactive Scenarios */}
+            {}
             <Card className="p-6 bg-gradient-to-br from-purple-900/30 to-blue-900/30 border-purple-500/30">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
@@ -621,7 +661,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                         {scenario.description}
                       </p>
                       
-                      {/* AI Reasoning Section */}
+                      {}
                       {isAISuggested && scenario.aiReasoning && (
                         <div className="mt-3 p-3 bg-gradient-to-br from-purple-900/40 to-blue-900/40 rounded-lg border border-purple-500/30 relative z-10">
                           <div className="flex items-start gap-2 mb-2">
@@ -683,7 +723,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               )}
             </Card>
 
-            {/* Seasonal Analysis */}
+            {}
             <Card className="p-6 bg-gradient-to-br from-blue-900/30 to-cyan-900/30 border-blue-500/30">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
@@ -751,7 +791,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               )}
             </Card>
 
-            {/* Action Buttons */}
+            {}
             <div className="flex items-center gap-4 justify-center mt-8">
               <Button
                 onClick={handleReset}
@@ -781,7 +821,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
             exit={{ opacity: 0, x: 20 }}
             className="space-y-6"
           >
-            {/* Pollutant Impact */}
+            {}
             <Card className="p-6 bg-gray-800/50 border-gray-700">
               <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                 <Zap className="w-6 h-6 text-yellow-400" />
@@ -821,7 +861,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               </div>
             </Card>
 
-            {/* Secondary Effects */}
+            {}
             {simulationResult.secondaryEffects.length > 0 && (
               <Card className="p-6 bg-gray-800/50 border-gray-700">
                 <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
@@ -855,7 +895,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               </Card>
             )}
 
-            {/* Real-Time Projection Timeline */}
+            {}
             <Card className="p-6 bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border-indigo-500/30">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
@@ -882,7 +922,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                   exit={{ opacity: 0, height: 0 }}
                   className="space-y-4 mt-4"
                 >
-                  {/* Timeline Chart Placeholder - Showing key data points */}
+                  {}
                   <div className="grid grid-cols-1 md:grid-cols-7 gap-2">
                     {timelineData.filter((_, idx) => idx % 24 === 0).map((data, idx) => (
                       <div
@@ -900,7 +940,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                     ))}
                   </div>
 
-                  {/* Key Insights */}
+                  {}
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="p-4 bg-green-900/20 rounded-lg border border-green-600">
                       <div className="flex items-center gap-2 mb-2">
@@ -934,7 +974,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               )}
             </Card>
 
-            {/* Action Buttons */}
+            {}
             <div className="flex items-center gap-4 justify-center mt-8">
               <Button
                 onClick={() => setActiveStep('configure')}
@@ -963,7 +1003,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
             exit={{ opacity: 0, x: 20 }}
             className="space-y-6"
           >
-            {/* Policy Header */}
+            {}
             <Card className="p-6 bg-gradient-to-r from-purple-900 to-pink-900 border-purple-600">
               <div className="flex items-start justify-between">
                 <div>
@@ -987,7 +1027,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               </div>
             </Card>
 
-            {/* Policy Objective */}
+            {}
             <Card className="p-6 bg-gray-800/50 border-gray-700">
               <h2 className="text-xl font-bold text-white mb-3 flex items-center gap-2">
                 <Target className="w-6 h-6 text-blue-400" />
@@ -996,7 +1036,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               <p className="text-gray-300 leading-relaxed">{generatedPolicy.policyObjective}</p>
             </Card>
 
-            {/* Recommendations */}
+            {}
             <Card className="p-6 bg-gray-800/50 border-gray-700">
               <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                 <Sparkles className="w-6 h-6 text-yellow-400" />
@@ -1061,7 +1101,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               </div>
             </Card>
 
-            {/* Implementation Plan */}
+            {}
             <Card className="p-6 bg-gray-800/50 border-gray-700">
               <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                 <Clock className="w-6 h-6 text-green-400" />
@@ -1104,7 +1144,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               )}
             </Card>
 
-            {/* Risk Assessment */}
+            {}
             <Card className="p-6 bg-gray-800/50 border-gray-700">
               <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                 <Shield className="w-6 h-6 text-red-400" />
@@ -1146,7 +1186,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               </div>
             </Card>
 
-            {/* Action Buttons */}
+            {}
             <div className="flex items-center gap-4 justify-center pb-8">
               <Button
                 onClick={() => setActiveStep('simulate')}

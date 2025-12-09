@@ -11,7 +11,7 @@ import { fetchTrafficData } from '@/services/traffic';
 import { fetchAllDataCenters, DataCenterReading, calculateZoneWiseAQI, ZoneAQIData } from '@/services/cpcbPollution';
 import { motion, AnimatePresence } from 'framer-motion';
 
-// Enhanced Visualization Components
+
 import { EnhancedMetricCard } from '@/components/visualizations/EnhancedMetricCard';
 import { TemperatureVisualization } from '@/components/visualizations/TemperatureVisualization';
 import { HumidityVisualization } from '@/components/visualizations/HumidityVisualization';
@@ -23,11 +23,11 @@ import {
   airQualityVisualizationTypes
 } from '@/components/visualizations/VisualizationControls';
 
-// City coordinates are now imported from CityContext as LOCATION_COORDINATES
-// Keep this for backward compatibility with existing code
+
+
 const CITY_COORDINATES = LOCATION_COORDINATES;
 
-// Skeleton component for loading states
+
 const Skeleton = ({ className = '', ...props }: { className?: string } & React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={`animate-pulse bg-gray-200 dark:bg-gray-700 rounded-md ${className}`}
@@ -57,15 +57,15 @@ interface TooltipProps {
 }
 
 const getAqiColor = (value: number) => {
-  if (value <= 50) return '#00E396';    // Good
-  if (value <= 100) return '#FEB019';   // Moderate
-  if (value <= 150) return '#FF4560';   // Unhealthy for Sensitive Groups
-  if (value <= 200) return '#775DD0';   // Unhealthy
-  if (value <= 300) return '#FF1010';   // Very Unhealthy
-  return '#7A0000';                     // Hazardous
+  if (value <= 50) return '#00E396';    
+  if (value <= 100) return '#FEB019';   
+  if (value <= 150) return '#FF4560';   
+  if (value <= 200) return '#775DD0';   
+  if (value <= 300) return '#FF1010';   
+  return '#7A0000';                     
 };
 
-// Custom AQI Tooltip Component
+
 const AQITooltip = (props: any) => {
   const { value, label, color } = props.data;
   const aqiValue = value as number;
@@ -80,7 +80,7 @@ const AQITooltip = (props: any) => {
   );
 };
 
-// Custom Tooltip Component for Environmental Metrics
+
 const EnvMetricTooltip = (props: any) => {
   const { data } = props;
   const id = data?.id || 'value';
@@ -126,7 +126,7 @@ const EnvMetricTooltip = (props: any) => {
   );
 };
 
-// Stat Card Component
+
 const StatCard = ({
   title,
   value,
@@ -189,12 +189,12 @@ export function DashboardPage() {
     city: ''
   });
 
-  // Visualization type states
+  
   const [temperatureVisualizationType, setTemperatureVisualizationType] = useState<'line' | 'bar' | 'area'>('line');
   const [humidityVisualizationType, setHumidityVisualizationType] = useState<'line' | 'bar' | 'gauge' | 'pie'>('line');
   const [airQualityVisualizationType, setAirQualityVisualizationType] = useState<'line' | 'bar' | 'heatmap' | 'pie' | 'pollutants'>('bar');
   
-  // Helper to update loading state for a specific key
+  
   const setIsLoadingFor = useCallback((key: keyof typeof isLoading, value: boolean) => {
     setIsLoading(prev => ({
       ...prev,
@@ -202,11 +202,11 @@ export function DashboardPage() {
     }));
   }, []);
 
-  // Calculate trends (mock data - in a real app, this would come from your API)
+  
   const mockTrends = useMemo(() => ({
-    lights: Math.floor(Math.random() * 15) - 5, // -5% to +10%
-    traffic: Math.floor(Math.random() * 20) - 10, // -10% to +10%
-    aqi: Math.floor(Math.random() * 20) - 15, // -15% to +5%
+    lights: Math.floor(Math.random() * 15) - 5, 
+    traffic: Math.floor(Math.random() * 20) - 10, 
+    aqi: Math.floor(Math.random() * 20) - 15, 
   }), []);
 
   interface LoadingState {
@@ -218,7 +218,7 @@ export function DashboardPage() {
   }
 
   const handleTabChange = (value: string) => {
-    // Convert the tab value to lowercase to match the state type
+    
     const tabMap: Record<string, '24h' | 'week' | 'month' | 'year'> = {
       '24h': '24h',
       'Week': 'week',
@@ -231,7 +231,7 @@ export function DashboardPage() {
     setActiveTab(newTab);
   };
 
-  // Helper function to generate mock AQI data for different time ranges
+  
   const generateMockAqiData = (count: number, type: 'hour' | 'day' | 'week' | 'month' = 'hour', baseAqi: number = 40 + Math.random() * 60): AqiDataPoint[] => {
     const now = new Date();
     const data: AqiDataPoint[] = [];
@@ -239,7 +239,7 @@ export function DashboardPage() {
     for (let i = count - 1; i >= 0; i--) {
       const pointDate = new Date(now);
       
-      // Adjust date based on data type
+      
       if (type === 'hour') {
         pointDate.setHours(now.getHours() - i);
       } else if (type === 'day') {
@@ -250,26 +250,26 @@ export function DashboardPage() {
         pointDate.setMonth(now.getMonth() - i);
       }
       
-      // Add variation based on time of day
+      
       const hour = pointDate.getHours();
       let variation = 0;
       
       if (type === 'hour') {
         if ((hour >= 7 && hour <= 9) || (hour >= 17 && hour <= 19)) {
-          variation = 15 + Math.random() * 20; // Rush hours
+          variation = 15 + Math.random() * 20; 
         } else if (hour >= 22 || hour <= 5) {
-          variation = -10 - Math.random() * 15; // Night
+          variation = -10 - Math.random() * 15; 
         } else {
-          variation = -5 + Math.random() * 15; // Daytime
+          variation = -5 + Math.random() * 15; 
         }
       } else {
-        // Add some random variation for daily/weekly/monthly data
-        variation = (Math.random() * 40) - 20; // -20 to +20
+        
+        variation = (Math.random() * 40) - 20; 
       }
       
       const aqiValue = Math.max(0, Math.min(500, baseAqi + variation));
       
-      // Format label based on data type
+      
       let label = '';
       if (type === 'hour') {
         label = pointDate.getHours().toString().padStart(2, '0') + ':00';
@@ -293,14 +293,14 @@ export function DashboardPage() {
     return data;
   };
 
-  // Use aqiData directly since fetchAqiData already provides the correct data for each time range
+  
   const activeAqiData = useMemo(() => {
     if (isLoading.aqi || !aqiData.length) return [];
 
     return aqiData;
   }, [isLoading.aqi, aqiData, activeTab]);
 
-  // Map Dashboard tabs to Analytics time ranges
+  
   const getTimeRange = (tab: string): 'daily' | 'weekly' | 'monthly' | 'yearly' => {
     switch (tab) {
       case '24h': return 'daily';
@@ -313,7 +313,7 @@ export function DashboardPage() {
 
 
 
-  // Fetch AQI data based on selected time range
+  
   const fetchAqiData = useCallback(async () => {
     if (!selectedCity) return;
     
@@ -324,14 +324,14 @@ export function DashboardPage() {
       const cityCoords = CITY_COORDINATES[selectedCity.toLowerCase()] || CITY_COORDINATES['central-delhi'];
       const now = new Date();
       
-      // Fetch environmental data which includes all time ranges
+      
       const envData = await fetchEnvironmentalData(selectedCity);
       const timeRange = getTimeRange(activeTab);
 
-      // Update environmental data state for other components
+      
       setEnvironmentalData(envData);
       
-      // Get the appropriate data for the current time range
+      
       let rangeData = [];
       switch (timeRange) {
         case 'daily':
@@ -375,24 +375,24 @@ export function DashboardPage() {
           break;
       }
       
-      // Update the data with the current tab's data
+      
       setAqiData(rangeData);
       setLastUpdated(now.toLocaleTimeString());
 
-      // Update data status
+      
       setDataStatus({
         isReal: true,
-        source: 'waqi', // Will be updated when we get real data
+        source: 'waqi', 
         lastUpdated: now.toLocaleTimeString(),
         city: selectedCity
       });
       
-      // Try to fetch real data in the background for the most recent point
+      
       if (rangeData.length > 0) {
         try {
           const currentAqi = await fetchRealAQI(cityCoords.lat, cityCoords.lng);
           if (currentAqi) {
-            // Update data status with real source information
+            
             setDataStatus(prev => ({
               ...prev,
               isReal: currentAqi.source !== 'fallback',
@@ -425,7 +425,7 @@ export function DashboardPage() {
       console.error('Failed to generate AQI data:', err);
       setAqiError(`Unable to fetch real AQI data for ${selectedCity}. Using simulated data.`);
 
-      // Update data status to indicate fallback
+      
       setDataStatus({
         isReal: false,
         source: 'simulated',
@@ -433,7 +433,7 @@ export function DashboardPage() {
         city: selectedCity
       });
 
-      // Generate appropriate mock data based on the active tab
+      
       const mockDataCount = {
         '24h': 24,
         'week': 7,
@@ -456,12 +456,12 @@ export function DashboardPage() {
     }
   }, [selectedCity, activeTab]);
 
-  // Fetch AQI data when component mounts, selected city changes, or time range changes
+  
   useEffect(() => {
     fetchAqiData();
   }, [fetchAqiData]);
 
-  // Fetch CPCB real-time pollution data
+  
   useEffect(() => {
     let mounted = true;
     let timeoutId: NodeJS.Timeout;
@@ -471,7 +471,7 @@ export function DashboardPage() {
       
       setIsCpcbLoading(true);
       
-      // Set a maximum timeout of 10 seconds
+      
       timeoutId = setTimeout(() => {
         if (mounted && isCpcbLoading) {
           console.error('CPCB data fetch timeout - using fallback');
@@ -489,14 +489,14 @@ export function DashboardPage() {
           console.log('Fetched CPCB readings:', readings.length);
           setCpcbDataReadings(readings);
           
-          // Calculate zone-wise AQI data
+          
           const zoneData = calculateZoneWiseAQI(readings);
           setZoneAqiData(zoneData);
           console.log('Zone-wise AQI data:', zoneData);
           
           setIsCpcbLoading(false);
           
-          // Update data status to indicate real data is available
+          
           if (readings.length > 0) {
             setDataStatus(prev => ({
               ...prev,
@@ -517,7 +517,7 @@ export function DashboardPage() {
     };
 
     loadCpcbData();
-    // Refresh CPCB data every 5 minutes
+    
     const interval = setInterval(loadCpcbData, 5 * 60 * 1000);
     
     return () => {
@@ -527,9 +527,9 @@ export function DashboardPage() {
     };
   }, []);
 
-  // Mock data for other charts
+  
   const mockAqiData: AqiDataPoint[] = useMemo(() => {
-    // This is kept as fallback if needed
+    
     const citySeed = selectedCity ? selectedCity.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0) : 0;
     
     return Array.from({ length: 24 }, (_, i) => {
@@ -550,13 +550,13 @@ export function DashboardPage() {
 
 
 
-  // Fetch data when city or tab changes
+  
   useEffect(() => {
     if (!selectedCity) return;
 
     const fetchData = async () => {
       try {
-        // Set loading states (excluding AQI which is handled separately)
+        
         setIsLoading(prev => ({
           ...prev,
           streetLights: true,
@@ -564,11 +564,11 @@ export function DashboardPage() {
           environmental: true
         }));
 
-        // Mock data fetch - replace with actual API calls
+        
         const mockFetch = <T,>(data: T, delay = 1000): Promise<T> =>
           new Promise(resolve => setTimeout(() => resolve(data), delay));
 
-        // Fetch city-specific data
+        
         const [lightData, trafData] = await Promise.all([
           mockFetch<{on: number, off: number, total: number}>({
             on: Math.round(120 + Math.random() * 30),
@@ -582,11 +582,11 @@ export function DashboardPage() {
           })
         ]);
 
-        // Update state with fetched data
+        
         setStreetLightData(lightData);
         setTrafficData(trafData);
 
-        // Set last updated time
+        
         setLastUpdated(new Date().toLocaleTimeString());
       } catch (error) {
         console.error('Error fetching data:', error);
@@ -602,30 +602,30 @@ export function DashboardPage() {
 
     fetchData();
 
-    // Note: Removed automatic polling to prevent excessive API calls
-    // Data will only be fetched on page load or city change
-  }, [selectedCity]); // Removed activeTab dependency since AQI is handled separately
+    
+    
+  }, [selectedCity]); 
 
-  // Calculate average AQI from CPCB data
+  
   const cpcbAverageAqi = useMemo(() => {
     if (cpcbDataReadings.length === 0) return null;
     const totalAqi = cpcbDataReadings.reduce((sum, reading) => sum + reading.aqi, 0);
     return Math.round(totalAqi / cpcbDataReadings.length);
   }, [cpcbDataReadings]);
 
-  // Get CPCB data for selected city (zone-wise accuracy)
+  
   const selectedCityCpcbData = useMemo(() => {
     if (!selectedCity || zoneAqiData.length === 0) return null;
     
     const citySanitized = selectedCity.toLowerCase().replace(/[-\s]/g, '');
     
-    // Try to find matching zone
+    
     let matchingZone = zoneAqiData.find(zone => {
       const zoneSanitized = zone.zone.toLowerCase().replace(/[-\s]/g, '');
       return zoneSanitized.includes(citySanitized) || citySanitized.includes(zoneSanitized);
     });
     
-    // If no zone match, try to find matching stations directly
+    
     if (!matchingZone && cpcbDataReadings.length > 0) {
       const matchingReadings = cpcbDataReadings.filter(reading => {
         const centerName = reading.center.name.toLowerCase().replace(/[-\s]/g, '');
@@ -652,7 +652,7 @@ export function DashboardPage() {
       }
     }
     
-    // Return zone data
+    
     if (matchingZone) {
       return {
         aqi: matchingZone.aqi,
@@ -683,7 +683,7 @@ export function DashboardPage() {
           <Skeleton className="h-10 w-48" />
         </div>
 
-        {/* Metrics Grid Skeleton */}
+        {}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
           {[1, 2, 3, 4].map((i) => (
             <Card key={i} className="p-4">
@@ -694,7 +694,7 @@ export function DashboardPage() {
           ))}
         </div>
 
-        {/* Charts Skeleton */}
+        {}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
           <Card className="p-4">
             <Skeleton className="h-6 w-32 mb-4" />
@@ -706,7 +706,7 @@ export function DashboardPage() {
           </Card>
         </div>
 
-        {/* Map Skeleton */}
+        {}
         <Card className="p-4">
           <Skeleton className="h-6 w-32 mb-4" />
           <Skeleton className="h-80 w-full rounded-lg" />
@@ -717,13 +717,13 @@ export function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-gray-900 dark:via-slate-900 dark:to-indigo-950 p-3 sm:p-4 md:p-6 space-y-4 sm:space-y-6 relative overflow-hidden">
-      {/* Liquid Glass Background Elements */}
+      {}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-0 left-0 w-96 h-96 bg-gradient-radial from-blue-400/20 to-transparent rounded-full blur-3xl animate-pulse" />
         <div className="absolute top-1/4 right-0 w-80 h-80 bg-gradient-radial from-purple-400/20 to-transparent rounded-full blur-3xl animate-pulse delay-1000" />
         <div className="absolute bottom-0 left-1/3 w-72 h-72 bg-gradient-radial from-cyan-400/20 to-transparent rounded-full blur-3xl animate-pulse delay-2000" />
       </div>
-      {/* Page Header */}
+      {}
       <header className="sticky top-0 z-20 bg-white/10 dark:bg-gray-900/10 backdrop-blur-xl backdrop-filter pt-2 pb-4 sm:pt-0 sm:pb-6 -mx-3 sm:-mx-6 px-3 sm:px-6 border-b border-white/20 dark:border-gray-800/30 shadow-lg">
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4">
@@ -765,7 +765,7 @@ export function DashboardPage() {
         </div>
       </header>
 
-      {/* Data Status Notification Banner */}
+      {}
       {!dataStatus.isReal && dataStatus.source === 'simulated' && (
         <div className="max-w-7xl mx-auto mb-6 relative z-10">
           <div className="bg-amber-500/10 dark:bg-amber-900/20 backdrop-blur-sm border border-amber-200/30 dark:border-amber-800/30 rounded-2xl p-4 shadow-lg">
@@ -799,9 +799,9 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Main Content */}
+      {}
       <main className="max-w-7xl mx-auto space-y-6 relative z-10">
-        {/* Zone-wise AQI Data Section */}
+        {}
         {selectedCityCpcbData && selectedCityCpcbData.isZoneData && (
           <motion.section 
             initial={{ opacity: 0, y: 20 }}
@@ -856,7 +856,7 @@ export function DashboardPage() {
           </motion.section>
         )}
 
-        {/* All Zones AQI Comparison */}
+        {}
         {zoneAqiData.length > 0 && (
           <motion.section
             initial={{ opacity: 0, y: 20 }}
@@ -914,9 +914,9 @@ export function DashboardPage() {
           </motion.section>
         )}
 
-        {/* Enhanced Metrics Cards */}
+        {}
         <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mb-8">
-          {/* Temperature Card */}
+          {}
           <EnhancedMetricCard
             title="Temperature"
             icon={<Thermometer className="w-5 h-5" />}
@@ -933,7 +933,7 @@ export function DashboardPage() {
             </div>
           </EnhancedMetricCard>
 
-          {/* Humidity Card */}
+          {}
           <EnhancedMetricCard
             title="Humidity"
             icon={<Droplets className="w-5 h-5" />}
@@ -950,7 +950,7 @@ export function DashboardPage() {
             </div>
           </EnhancedMetricCard>
 
-          {/* Air Quality Card */}
+          {}
           <EnhancedMetricCard
             title="Air Quality"
             icon={<Wind className="w-5 h-5" />}
@@ -971,11 +971,11 @@ export function DashboardPage() {
           </EnhancedMetricCard>
         </section>
 
-        {/* Enhanced Visualizations Section */}
+        {}
         <section className="space-y-8">
-          {/* Time Range Controls */}
+          {}
           <div className="relative overflow-hidden flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-6 bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl backdrop-filter rounded-2xl border border-white/20 dark:border-gray-700/20 shadow-xl">
-            {/* Liquid Glass Background */}
+            {}
             <div className="absolute inset-0 opacity-30">
               <div className="absolute inset-0 bg-gradient-to-br from-indigo-400/20 via-purple-500/20 to-pink-500/20" />
               <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-radial from-white/20 to-transparent rounded-full blur-xl" />
@@ -1019,7 +1019,7 @@ export function DashboardPage() {
             </div>
           </div>
 
-          {/* Air Quality Visualization */}
+          {}
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <h4 className="text-lg font-medium text-gray-900 dark:text-white">
@@ -1084,9 +1084,9 @@ export function DashboardPage() {
             )}
           </div>
 
-          {/* Temperature and Humidity Visualizations */}
+          {}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {/* Temperature Visualization */}
+            {}
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <h4 className="text-lg font-medium text-gray-900 dark:text-white">
@@ -1122,7 +1122,7 @@ export function DashboardPage() {
               )}
             </div>
 
-            {/* Humidity Visualization */}
+            {}
             <div className="space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <h4 className="text-lg font-medium text-gray-900 dark:text-white">

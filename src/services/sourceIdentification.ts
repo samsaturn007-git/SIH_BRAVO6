@@ -1,7 +1,4 @@
-/**
- * Enhanced Smart Algorithm for Pollution Source Identification
- * Based on CPCB pollutant limits, temporal patterns, and meteorological factors
- */
+
 
 export interface PollutantLevels {
   pm25: number;
@@ -52,7 +49,7 @@ export interface SourceAnalysis {
   recommendations: string[];
 }
 
-// CPCB 24-hour reference limits (µg/m³ for most, mg/m³ for CO)
+
 const CPCB_LIMITS = {
   pm25: 60,
   pm10: 100,
@@ -62,9 +59,7 @@ const CPCB_LIMITS = {
   o3: 100
 };
 
-/**
- * Normalize pollutant values against CPCB limits
- */
+
 const normalizePollutants = (pollutants: PollutantLevels): PollutantLevels => {
   return {
     pm25: pollutants.pm25 / CPCB_LIMITS.pm25,
@@ -76,74 +71,63 @@ const normalizePollutants = (pollutants: PollutantLevels): PollutantLevels => {
   };
 };
 
-/**
- * Get temporal factor based on time of day
- */
+
 const getTemporalFactor = (hour: number) => {
-  // Morning rush hour (7-10 AM) - High traffic
+  
   if (hour >= 7 && hour <= 10) {
     return { traffic: 1.4, industrial: 1.1, biomass: 0.8, dust: 1.0, smog: 0.9 };
   }
-  // Midday (11 AM - 2 PM) - High photochemical activity
+  
   else if (hour >= 11 && hour <= 14) {
     return { traffic: 1.0, industrial: 1.2, biomass: 0.6, dust: 1.3, smog: 1.5 };
   }
-  // Evening rush hour (5-8 PM) - Peak traffic + cooking emissions
+  
   else if (hour >= 17 && hour <= 20) {
     return { traffic: 1.5, industrial: 0.9, biomass: 1.4, dust: 0.8, smog: 0.7 };
   }
-  // Night (10 PM - 5 AM) - Reduced activity
+  
   else if (hour >= 22 || hour <= 5) {
     return { traffic: 0.5, industrial: 0.6, biomass: 0.7, dust: 0.4, smog: 0.3 };
   }
-  // Other times
+  
   return { traffic: 1.0, industrial: 1.0, biomass: 1.0, dust: 1.0, smog: 1.0 };
 };
 
-/**
- * Get seasonal factor (approximate based on month)
- */
+
 const getSeasonalFactor = (month: number) => {
-  // Winter (Nov-Feb) - High biomass burning, temperature inversion
+  
   if (month >= 10 || month <= 1) {
     return { traffic: 1.1, industrial: 1.0, biomass: 1.6, dust: 0.7, smog: 0.6 };
   }
-  // Summer (Mar-Jun) - High dust, photochemical activity
+  
   else if (month >= 2 && month <= 5) {
     return { traffic: 1.0, industrial: 1.1, biomass: 0.6, dust: 1.5, smog: 1.4 };
   }
-  // Monsoon (Jul-Sep) - Reduced pollution overall
+  
   else if (month >= 6 && month <= 8) {
     return { traffic: 0.8, industrial: 0.9, biomass: 0.5, dust: 0.5, smog: 0.7 };
   }
-  // Post-monsoon (Oct)
+  
   return { traffic: 1.1, industrial: 1.0, biomass: 1.3, dust: 1.0, smog: 0.9 };
 };
 
-/**
- * Calculate meteorological dispersion index
- * Higher wind speed and lower humidity = better dispersion
- */
+
 const calculateDispersionIndex = (meteo: MeteorologicalData): number => {
-  const windFactor = Math.min(meteo.windSpeed / 20, 1); // Normalize to 0-1
-  const humidityFactor = 1 - (meteo.humidity / 100); // Inverse relationship
-  const temperatureFactor = Math.min(meteo.temperature / 40, 1); // Normalize
+  const windFactor = Math.min(meteo.windSpeed / 20, 1); 
+  const humidityFactor = 1 - (meteo.humidity / 100); 
+  const temperatureFactor = Math.min(meteo.temperature / 40, 1); 
   
   return (windFactor * 0.5 + humidityFactor * 0.3 + temperatureFactor * 0.2);
 };
 
-/**
- * Get wind direction as cardinal direction
- */
+
 const getWindDirection = (degrees: number): string => {
   const directions = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
   const index = Math.round(degrees / 45) % 8;
   return directions[index];
 };
 
-/**
- * Enhanced source score calculation with temporal and meteorological factors
- */
+
 const calculateSourceScores = (
   normalized: PollutantLevels,
   meteo: MeteorologicalData,
@@ -154,10 +138,10 @@ const calculateSourceScores = (
   const seasonal = getSeasonalFactor(currentMonth);
   const dispersion = calculateDispersionIndex(meteo);
   
-  // Apply dispersion factor (poor dispersion = higher local source contribution)
+  
   const dispersionMultiplier = 1 + (1 - dispersion) * 0.3;
   
-  // Base scores with enhanced formulas
+  
   const baseScores = {
     traffic: (0.45 * normalized.no2 + 0.35 * normalized.co + 0.20 * normalized.pm25),
     dust: (0.60 * normalized.pm10 + 0.30 * normalized.pm25 + 0.10 * (1 - meteo.humidity / 100)),
@@ -166,7 +150,7 @@ const calculateSourceScores = (
     smog: (0.85 * normalized.o3 + 0.15 * normalized.no2)
   };
   
-  // Apply temporal, seasonal, and meteorological factors
+  
   return {
     traffic: baseScores.traffic * temporal.traffic * seasonal.traffic * dispersionMultiplier,
     dust: baseScores.dust * temporal.dust * seasonal.dust * (meteo.windSpeed > 15 ? 1.3 : 1.0),
@@ -176,14 +160,12 @@ const calculateSourceScores = (
   };
 };
 
-/**
- * Determine confidence level based on percentage and pollutant clarity
- */
+
 const getConfidenceLevel = (
   percentage: number,
   pollutantRatio: number
 ): 'High' | 'Medium' | 'Low' | 'Mixed' => {
-  // High pollutant ratio indicates clear source signature
+  
   if (percentage >= 50 && pollutantRatio > 2.0) return 'High';
   if (percentage >= 50) return 'High';
   if (percentage >= 35 && pollutantRatio > 1.5) return 'High';
@@ -192,9 +174,7 @@ const getConfidenceLevel = (
   return 'Mixed';
 };
 
-/**
- * Determine trend based on temporal factors
- */
+
 const determineTrend = (sourceName: string, currentHour: number): 'Increasing' | 'Stable' | 'Decreasing' => {
   const temporal = getTemporalFactor(currentHour);
   const nextHourTemporal = getTemporalFactor((currentHour + 1) % 24);
@@ -207,9 +187,7 @@ const determineTrend = (sourceName: string, currentHour: number): 'Increasing' |
   return 'Stable';
 };
 
-/**
- * Determine impact level
- */
+
 const getImpactLevel = (percentage: number): 'Critical' | 'Major' | 'Moderate' | 'Minor' | 'Negligible' => {
   if (percentage >= 40) return 'Critical';
   if (percentage >= 25) return 'Major';
@@ -218,9 +196,7 @@ const getImpactLevel = (percentage: number): 'Critical' | 'Major' | 'Moderate' |
   return 'Negligible';
 };
 
-/**
- * Get source-specific details with enhanced information
- */
+
 const getSourceDetails = (sourceName: string, meteo: MeteorologicalData, season: string) => {
   const details: any = {
     mainPollutants: []
@@ -267,9 +243,7 @@ const getSourceDetails = (sourceName: string, meteo: MeteorologicalData, season:
   return details;
 };
 
-/**
- * Generate recommendations based on source analysis
- */
+
 const generateRecommendations = (sources: SourceContribution[], meteo: MeteorologicalData): string[] => {
   const recommendations: string[] = [];
   const primarySource = sources[0];
@@ -304,7 +278,7 @@ const generateRecommendations = (sources: SourceContribution[], meteo: Meteorolo
     recommendations.push('Increase urban green cover to absorb pollutants');
   }
   
-  // Weather-based recommendations
+  
   if (meteo.windSpeed < 5) {
     recommendations.push('Poor ventilation conditions - minimize outdoor pollution activities');
   }
@@ -313,19 +287,17 @@ const generateRecommendations = (sources: SourceContribution[], meteo: Meteorolo
     recommendations.push('High humidity may trap pollutants - avoid non-essential emissions');
   }
   
-  // General recommendations
+  
   if (sources[0].percentage > 50) {
     recommendations.push('Primary source identified - focus mitigation efforts here for maximum impact');
   } else {
     recommendations.push('Multiple sources contributing - implement comprehensive control strategy');
   }
   
-  return recommendations.slice(0, 6); // Return top 6 recommendations
+  return recommendations.slice(0, 6); 
 };
 
-/**
- * Calculate pollutant ratio for confidence determination
- */
+
 const calculatePollutantRatio = (normalized: PollutantLevels): number => {
   const values = Object.values(normalized);
   const max = Math.max(...values);
@@ -334,14 +306,12 @@ const calculatePollutantRatio = (normalized: PollutantLevels): number => {
   return max / (avg || 1);
 };
 
-/**
- * Main enhanced function to identify pollution sources
- */
+
 export const identifyPollutionSources = (
   pollutants: PollutantLevels,
   meteo?: MeteorologicalData
 ): SourceAnalysis => {
-  // Default meteorological data if not provided
+  
   const meteorological: MeteorologicalData = meteo || {
     temperature: 25,
     humidity: 60,
@@ -353,22 +323,22 @@ export const identifyPollutionSources = (
   const currentHour = now.getHours();
   const currentMonth = now.getMonth();
   
-  // Determine season
+  
   let season = 'moderate';
   if (currentMonth >= 10 || currentMonth <= 1) season = 'winter';
   else if (currentMonth >= 2 && currentMonth <= 5) season = 'summer';
   else if (currentMonth >= 6 && currentMonth <= 8) season = 'monsoon';
 
-  // Step 1: Normalize pollutant values
+  
   const normalized = normalizePollutants(pollutants);
 
-  // Step 2: Calculate enhanced source scores with all factors
+  
   const scores = calculateSourceScores(normalized, meteorological, currentHour, currentMonth);
 
-  // Step 3: Calculate total score
+  
   const totalScore = Object.values(scores).reduce((sum, score) => sum + score, 0);
 
-  // Step 4: Calculate contribution percentages
+  
   const sourceContributions: SourceContribution[] = [
     {
       name: 'Traffic',
@@ -427,10 +397,10 @@ export const identifyPollutionSources = (
     }
   ];
 
-  // Step 5: Sort by percentage (highest first)
+  
   sourceContributions.sort((a, b) => b.percentage - a.percentage);
 
-  // Step 6: Identify primary source and set all attributes
+  
   const primarySource = sourceContributions[0];
   primarySource.isPrimary = true;
   
@@ -441,10 +411,10 @@ export const identifyPollutionSources = (
     source.impactLevel = getImpactLevel(source.percentage);
   });
 
-  // Step 7: Calculate dispersion index
+  
   const dispersionIndex = calculateDispersionIndex(meteorological);
 
-  // Step 8: Build comprehensive analysis result
+  
   const analysis: SourceAnalysis = {
     sources: sourceContributions,
     primarySource,
@@ -463,9 +433,7 @@ export const identifyPollutionSources = (
   return analysis;
 };
 
-/**
- * Get top N pollution sources
- */
+
 export const getTopSources = (
   analysis: SourceAnalysis,
   count: number = 3
@@ -473,16 +441,12 @@ export const getTopSources = (
   return analysis.sources.slice(0, count);
 };
 
-/**
- * Format percentage for display
- */
+
 export const formatPercentage = (value: number): string => {
   return value.toFixed(1);
 };
 
-/**
- * Get confidence badge color
- */
+
 export const getConfidenceBadgeColor = (confidence: string): string => {
   switch (confidence) {
     case 'High':
@@ -497,9 +461,7 @@ export const getConfidenceBadgeColor = (confidence: string): string => {
   }
 };
 
-/**
- * Get impact level color
- */
+
 export const getImpactLevelColor = (impact: string): string => {
   switch (impact) {
     case 'Critical':
@@ -517,9 +479,7 @@ export const getImpactLevelColor = (impact: string): string => {
   }
 };
 
-/**
- * Get trend icon and color
- */
+
 export const getTrendInfo = (trend: string): { icon: string; color: string } => {
   switch (trend) {
     case 'Increasing':

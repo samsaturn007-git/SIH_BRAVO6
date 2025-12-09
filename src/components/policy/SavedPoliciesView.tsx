@@ -46,15 +46,22 @@ import {
   PolicyStatistics
 } from '@/services/policyStorage';
 import { generatePolicyPDF } from '@/services/policyPDF';
+import { useTheme } from '@/contexts/ThemeContext';
 
-const GlassCard = styled(Paper)(({ theme }) => ({
-  background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(51, 65, 85, 0.8) 100%)',
+const GlassCard = styled(Paper)<{ darkMode?: boolean }>(({ theme, darkMode }) => ({
+  background: darkMode 
+    ? 'linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(51, 65, 85, 0.8) 100%)'
+    : 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(248, 250, 252, 0.9) 100%)',
   backdropFilter: 'blur(20px)',
   borderRadius: '16px',
-  boxShadow: '0 8px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+  boxShadow: darkMode 
+    ? '0 8px 40px rgba(0, 0, 0, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.1)'
+    : '0 8px 40px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8)',
   padding: theme.spacing(3),
-  border: '1px solid rgba(255, 255, 255, 0.08)',
-  color: '#f8fafc',
+  border: darkMode 
+    ? '1px solid rgba(255, 255, 255, 0.08)'
+    : '1px solid rgba(0, 0, 0, 0.08)',
+  color: darkMode ? '#f8fafc' : '#1e293b',
   transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
   position: 'relative',
   overflow: 'hidden',
@@ -71,7 +78,9 @@ const GlassCard = styled(Paper)(({ theme }) => ({
   },
   '&:hover': {
     transform: 'translateY(-8px)',
-    boxShadow: '0 12px 48px rgba(59, 130, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15)',
+    boxShadow: darkMode 
+      ? '0 12px 48px rgba(59, 130, 246, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.15)'
+      : '0 12px 48px rgba(59, 130, 246, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.9)',
     borderColor: 'rgba(59, 130, 246, 0.4)',
     '&::before': {
       opacity: 1,
@@ -88,13 +97,14 @@ export function SavedPoliciesView() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [selectedPolicy, setSelectedPolicy] = useState<SavedPolicyMetadata | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { isDarkMode } = useTheme();
 
-  // Load policies on mount and when filter changes
+  
   useEffect(() => {
     loadPolicies();
   }, [selectedFilter]);
 
-  // Also reload when component becomes visible (useful after navigation)
+  
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (!document.hidden) {
@@ -159,13 +169,13 @@ export function SavedPoliciesView() {
     if (file) {
       try {
         await importPoliciesFromFile(file);
-        loadPolicies(); // Refresh the UI
+        loadPolicies(); 
         alert('Policies imported successfully!');
       } catch (error) {
         console.error('Import failed:', error);
         alert('Failed to import policies. Please check the file format.');
       }
-      // Reset file input
+      
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -206,7 +216,7 @@ export function SavedPoliciesView() {
 
   return (
     <Box>
-      {/* Filter Buttons */}
+      {}
       <Box sx={{ display: 'flex', gap: 1, mb: 4, flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
           {['all', 'active', 'draft', 'completed', 'archived'].map(filter => (
@@ -270,7 +280,7 @@ export function SavedPoliciesView() {
           ))}
         </Box>
 
-        {/* Export/Import Buttons */}
+        {}
         <Box sx={{ display: 'flex', gap: 2 }}>
           <Button
             onClick={handleExport}
@@ -332,13 +342,18 @@ export function SavedPoliciesView() {
         </Box>
       </Box>
 
-      {/* Policies Grid */}
+      {}
       {policies.length === 0 ? (
-        <GlassCard sx={{ 
-          textAlign: 'center', 
-          py: 10,
-          background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(51, 65, 85, 0.9) 100%)',
-        }}>
+        <GlassCard 
+          darkMode={isDarkMode}
+          sx={{ 
+            textAlign: 'center', 
+            py: 10,
+            background: isDarkMode 
+              ? 'linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(51, 65, 85, 0.9) 100%)'
+              : 'linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(248, 250, 252, 0.95) 100%)',
+          }}
+        >
           <Box sx={{
             width: 80,
             height: 80,
@@ -372,7 +387,9 @@ export function SavedPoliciesView() {
               transition={{ delay: index * 0.05 }}
               whileHover={{ y: -8 }}
             >
-                <GlassCard sx={{
+                <GlassCard 
+                  darkMode={isDarkMode}
+                  sx={{
                   height: '100%',
                   display: 'flex',
                   flexDirection: 'column',
@@ -388,7 +405,7 @@ export function SavedPoliciesView() {
                     borderRadius: '16px 16px 0 0',
                   }
                 }}>
-                  {/* Header */}
+                  {}
                   <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2.5 }}>
                     <Box sx={{ flex: 1 }}>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 1.5 }}>
@@ -417,14 +434,14 @@ export function SavedPoliciesView() {
                           }}
                         />
                       </Box>
-                      <Typography variant="h6" fontWeight="700" color="#f8fafc" sx={{ 
+                      <Typography variant="h6" fontWeight="700" color={isDarkMode ? '#f8fafc' : '#1e293b'} sx={{ 
                         mb: 0.5,
                         fontSize: '1.1rem',
                         lineHeight: 1.3
                       }}>
                         {policy.title}
                       </Typography>
-                      <Typography variant="body2" color="#94a3b8" sx={{ 
+                      <Typography variant="body2" color={isDarkMode ? '#94a3b8' : '#64748b'} sx={{ 
                         display: 'flex', 
                         alignItems: 'center', 
                         gap: 0.5,
@@ -438,10 +455,10 @@ export function SavedPoliciesView() {
                       size="small"
                       onClick={(e) => handleMenuOpen(e, policy.id)}
                       sx={{ 
-                        color: '#94a3b8',
+                        color: isDarkMode ? '#94a3b8' : '#64748b',
                         '&:hover': {
-                          bgcolor: 'rgba(255, 255, 255, 0.05)',
-                          color: '#f8fafc'
+                          bgcolor: isDarkMode ? 'rgba(255, 255, 255, 0.05)' : 'rgba(0, 0, 0, 0.05)',
+                          color: isDarkMode ? '#f8fafc' : '#1e293b'
                         }
                       }}
                     >
@@ -449,7 +466,7 @@ export function SavedPoliciesView() {
                     </IconButton>
                   </Box>
 
-                  {/* Tags */}
+                  {}
                   <Box sx={{ display: 'flex', gap: 0.75, flexWrap: 'wrap', mb: 3 }}>
                     {policy.tags.slice(0, 3).map((tag, idx) => (
                       <Chip
@@ -457,12 +474,12 @@ export function SavedPoliciesView() {
                         label={tag}
                         size="small"
                         sx={{
-                          bgcolor: 'rgba(59, 130, 246, 0.15)',
+                          bgcolor: isDarkMode ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.1)',
                           color: '#64b5f6',
                           fontSize: '11px',
                           height: 24,
                           fontWeight: 600,
-                          border: '1px solid rgba(59, 130, 246, 0.25)'
+                          border: isDarkMode ? '1px solid rgba(59, 130, 246, 0.25)' : '1px solid rgba(59, 130, 246, 0.2)'
                         }}
                       />
                     ))}
@@ -471,8 +488,8 @@ export function SavedPoliciesView() {
                         label={`+${policy.tags.length - 3}`}
                         size="small"
                         sx={{
-                          bgcolor: 'rgba(148, 163, 184, 0.1)',
-                          color: '#94a3b8',
+                          bgcolor: isDarkMode ? 'rgba(148, 163, 184, 0.1)' : 'rgba(100, 116, 139, 0.1)',
+                          color: isDarkMode ? '#94a3b8' : '#64748b',
                           fontSize: '10px',
                           height: 20
                         }}
@@ -480,10 +497,10 @@ export function SavedPoliciesView() {
                     )}
                   </Box>
 
-                  {/* Metrics */}
+                  {}
                   <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2, mb: 2 }}>
                     <Box>
-                      <Typography variant="caption" color="#94a3b8">
+                      <Typography variant="caption" color={isDarkMode ? '#94a3b8' : '#64748b'}>
                         Current AQI
                       </Typography>
                       <Typography variant="h6" fontWeight="700" color="#f87171">
@@ -491,7 +508,7 @@ export function SavedPoliciesView() {
                       </Typography>
                     </Box>
                     <Box>
-                      <Typography variant="caption" color="#94a3b8">
+                      <Typography variant="caption" color={isDarkMode ? '#94a3b8' : '#64748b'}>
                         Target AQI
                       </Typography>
                       <Typography variant="h6" fontWeight="700" color="#10b981">
@@ -499,7 +516,7 @@ export function SavedPoliciesView() {
                       </Typography>
                     </Box>
                     <Box sx={{ gridColumn: '1 / -1' }}>
-                      <Typography variant="caption" color="#94a3b8">
+                      <Typography variant="caption" color={isDarkMode ? '#94a3b8' : '#64748b'}>
                         Expected Impact
                       </Typography>
                       <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
@@ -512,12 +529,12 @@ export function SavedPoliciesView() {
                     </Box>
                   </Box>
 
-                  {/* Footer */}
-                  <Box sx={{ pt: 2, borderTop: '1px solid rgba(255, 255, 255, 0.1)' }}>
-                    <Typography variant="caption" color="#64748b">
+                  {}
+                  <Box sx={{ pt: 2, borderTop: isDarkMode ? '1px solid rgba(255, 255, 255, 0.1)' : '1px solid rgba(0, 0, 0, 0.1)' }}>
+                    <Typography variant="caption" color={isDarkMode ? '#64748b' : '#94a3b8'}>
                       Created: {new Date(policy.createdAt).toLocaleDateString()}
                     </Typography>
-                    <Typography variant="caption" color="#64748b" sx={{ ml: 2 }}>
+                    <Typography variant="caption" color={isDarkMode ? '#64748b' : '#94a3b8'} sx={{ ml: 2 }}>
                       By: {policy.author}
                     </Typography>
                   </Box>
@@ -529,12 +546,12 @@ export function SavedPoliciesView() {
                       startIcon={<Visibility />}
                       onClick={() => handleViewDetails(policy)}
                       sx={{
-                        bgcolor: 'rgba(59, 130, 246, 0.15)',
+                        bgcolor: isDarkMode ? 'rgba(59, 130, 246, 0.15)' : 'rgba(59, 130, 246, 0.1)',
                         color: '#64b5f6',
                         fontWeight: 600,
-                        border: '1px solid rgba(59, 130, 246, 0.3)',
+                        border: isDarkMode ? '1px solid rgba(59, 130, 246, 0.3)' : '1px solid rgba(59, 130, 246, 0.2)',
                         '&:hover': { 
-                          bgcolor: 'rgba(59, 130, 246, 0.25)',
+                          bgcolor: isDarkMode ? 'rgba(59, 130, 246, 0.25)' : 'rgba(59, 130, 246, 0.2)',
                           borderColor: 'rgba(59, 130, 246, 0.5)',
                           transform: 'translateY(-2px)',
                           boxShadow: '0 4px 12px rgba(59, 130, 246, 0.3)'
@@ -551,7 +568,7 @@ export function SavedPoliciesView() {
         </Box>
       )}
 
-      {/* Context Menu */}
+      {}
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
@@ -607,7 +624,7 @@ export function SavedPoliciesView() {
         </MenuItem>
       </Menu>
 
-      {/* Policy Details Dialog */}
+      {}
       <Dialog
         open={detailsOpen}
         onClose={handleCloseDetails}
@@ -660,7 +677,7 @@ export function SavedPoliciesView() {
             </DialogTitle>
 
             <DialogContent sx={{ py: 3 }}>
-              {/* Current Situation */}
+              {}
               <Box sx={{ mb: 3 }}>
                 <Typography variant="h6" fontWeight="700" color="#f8fafc" sx={{ mb: 2 }}>
                   Current Situation
@@ -703,7 +720,7 @@ export function SavedPoliciesView() {
 
               <Divider sx={{ my: 3, borderColor: 'rgba(255, 255, 255, 0.1)' }} />
 
-              {/* Expected Impact */}
+              {}
               <Box sx={{ mb: 3 }}>
                 <Typography variant="h6" fontWeight="700" color="#f8fafc" sx={{ mb: 2 }}>
                   Expected Impact
@@ -790,7 +807,7 @@ export function SavedPoliciesView() {
 
               <Divider sx={{ my: 3, borderColor: 'rgba(255, 255, 255, 0.1)' }} />
 
-              {/* Primary Pollutants */}
+              {}
               <Box sx={{ mb: 3 }}>
                 <Typography variant="h6" fontWeight="700" color="#f8fafc" sx={{ mb: 2 }}>
                   Primary Pollutants
@@ -812,7 +829,7 @@ export function SavedPoliciesView() {
                 </Box>
               </Box>
 
-              {/* Dominant Sources */}
+              {}
               <Box sx={{ mb: 3 }}>
                 <Typography variant="h6" fontWeight="700" color="#f8fafc" sx={{ mb: 2 }}>
                   Dominant Sources
@@ -834,7 +851,7 @@ export function SavedPoliciesView() {
                 </Box>
               </Box>
 
-              {/* Tags */}
+              {}
               <Box>
                 <Typography variant="h6" fontWeight="700" color="#f8fafc" sx={{ mb: 2 }}>
                   Policy Tags
@@ -856,7 +873,7 @@ export function SavedPoliciesView() {
                 </Box>
               </Box>
 
-              {/* Policy Objective */}
+              {}
               {selectedPolicy.policyObjective && (
                 <>
                   <Divider sx={{ my: 3, borderColor: 'rgba(255, 255, 255, 0.1)' }} />

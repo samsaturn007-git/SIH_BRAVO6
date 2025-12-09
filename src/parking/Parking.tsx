@@ -15,7 +15,7 @@ const Parking: React.FC = () => {
       }
     };
 
-    const intervalId = setInterval(fetchStatus, 2000); // Poll every 2 seconds
+    const intervalId = setInterval(fetchStatus, 2000); 
 
     return () => clearInterval(intervalId);
   }, []);
@@ -24,7 +24,7 @@ const Parking: React.FC = () => {
 
   return (
     <div className="p-6 bg-gray-50 dark:bg-gray-900 min-h-full">
-      {/* Floor Selection Header */}
+      {}
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-2xl lg:text-3xl font-bold text-gray-800 dark:text-white">Parking Management</h1>
@@ -33,7 +33,7 @@ const Parking: React.FC = () => {
           </button>
         </div>
 
-        {/* Floor Selection Tabs */}
+        {}
         <div className="flex items-center gap-2 mb-4">
           <span className="text-sm font-medium text-gray-600 dark:text-gray-400 mr-2">Floor</span>
           <div className="flex gap-1">
@@ -55,7 +55,7 @@ const Parking: React.FC = () => {
           </div>
         </div>
 
-        {/* Statistics */}
+        {}
         <div className="flex items-center gap-6 text-sm">
           <div className="flex items-center gap-2">
             <span className="font-medium text-gray-900 dark:text-white text-lg">12</span>
@@ -68,9 +68,9 @@ const Parking: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Content Layout */}
+      {}
       <div className="flex flex-col xl:flex-row gap-6">
-        {/* Camera Feed Section */}
+        {}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6 flex-1">
           <h2 className="text-lg font-semibold mb-4 text-gray-800 dark:text-white">Live Camera Feed</h2>
           <div className="relative w-full">
@@ -84,20 +84,20 @@ const Parking: React.FC = () => {
           </div>
         </div>
 
-        {/* Parking Grid Section */}
+        {}
         <div className="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-4 sm:p-6 xl:w-96 flex-shrink-0">
           <h2 className="text-xl font-bold mb-6 text-gray-800 dark:text-white">Parking Grid</h2>
 
-          {/* Parking Grid Layout matching reference image */}
+          {}
           <div className="space-y-6">
-            {/* Entry Indicator */}
+            {}
             <div className="flex justify-end">
               <div className="bg-green-100 dark:bg-green-900/20 text-green-700 dark:text-green-400 px-3 py-1 rounded-full text-xs font-medium border border-green-300 dark:border-green-700">
                 Entry
               </div>
             </div>
 
-            {/* Section A */}
+            {}
             <div>
               <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Section A</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2 sm:gap-3">
@@ -110,7 +110,7 @@ const Parking: React.FC = () => {
                         : 'bg-green-50 border-green-300 dark:bg-green-900/20 dark:border-green-700'
                     }`}
                   >
-                    {/* Car Icon */}
+                    {}
                     {occupiedSpots.includes(spot.id) && (
                       <div className="mb-1 sm:mb-2">
                         <svg className="w-6 h-6 sm:w-8 sm:h-8 mx-auto text-red-600 dark:text-red-400" fill="currentColor" viewBox="0 0 24 24">
@@ -119,10 +119,10 @@ const Parking: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Spot ID */}
+                    {}
                     <div className="font-bold text-base sm:text-lg text-gray-800 dark:text-white">{spot.id}</div>
 
-                    {/* Status Indicator */}
+                    {}
                     <div className={`absolute top-2 right-2 w-2 h-2 sm:w-3 sm:h-3 rounded-full ${
                       occupiedSpots.includes(spot.id) ? 'bg-red-500' : 'bg-green-500'
                     }`}></div>
@@ -131,14 +131,14 @@ const Parking: React.FC = () => {
               </div>
             </div>
 
-            {/* Driving Lane */}
+            {}
             <div className="py-4 border-t border-b border-gray-200 dark:border-gray-700">
               <div className="text-center text-sm text-gray-500 dark:text-gray-400">
                 Driving Lane
               </div>
             </div>
 
-            {/* Section B */}
+            {}
             <div>
               <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-3">Section B</h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-2 sm:gap-3">
@@ -151,7 +151,7 @@ const Parking: React.FC = () => {
                         : 'bg-green-50 border-green-300 dark:bg-green-900/20 dark:border-green-700'
                     }`}
                   >
-                    {/* Car Icon */}
+                    {}
                     {occupiedSpots.includes(spot.id) && (
                       <div className="mb-1 sm:mb-2">
                         <svg className="w-6 h-6 sm:w-8 sm:h-8 mx-auto text-red-600 dark:text-red-400" fill="currentColor" viewBox="0 0 24 24">
@@ -160,10 +160,10 @@ const Parking: React.FC = () => {
                       </div>
                     )}
 
-                    {/* Spot ID */}
+                    {}
                     <div className="font-bold text-base sm:text-lg text-gray-800 dark:text-white">{spot.id}</div>
 
-                    {/* Status Indicator */}
+                    {}
                     <div className={`absolute top-2 right-2 w-2 h-2 sm:w-3 sm:h-3 rounded-full ${
                       occupiedSpots.includes(spot.id) ? 'bg-red-500' : 'bg-green-500'
                     }`}></div>
@@ -172,7 +172,7 @@ const Parking: React.FC = () => {
               </div>
             </div>
 
-            {/* Exit Indicator */}
+            {}
             <div className="flex justify-end">
               <div className="bg-red-100 dark:bg-red-900/20 text-red-700 dark:text-red-400 px-3 py-1 rounded-full text-xs font-medium border border-red-300 dark:border-red-700">
                 Exit

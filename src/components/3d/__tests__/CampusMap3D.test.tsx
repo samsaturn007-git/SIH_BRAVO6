@@ -4,7 +4,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { CampusMap3D } from '../CampusMap3D';
 import * as aqiService from '@/services/aqi';
 
-// Mock Three.js
+
 vi.mock('three', () => ({
   Scene: vi.fn(() => ({
     add: vi.fn(),
@@ -49,7 +49,7 @@ vi.mock('three', () => ({
   }))
 }));
 
-// Mock OrbitControls
+
 vi.mock('three/examples/jsm/controls/OrbitControls.js', () => ({
   OrbitControls: vi.fn(() => ({
     enableDamping: true,
@@ -59,12 +59,12 @@ vi.mock('three/examples/jsm/controls/OrbitControls.js', () => ({
   }))
 }));
 
-// Mock AQI service
+
 vi.mock('@/services/aqi', () => ({
   fetchEnvironmentalData: vi.fn()
 }));
 
-// Mock CampusModel
+
 vi.mock('../CampusModel', () => ({
   CampusModel: vi.fn(() => ({
     animateSensors: vi.fn(),
@@ -89,7 +89,7 @@ vi.mock('../CampusModel', () => ({
   ]
 }));
 
-// Mock ThreeJSCanvas
+
 vi.mock('../ThreeJSCanvas', () => ({
   ThreeJSCanvas: vi.fn(({ onSceneReady, className }) => {
     React.useEffect(() => {
@@ -117,7 +117,7 @@ describe('CampusMap3D', () => {
   beforeEach(() => {
     vi.mocked(aqiService.fetchEnvironmentalData).mockResolvedValue(mockEnvironmentalData);
     
-    // Mock WebGL support
+    
     Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
       value: vi.fn(() => ({})),
       writable: true
@@ -168,7 +168,7 @@ describe('CampusMap3D', () => {
     const resetButton = screen.getByText('Reset View');
     fireEvent.click(resetButton);
     
-    // Should not throw any errors
+    
     expect(resetButton).toBeInTheDocument();
   });
 
@@ -209,7 +209,7 @@ describe('CampusMap3D', () => {
     
     render(<CampusMap3D />);
     
-    // Should not crash and should show mock data
+    
     await waitFor(() => {
       expect(screen.getByText('Don Bosco Institute of Technology')).toBeInTheDocument();
     });
@@ -241,12 +241,12 @@ describe('CampusMap3D', () => {
     
     const canvas = screen.getByTestId('three-canvas');
     
-    // Simulate keyboard events
+    
     fireEvent.keyDown(canvas, { key: 'Tab', code: 'Tab' });
     fireEvent.keyDown(canvas, { key: 'Enter', code: 'Enter' });
     fireEvent.keyDown(canvas, { key: 'Escape', code: 'Escape' });
     
-    // Should not throw any errors
+    
     expect(canvas).toBeInTheDocument();
   });
 
@@ -255,7 +255,7 @@ describe('CampusMap3D', () => {
     
     render(<CampusMap3D />);
     
-    // Fast-forward time to trigger interval
+    
     vi.advanceTimersByTime(30000);
     
     await waitFor(() => {
@@ -270,7 +270,7 @@ describe('CampusMap3D', () => {
     
     unmount();
     
-    // Should not throw any errors during cleanup
+    
     expect(true).toBe(true);
   });
 });

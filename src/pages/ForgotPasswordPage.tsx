@@ -43,7 +43,7 @@ export function ForgotPasswordPage() {
 
   return (
     <div className="smart-login">
-      {/* Theme Toggle */}
+      {}
       <button
         className="theme-toggle-btn"
         onClick={toggleDarkMode}
@@ -52,9 +52,9 @@ export function ForgotPasswordPage() {
         <i className={`ri-${isDarkMode ? 'sun' : 'moon'}-line`}></i>
       </button>
 
-      {/* Main Content */}
+      {}
       <div className="login-grid" style={{ gridTemplateColumns: '1fr' }}>
-        {/* Centered Form */}
+        {}
         <div className="form-section" style={{ maxWidth: '500px', margin: '0 auto' }}>
           <div className="login-card">
             <div className="card-glow" />

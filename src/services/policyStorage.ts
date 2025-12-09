@@ -9,11 +9,11 @@ export interface SavedPolicyMetadata extends GeneratedPolicy {
   lastModifiedAt: Date;
   author: string;
   tags: string[];
-  dataLineage?: DataLineage; // Optional for backward compatibility
-  validationScore?: number;   // Quick access to validation score
+  dataLineage?: DataLineage; 
+  validationScore?: number;   
 }
 
-// Create automatic backup
+
 function createBackup() {
   const current = localStorage.getItem(STORAGE_KEY);
   if (current) {
@@ -21,7 +21,7 @@ function createBackup() {
   }
 }
 
-// Restore from backup if main storage is empty
+
 function restoreFromBackup() {
   const backup = localStorage.getItem(BACKUP_KEY);
   const current = localStorage.getItem(STORAGE_KEY);
@@ -34,10 +34,10 @@ function restoreFromBackup() {
   return false;
 }
 
-// Get all saved policies
+
 export function getSavedPolicies(): SavedPolicyMetadata[] {
   try {
-    // Try to restore from backup if main storage is empty
+    
     restoreFromBackup();
     
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -51,7 +51,7 @@ export function getSavedPolicies(): SavedPolicyMetadata[] {
     const policies = JSON.parse(stored);
     console.log('Loaded policies:', policies.length);
     
-    // Convert date strings back to Date objects
+    
     return policies.map((policy: any) => ({
       ...policy,
       createdAt: new Date(policy.createdAt),
@@ -64,7 +64,7 @@ export function getSavedPolicies(): SavedPolicyMetadata[] {
   }
 }
 
-// Save a new policy (accepts both regular and validated policies)
+
 export function savePolicy(
   policy: GeneratedPolicy | GeneratedPolicyWithValidation,
   status: 'draft' | 'active' = 'draft',
@@ -72,7 +72,7 @@ export function savePolicy(
 ): SavedPolicyMetadata {
   const policies = getSavedPolicies();
   
-  // Check if policy has validation data
+  
   const hasValidation = 'dataLineage' in policy;
   
   const savedPolicy: SavedPolicyMetadata = {
@@ -91,7 +91,7 @@ export function savePolicy(
     savedPolicy.publishedAt = new Date();
   }
   
-  // Check if policy with same ID exists
+  
   const existingIndex = policies.findIndex(p => p.id === policy.id);
   if (existingIndex >= 0) {
     policies[existingIndex] = savedPolicy;
@@ -101,7 +101,7 @@ export function savePolicy(
   
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(policies));
-    createBackup(); // Create backup after every save
+    createBackup(); 
     console.log('Policy saved successfully:', savedPolicy.id, 'Total policies:', policies.length);
   } catch (error) {
     console.error('Error saving to localStorage:', error);
@@ -111,7 +111,7 @@ export function savePolicy(
   return savedPolicy;
 }
 
-// Publish a policy (change status from draft to active)
+
 export function publishPolicy(policyId: string): SavedPolicyMetadata | null {
   const policies = getSavedPolicies();
   const policy = policies.find(p => p.id === policyId);
@@ -126,7 +126,7 @@ export function publishPolicy(policyId: string): SavedPolicyMetadata | null {
   return policy;
 }
 
-// Update policy status
+
 export function updatePolicyStatus(
   policyId: string,
   status: 'draft' | 'active' | 'completed' | 'archived'
@@ -143,7 +143,7 @@ export function updatePolicyStatus(
   return true;
 }
 
-// Delete a policy
+
 export function deletePolicy(policyId: string): boolean {
   const policies = getSavedPolicies();
   const filtered = policies.filter(p => p.id !== policyId);
@@ -154,29 +154,29 @@ export function deletePolicy(policyId: string): boolean {
   return true;
 }
 
-// Get policy by ID
+
 export function getPolicyById(policyId: string): SavedPolicyMetadata | null {
   const policies = getSavedPolicies();
   return policies.find(p => p.id === policyId) || null;
 }
 
-// Get policies by station
+
 export function getPoliciesByStation(stationName: string): SavedPolicyMetadata[] {
   const policies = getSavedPolicies();
   return policies.filter(p => p.station === stationName);
 }
 
-// Get policies by status
+
 export function getPoliciesByStatus(status: 'draft' | 'active' | 'completed' | 'archived'): SavedPolicyMetadata[] {
   const policies = getSavedPolicies();
   return policies.filter(p => p.status === status);
 }
 
-// Generate tags based on policy content
+
 function generateTags(policy: GeneratedPolicy): string[] {
   const tags: string[] = [];
   
-  // Add severity tag
+  
   if (policy.currentSituation.aqi > 300) {
     tags.push('Critical');
   } else if (policy.currentSituation.aqi > 200) {
@@ -185,7 +185,7 @@ function generateTags(policy: GeneratedPolicy): string[] {
     tags.push('High Priority');
   }
   
-  // Add source tags
+  
   policy.currentSituation.dominantSources.forEach(source => {
     if (source.includes('vehicular')) tags.push('Traffic');
     if (source.includes('stubble')) tags.push('Agriculture');
@@ -193,14 +193,14 @@ function generateTags(policy: GeneratedPolicy): string[] {
     if (source.includes('construction')) tags.push('Construction');
   });
   
-  // Add impact tag
+  
   if (policy.simulationResults.aqiChangePercentage < -20) {
     tags.push('High Impact');
   } else if (policy.simulationResults.aqiChangePercentage < -10) {
     tags.push('Medium Impact');
   }
   
-  // Add recommendation count
+  
   if (policy.recommendations.length > 0) {
     const criticalCount = policy.recommendations.filter(r => r.priority === 'critical').length;
     if (criticalCount > 0) tags.push(`${criticalCount} Critical Actions`);
@@ -209,13 +209,13 @@ function generateTags(policy: GeneratedPolicy): string[] {
   return tags;
 }
 
-// Export policies as JSON
+
 export function exportPolicies(): string {
   const policies = getSavedPolicies();
   return JSON.stringify(policies, null, 2);
 }
 
-// Download policies as JSON file
+
 export function downloadPoliciesAsFile(): void {
   const policies = getSavedPolicies();
   const dataStr = JSON.stringify(policies, null, 2);
@@ -231,7 +231,7 @@ export function downloadPoliciesAsFile(): void {
   console.log('Policies exported successfully');
 }
 
-// Import policies from JSON
+
 export function importPolicies(jsonData: string): boolean {
   try {
     const policies = JSON.parse(jsonData);
@@ -247,7 +247,7 @@ export function importPolicies(jsonData: string): boolean {
   }
 }
 
-// Import policies from file upload
+
 export function importPoliciesFromFile(file: File): Promise<number> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -261,7 +261,7 @@ export function importPoliciesFromFile(file: File): Promise<number> {
           throw new Error('Invalid file format');
         }
         
-        // Merge with existing policies (avoid duplicates)
+        
         const existingPolicies = getSavedPolicies();
         const mergedPolicies = [...existingPolicies];
         
@@ -291,7 +291,7 @@ export function importPoliciesFromFile(file: File): Promise<number> {
   });
 }
 
-// Get policy statistics
+
 export interface PolicyStatistics {
   total: number;
   byStatus: {
@@ -330,7 +330,7 @@ export function getPolicyStatistics(): PolicyStatistics {
     stats.totalAffectedPopulation = policies.reduce((sum, p) => sum + p.simulationResults.healthImpact.affectedPopulation, 0);
     stats.totalEconomicImpact = policies.reduce((sum, p) => sum + p.simulationResults.economicImpact.totalCost, 0);
     
-    // Get 5 most recent policies
+    
     stats.recentPolicies = [...policies]
       .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
       .slice(0, 5);

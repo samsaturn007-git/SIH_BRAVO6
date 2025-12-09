@@ -2,6 +2,7 @@ import React from 'react';
 import { ListItem, ListItemButton, ListItemIcon, ListItemText, Tooltip } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { Link, useLocation } from 'react-router-dom';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const StyledListItem = styled(ListItem, {
   shouldForwardProp: (prop) => prop !== 'collapsed',
@@ -35,7 +36,7 @@ const StyledListItemButton = styled(ListItemButton, {
     ? '0 4px 16px rgba(108, 93, 211, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)' 
     : 'none',
   
-  // Active indicator
+  
   '&::before': {
     content: '""',
     position: 'absolute',
@@ -77,11 +78,13 @@ const StyledListItemButton = styled(ListItemButton, {
 }));
 
 const StyledListItemIcon = styled(ListItemIcon, {
-  shouldForwardProp: (prop) => prop !== 'active' && prop !== 'collapsed',
-})<{ active?: boolean; collapsed?: boolean }>(({ active, collapsed }) => ({
+  shouldForwardProp: (prop) => prop !== 'active' && prop !== 'collapsed' && prop !== 'darkMode',
+})<{ active?: boolean; collapsed?: boolean; darkMode?: boolean }>(({ active, collapsed, darkMode }) => ({
   minWidth: collapsed ? 'auto' : '40px',
   margin: 0,
-  color: active ? '#ffffff' : 'rgba(255, 255, 255, 0.75)',
+  color: active 
+    ? (darkMode ? '#ffffff' : '#6C5DD3') 
+    : (darkMode ? 'rgba(255, 255, 255, 0.75)' : 'rgba(108, 93, 211, 0.85)'),
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
@@ -98,11 +101,15 @@ const StyledListItemIcon = styled(ListItemIcon, {
   },
 }));
 
-const StyledListItemText = styled(ListItemText)<{ active?: boolean }>(({ active }) => ({
+const StyledListItemText = styled(ListItemText, {
+  shouldForwardProp: (prop) => prop !== 'active' && prop !== 'darkMode',
+})<{ active?: boolean; darkMode?: boolean }>(({ active, darkMode }) => ({
   marginLeft: '8px',
   
   '& .MuiListItemText-primary': {
-    color: active ? '#ffffff' : 'rgba(255, 255, 255, 0.85)',
+    color: active 
+      ? (darkMode ? '#ffffff' : '#6C5DD3') 
+      : (darkMode ? 'rgba(255, 255, 255, 0.85)' : 'rgba(50, 50, 70, 0.95)'),
     fontWeight: active ? 600 : 500,
     fontSize: '0.9rem',
     letterSpacing: '0.3px',
@@ -126,6 +133,7 @@ export function NavigationItem({
 }: NavigationItemProps) {
   const location = useLocation();
   const isActive = location.pathname === path;
+  const { isDarkMode } = useTheme();
 
   return (
     <StyledListItem disablePadding collapsed={isCollapsed}>
@@ -138,6 +146,7 @@ export function NavigationItem({
             <StyledListItemIcon 
               active={isActive} 
               collapsed={isCollapsed}
+              darkMode={isDarkMode}
             >
               {icon}
             </StyledListItemIcon>
@@ -146,6 +155,7 @@ export function NavigationItem({
               <StyledListItemText 
                 primary={label} 
                 active={isActive}
+                darkMode={isDarkMode}
               />
             )}
           </StyledListItemButton>

@@ -1,22 +1,14 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 
-/**
- * Debug component - Add this temporarily to AlertsPage to see what's happening
- * 
- * Usage in AlertsPage.tsx:
- * import { AlertDebugger } from '@/components/alerts/AlertDebugger';
- * 
- * Then add in JSX:
- * <AlertDebugger />
- */
+
 export function AlertDebugger() {
   const [debugInfo, setDebugInfo] = useState<any>(null);
 
   useEffect(() => {
     async function debug() {
       try {
-        // Try the exact same query the app uses
+        
         const { data, error, count } = await supabase
           .from('alerts')
           .select('*', { count: 'exact' })
@@ -42,7 +34,7 @@ export function AlertDebugger() {
 
     debug();
     
-    // Re-check every 5 seconds
+    
     const interval = setInterval(debug, 5000);
     return () => clearInterval(interval);
   }, []);

@@ -18,7 +18,7 @@ interface CameraData {
   offlineMessage?: string;
 }
 
-// Mock traffic camera data
+
 const trafficCameras: CameraData[] = [
   {
     id: 1,
@@ -123,15 +123,15 @@ export const getCameraById = (id: number) => {
   return trafficCameras.find(camera => camera.id === id);
 };
 
-// Function to update vehicle detections (to be implemented with real data)
+
 export const updateVehicleDetections = async (cameraId: number) => {
-  // This would connect to a real vehicle detection system
+  
   console.log(`Updating vehicle detections for camera ${cameraId}`);
 };
 
-// Function to update traffic density (to be implemented with real data)
+
 export const updateTrafficDensity = async (cameraId: number) => {
-  // This would connect to a real traffic monitoring system
+  
   console.log(`Updating traffic density for camera ${cameraId}`);
 };
 

@@ -1,4 +1,4 @@
-// CPCB Data Centers in Delhi-NCR Region
+
 export interface CPCBDataCenter {
   id: string;
   name: string;
@@ -8,14 +8,14 @@ export interface CPCBDataCenter {
   status: 'active' | 'offline' | 'maintenance';
   type: 'industrial' | 'residential' | 'traffic' | 'mixed';
   pollutants: string[];
-  coverageRadius: number; // in meters
+  coverageRadius: number; 
   lastUpdate?: Date;
   stationCode: string;
 }
 
-// Real CPCB monitoring stations in Delhi-NCR and surrounding regions
+
 export const CPCB_DATA_CENTERS: CPCBDataCenter[] = [
-  // Delhi Stations (34 stations)
+  
   {
     id: 'DL001',
     name: 'Alipur',
@@ -425,7 +425,7 @@ export const CPCB_DATA_CENTERS: CPCBDataCenter[] = [
     stationCode: 'DL-WZ-34'
   },
 
-  // Chandigarh Stations (2 stations)
+  
   {
     id: 'CH001',
     name: 'Sector 25',
@@ -451,7 +451,7 @@ export const CPCB_DATA_CENTERS: CPCBDataCenter[] = [
     stationCode: 'CH-S22-02'
   },
 
-  // Haryana Stations (31 stations)
+  
   {
     id: 'HR001',
     name: 'Patti Mehar',
@@ -813,7 +813,7 @@ export const CPCB_DATA_CENTERS: CPCBDataCenter[] = [
     stationCode: 'HR-YN-30'
   },
   
-  // Note: Adding one more Haryana station to make 31 total
+  
   {
     id: 'HR031',
     name: 'Vasundhara',
@@ -827,7 +827,7 @@ export const CPCB_DATA_CENTERS: CPCBDataCenter[] = [
     stationCode: 'HR-GZ-31'
   },
 
-  // Punjab Stations (8 stations)
+  
   {
     id: 'PB001',
     name: 'Golden Temple',
@@ -926,7 +926,7 @@ export const CPCB_DATA_CENTERS: CPCBDataCenter[] = [
   }
 ];
 
-// Delhi-NCR boundary for map centering
+
 export const DELHI_NCR_CENTER = { lat: 28.6139, lng: 77.2090 };
 export const DELHI_NCR_BOUNDS = {
   north: 28.9,

@@ -6,8 +6,8 @@ export interface AQIPrediction {
 }
 
 class StatisticalAQIPredictor {
-  private readonly windowSize = 6; // Hours to look back
-  private readonly threshold = 0.1; // 10% change threshold
+  private readonly windowSize = 6; 
+  private readonly threshold = 0.1; 
 
   private calculateStats(data: number[]) {
     const sum = data.reduce((a, b) => a + b, 0);
@@ -30,7 +30,7 @@ class StatisticalAQIPredictor {
     const recentData = data.slice(-this.windowSize);
     const { mean } = this.calculateStats(recentData);
     
-    // Calculate weighted moving average with more weight on recent values
+    
     const weighted = recentData.map((value, i) => ({
       value,
       weight: (i + 1) / recentData.length
@@ -40,7 +40,7 @@ class StatisticalAQIPredictor {
     const weightTotal = weighted.reduce((sum, { weight }) => sum + weight, 0);
     const prediction = weightedSum / weightTotal;
 
-    // Adjust prediction based on trend
+    
     const trend = prediction > mean ? 1.05 : prediction < mean ? 0.95 : 1;
     return Math.round(prediction * trend);
   }
@@ -50,7 +50,7 @@ class StatisticalAQIPredictor {
     const volatility = stdDev / mean;
     const deviation = Math.abs(prediction - mean) / mean;
     
-    // Higher confidence when volatility and deviation are low
+    
     return Math.max(0.3, Math.min(1.0, (1 - volatility) * 0.6 + (1 - deviation) * 0.4));
   }
 
@@ -79,7 +79,7 @@ class StatisticalAQIPredictor {
       };
     } catch (error) {
       console.warn('AQI prediction error:', error);
-      // Fallback to last known value with low confidence
+      
       return {
         predictedAQI: recentData[recentData.length - 1],
         confidence: 0.3,
@@ -90,7 +90,7 @@ class StatisticalAQIPredictor {
   }
 }
 
-// Singleton instance
+
 const predictor = new StatisticalAQIPredictor();
 
 export const predictAQI = async (recentData: number[]): Promise<AQIPrediction> => {

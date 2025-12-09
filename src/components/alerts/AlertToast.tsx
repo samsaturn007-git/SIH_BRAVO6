@@ -13,10 +13,10 @@ export function AlertToast({ alert, onClose, duration = 5000 }: AlertToastProps)
   const [isLeaving, setIsLeaving] = useState(false);
 
   useEffect(() => {
-    // Animate in
+    
     setTimeout(() => setIsVisible(true), 10);
 
-    // Auto close after duration
+    
     const timer = setTimeout(() => {
       handleClose();
     }, duration);
@@ -126,7 +126,7 @@ export function AlertNotificationManager({ alerts }: AlertNotificationManagerPro
   const [visibleToasts, setVisibleToasts] = useState<Alert[]>([]);
 
   useEffect(() => {
-    // Only show new alerts (created in last 10 seconds)
+    
     const now = new Date();
     const recentAlerts = alerts.filter(alert => {
       const created = new Date(alert.created_at);
@@ -134,13 +134,13 @@ export function AlertNotificationManager({ alerts }: AlertNotificationManagerPro
       return diffSeconds <= 10 && alert.status === 'active';
     });
 
-    // Add new alerts that aren't already visible
+    
     const newAlerts = recentAlerts.filter(
       alert => !visibleToasts.some(t => t.id === alert.id)
     );
 
     if (newAlerts.length > 0) {
-      setVisibleToasts(prev => [...newAlerts, ...prev].slice(0, 3)); // Max 3 toasts
+      setVisibleToasts(prev => [...newAlerts, ...prev].slice(0, 3)); 
     }
   }, [alerts]);
 

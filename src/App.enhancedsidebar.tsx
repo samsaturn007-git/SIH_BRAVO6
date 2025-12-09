@@ -17,7 +17,7 @@ const createEmotionCache = () => {
 
 const emotionCache = createEmotionCache();
 
-// Mock page components for demonstration
+
 const DashboardPage = () => (
   <Box className="p-8">
     <Typography variant="h4" className="mb-6 font-bold text-gray-800">

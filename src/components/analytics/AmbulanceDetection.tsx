@@ -22,7 +22,7 @@ const AmbulanceDetection: React.FC = () => {
         } catch (error) {
           console.error('Error detecting ambulance:', error);
         }
-      }, 1000); // Check for ambulance every second
+      }, 1000); 
     }
     return () => {
       if (detectionInterval) {

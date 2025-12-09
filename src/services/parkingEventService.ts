@@ -33,37 +33,37 @@ class ParkingEventService {
   private eventPollingInterval: NodeJS.Timeout | null = null;
   private baseUrl = 'http://127.0.0.1:5002';
 
-  // Subscribe to parking events
+  
   onParkingEvents(callback: (events: ParkingEvent[]) => void) {
     this.eventListeners.push(callback);
     
-    // Start polling if not already started
+    
     if (!this.isPollingEvents) {
       this.startEventPolling();
     }
 
-    // Return unsubscribe function
+    
     return () => {
       this.eventListeners = this.eventListeners.filter(listener => listener !== callback);
       
-      // Stop polling if no listeners
+      
       if (this.eventListeners.length === 0) {
         this.stopEventPolling();
       }
     };
   }
 
-  // Subscribe to parking status updates
+  
   onParkingStatus(callback: (status: ParkingStatusResponse) => void) {
     this.statusListeners.push(callback);
 
-    // Return unsubscribe function
+    
     return () => {
       this.statusListeners = this.statusListeners.filter(listener => listener !== callback);
     };
   }
 
-  // Get initial parking status
+  
   async getInitialParkingStatus(): Promise<ParkingStatusResponse> {
     try {
       const response = await fetch(`${this.baseUrl}/parking_status_initial`);
@@ -77,7 +77,7 @@ class ParkingEventService {
     }
   }
 
-  // Get current parking status (for live feed)
+  
   async getCurrentParkingStatus(): Promise<ParkingStatusResponse> {
     try {
       const response = await fetch(`${this.baseUrl}/parking_status`);
@@ -91,7 +91,7 @@ class ParkingEventService {
     }
   }
 
-  // Start polling for parking events
+  
   private startEventPolling() {
     if (this.isPollingEvents) return;
 
@@ -106,7 +106,7 @@ class ParkingEventService {
         const data: ParkingEventResponse = await response.json();
         
         if (data.events && data.events.length > 0) {
-          // Notify all event listeners
+          
           this.eventListeners.forEach(callback => {
             try {
               callback(data.events);
@@ -115,7 +115,7 @@ class ParkingEventService {
             }
           });
 
-          // Also get updated status and notify status listeners
+          
           try {
             const status = await this.getCurrentParkingStatus();
             this.statusListeners.forEach(callback => {
@@ -132,10 +132,10 @@ class ParkingEventService {
       } catch (error) {
         console.error('Error polling parking events:', error);
       }
-    }, 1000); // Poll every 1 second for events
+    }, 1000); 
   }
 
-  // Stop polling for parking events
+  
   private stopEventPolling() {
     if (this.eventPollingInterval) {
       clearInterval(this.eventPollingInterval);
@@ -144,12 +144,12 @@ class ParkingEventService {
     this.isPollingEvents = false;
   }
 
-  // Manual refresh - force get current status
+  
   async refreshParkingStatus(): Promise<ParkingStatusResponse> {
     try {
       const status = await this.getCurrentParkingStatus();
       
-      // Notify all status listeners
+      
       this.statusListeners.forEach(callback => {
         try {
           callback(status);
@@ -165,7 +165,7 @@ class ParkingEventService {
     }
   }
 
-  // Cleanup - stop all polling
+  
   cleanup() {
     this.stopEventPolling();
     this.eventListeners = [];
@@ -173,8 +173,8 @@ class ParkingEventService {
   }
 }
 
-// Export singleton instance
+
 export const parkingEventService = new ParkingEventService();
 
-// Export types
+
 export type { ParkingEvent, ParkingEventResponse, ParkingStatusResponse };

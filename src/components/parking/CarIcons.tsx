@@ -28,7 +28,7 @@ export const CarIcon: React.FC<CarIconProps> = ({ color, className = '', rotatio
       style={{ transform: `rotate(${rotation}deg)` }}
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Car body */}
+      {}
       <rect
         x="10"
         y="15"
@@ -41,7 +41,7 @@ export const CarIcon: React.FC<CarIconProps> = ({ color, className = '', rotatio
         strokeWidth="1.5"
       />
       
-      {/* Car roof */}
+      {}
       <rect
         x="20"
         y="8"
@@ -55,7 +55,7 @@ export const CarIcon: React.FC<CarIconProps> = ({ color, className = '', rotatio
         opacity="0.9"
       />
       
-      {/* Windshield */}
+      {}
       <rect
         x="25"
         y="10"
@@ -69,7 +69,7 @@ export const CarIcon: React.FC<CarIconProps> = ({ color, className = '', rotatio
         opacity="0.8"
       />
       
-      {/* Front wheel */}
+      {}
       <circle
         cx="25"
         cy="50"
@@ -85,7 +85,7 @@ export const CarIcon: React.FC<CarIconProps> = ({ color, className = '', rotatio
         fill="#4B5563"
       />
       
-      {/* Rear wheel */}
+      {}
       <circle
         cx="75"
         cy="50"
@@ -101,7 +101,7 @@ export const CarIcon: React.FC<CarIconProps> = ({ color, className = '', rotatio
         fill="#4B5563"
       />
       
-      {/* Headlights */}
+      {}
       <ellipse
         cx="12"
         cy="25"
@@ -121,7 +121,7 @@ export const CarIcon: React.FC<CarIconProps> = ({ color, className = '', rotatio
         strokeWidth="0.5"
       />
       
-      {/* Taillights */}
+      {}
       <ellipse
         cx="88"
         cy="25"
@@ -144,7 +144,7 @@ export const CarIcon: React.FC<CarIconProps> = ({ color, className = '', rotatio
   );
 };
 
-// Simplified car icon for smaller spaces
+
 export const SimpleCarIcon: React.FC<CarIconProps> = ({ color, className = '', rotation = 0 }) => {
   const getCarColor = (color: string) => {
     switch (color) {
@@ -167,7 +167,7 @@ export const SimpleCarIcon: React.FC<CarIconProps> = ({ color, className = '', r
       style={{ transform: `rotate(${rotation}deg)` }}
       xmlns="http://www.w3.org/2000/svg"
     >
-      {/* Simplified car body */}
+      {}
       <rect
         x="5"
         y="10"
@@ -180,15 +180,15 @@ export const SimpleCarIcon: React.FC<CarIconProps> = ({ color, className = '', r
         strokeWidth="1.5"
       />
       
-      {/* Front wheels */}
+      {}
       <circle cx="18" cy="35" r="4" fill="#1F2937" />
       <circle cx="18" cy="35" r="2.5" fill="#4B5563" />
       
-      {/* Rear wheels */}
+      {}
       <circle cx="62" cy="35" r="4" fill="#1F2937" />
       <circle cx="62" cy="35" r="2.5" fill="#4B5563" />
       
-      {/* Simple windshield */}
+      {}
       <rect
         x="15"
         y="12"
@@ -203,17 +203,17 @@ export const SimpleCarIcon: React.FC<CarIconProps> = ({ color, className = '', r
   );
 };
 
-// Car colors array for random assignment
+
 export const CAR_COLORS: Array<'red' | 'blue' | 'gray' | 'white' | 'black'> = [
   'red', 'blue', 'gray', 'white', 'black'
 ];
 
-// Get a random car color
+
 export const getRandomCarColor = (): 'red' | 'blue' | 'gray' | 'white' | 'black' => {
   return CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)];
 };
 
-// Assign consistent colors to specific spots (for demo purposes)
+
 export const getSpotCarColor = (spotId: string): 'red' | 'blue' | 'gray' | 'white' | 'black' => {
   const colorMap: Record<string, 'red' | 'blue' | 'gray' | 'white' | 'black'> = {
     'A1': 'black',

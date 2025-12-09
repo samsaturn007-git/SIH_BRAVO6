@@ -4,7 +4,7 @@ import { supabase, setRememberMe } from '../lib/supabase';
 export const authService = {
   async signup(email: string, password: string, name: string): Promise<User> {
     try {
-      // Sign up with Supabase
+      
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -19,7 +19,7 @@ export const authService = {
       if (error) throw error;
       if (!data.user) throw new Error('Failed to create user');
 
-      // Check if email confirmation is required
+      
       if (data.user && !data.session) {
         throw new Error('Please check your email to confirm your account');
       }
@@ -41,7 +41,7 @@ export const authService = {
 
   async updateUser(userId: string, data: Partial<User>): Promise<User> {
     try {
-      // Update user metadata in Supabase
+      
       const { data: updatedData, error } = await supabase.auth.updateUser({
         data: {
           display_name: data.displayName,
@@ -71,7 +71,7 @@ export const authService = {
 
   async signInWithGoogle(rememberMe: boolean = false): Promise<void> {
     try {
-      // Set the remember me preference BEFORE login
+      
       setRememberMe(rememberMe);
 
       const { data, error } = await supabase.auth.signInWithOAuth({
@@ -86,7 +86,7 @@ export const authService = {
       });
 
       if (error) throw error;
-      // The actual sign-in happens via redirect, so we don't return a user here
+      
     } catch (error) {
       console.error('Google sign-in error:', error);
       throw error;
@@ -95,7 +95,7 @@ export const authService = {
 
   async login({ email, password }: UserCredentials, rememberMe: boolean = false): Promise<User> {
     try {
-      // Set the remember me preference BEFORE login
+      
       setRememberMe(rememberMe);
 
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -104,7 +104,7 @@ export const authService = {
       });
 
       if (error) {
-        // Provide user-friendly error messages
+        
         if (error.message.includes('Email not confirmed')) {
           throw new Error('Please confirm your email address before logging in. Check your inbox for the confirmation link.');
         }
@@ -133,7 +133,7 @@ export const authService = {
       
       if (error || !user) return null;
 
-      // Handle both email/password and OAuth users
+      
       const displayName = 
         user.user_metadata?.display_name || 
         user.user_metadata?.full_name || 
@@ -159,7 +159,7 @@ export const authService = {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
       
-      // Clear remember me preference
+      
       localStorage.removeItem('urbanx-remember-me');
     } catch (error) {
       console.error('Sign out error:', error);
@@ -167,11 +167,11 @@ export const authService = {
     }
   },
 
-  // Listen to auth state changes
+  
   onAuthStateChange(callback: (user: User | null) => void) {
     return supabase.auth.onAuthStateChange(async (event, session) => {
       if (session?.user) {
-        // Handle both email/password and OAuth users
+        
         const displayName = 
           session.user.user_metadata?.display_name || 
           session.user.user_metadata?.full_name || 

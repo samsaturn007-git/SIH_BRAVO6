@@ -301,7 +301,7 @@ export function StatusIndicator({ status, message }: StatusIndicatorProps) {
   );
 }
 
-// Export icons for use in settings pages
+
 export const SettingsIcons = {
   Settings,
   Bell,

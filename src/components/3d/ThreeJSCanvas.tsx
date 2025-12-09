@@ -27,7 +27,7 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
   useEffect(() => {
     if (!mountRef.current) return;
 
-    // Check device type and WebGL support
+    
     const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     setIsMobile(isMobileDevice);
 
@@ -49,27 +49,27 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
     const width = mount.clientWidth;
     const height = mount.clientHeight;
 
-    // Scene setup with modern atmosphere
+    
     const scene = new THREE.Scene();
     
-    // Create gradient texture function
+    
     const createGradientTexture = () => {
       const canvas = document.createElement('canvas');
       canvas.width = 512;
       canvas.height = 512;
       const context = canvas.getContext('2d')!;
       
-      // Create beautiful gradient background
+      
       const gradient = context.createLinearGradient(0, 0, 0, 512);
-      gradient.addColorStop(0, '#0f0f23'); // Deep space blue
-      gradient.addColorStop(0.3, '#16213e'); // Midnight blue
-      gradient.addColorStop(0.6, '#1a365d'); // Steel blue
-      gradient.addColorStop(1, '#2d3748'); // Charcoal
+      gradient.addColorStop(0, '#0f0f23'); 
+      gradient.addColorStop(0.3, '#16213e'); 
+      gradient.addColorStop(0.6, '#1a365d'); 
+      gradient.addColorStop(1, '#2d3748'); 
       
       context.fillStyle = gradient;
       context.fillRect(0, 0, 512, 512);
       
-      // Add subtle stars
+      
       context.fillStyle = 'rgba(255, 255, 255, 0.8)';
       for (let i = 0; i < 100; i++) {
         const x = Math.random() * 512;
@@ -84,19 +84,19 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
       return texture;
     };
     
-    // Dynamic gradient background
+    
     const gradientTexture = createGradientTexture();
     scene.background = gradientTexture;
     
-    // Atmospheric fog with depth
+    
     scene.fog = new THREE.FogExp2(0x1a1a2e, 0.0008);
 
-    // Camera setup
+    
     const camera = new THREE.PerspectiveCamera(75, width / height, 0.1, 1000);
     camera.position.set(50, 80, 100);
     camera.lookAt(0, 0, 0);
 
-    // Renderer setup with adaptive settings
+    
     const renderer = new THREE.WebGLRenderer({ 
       antialias: !isMobileDevice, 
       alpha: true,
@@ -108,19 +108,19 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
 
-    // Performance manager will handle shadow settings
+    
     const performanceManager = new PerformanceManager(renderer, scene, camera);
     performanceManagerRef.current = performanceManager;
 
-    // Accessibility manager for keyboard navigation and screen reader support
+    
     const accessibilityManager = new AccessibilityManager(camera, scene, renderer.domElement);
     accessibilityManagerRef.current = accessibilityManager;
 
-    // Enhanced lighting setup for modern aesthetics
+    
     const ambientLight = new THREE.AmbientLight(0x404080, 0.4);
     scene.add(ambientLight);
 
-    // Main directional light (sun)
+    
     const sunLight = new THREE.DirectionalLight(0xffffff, 1.2);
     sunLight.position.set(100, 120, 80);
     sunLight.castShadow = true;
@@ -135,7 +135,7 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
     sunLight.shadow.bias = -0.0001;
     scene.add(sunLight);
 
-    // Accent lighting for atmosphere
+    
     const accentLight1 = new THREE.DirectionalLight(0x4080ff, 0.3);
     accentLight1.position.set(-80, 60, -100);
     scene.add(accentLight1);
@@ -144,11 +144,11 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
     accentLight2.position.set(80, 40, 100);
     scene.add(accentLight2);
 
-    // Hemisphere light for natural sky lighting
+    
     const hemisphereLight = new THREE.HemisphereLight(0x87CEEB, 0x362d1d, 0.5);
     scene.add(hemisphereLight);
 
-    // Controls setup - use touch controls for mobile, orbit controls for desktop
+    
     let controls: OrbitControls | undefined;
     let touchControls: TouchControls | undefined;
 
@@ -162,36 +162,36 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
       controls.screenSpacePanning = false;
       controls.minDistance = 20;
       controls.maxDistance = 200;
-      controls.maxPolarAngle = Math.PI / 2.2; // Prevent going below ground
+      controls.maxPolarAngle = Math.PI / 2.2; 
       controls.autoRotate = false;
       controls.autoRotateSpeed = 0.5;
       controlsRef.current = controls;
     }
 
-    // Store references
+    
     sceneRef.current = scene;
     rendererRef.current = renderer;
     cameraRef.current = camera;
 
-    // Add renderer to DOM
+    
     mount.appendChild(renderer.domElement);
 
-    // Animation loop with performance monitoring
+    
     const animate = () => {
       animationIdRef.current = requestAnimationFrame(animate);
       
-      // Update controls
+      
       if (controls) {
         controls.update();
       } else if (touchControls) {
         touchControls.update();
       }
       
-      // Update performance manager
+      
       performanceManager.updateFPS();
       performanceManager.updateLOD();
       
-      // Update accessibility manager
+      
       if (accessibilityManager) {
         accessibilityManager.updateKeyboardNavigation();
       }
@@ -199,7 +199,7 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
       renderer.render(scene, camera);
     };
 
-    // Handle resize
+    
     const handleResize = () => {
       if (!mount || !camera || !renderer) return;
       
@@ -213,22 +213,22 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
 
     window.addEventListener('resize', handleResize);
 
-    // Start animation
+    
     animate();
 
-    // Entrance animation for the camera
+    
     const initialPosition = camera.position.clone();
     camera.position.set(initialPosition.x * 2, initialPosition.y * 1.5, initialPosition.z * 2);
     
     const animateEntrance = () => {
-      const duration = 2000; // 2 seconds
+      const duration = 2000; 
       const startTime = Date.now();
       
       const entranceAnimation = () => {
         const elapsed = Date.now() - startTime;
         const progress = Math.min(elapsed / duration, 1);
         
-        // Smooth easing
+        
         const easeOut = 1 - Math.pow(1 - progress, 3);
         
         camera.position.lerp(initialPosition, easeOut);
@@ -236,7 +236,7 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
         if (progress < 1) {
           requestAnimationFrame(entranceAnimation);
         } else {
-          // Notify parent component that scene is ready after entrance animation
+          
           if (onSceneReady) {
             onSceneReady(scene, camera, renderer);
           }
@@ -247,10 +247,10 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
       entranceAnimation();
     };
 
-    // Start entrance animation after a brief delay
+    
     setTimeout(animateEntrance, 300);
 
-    // Cleanup
+    
     return () => {
       if (animationIdRef.current) {
         cancelAnimationFrame(animationIdRef.current);
@@ -262,7 +262,7 @@ export function ThreeJSCanvas({ onSceneReady, className = '' }: ThreeJSCanvasPro
         mount.removeChild(renderer.domElement);
       }
       
-      // Dispose of Three.js resources
+      
       scene.traverse((object) => {
         if (object instanceof THREE.Mesh) {
           object.geometry.dispose();

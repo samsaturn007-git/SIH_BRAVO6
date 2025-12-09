@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from "./components/layout/Layout";
 import { DashboardPage } from "./pages/DashboardPage";
 import { AnalyticsPage } from "./pages/AnalyticsPage";
-import { AlertsPage } from "./pages/AlertsPage";
+import { ImplementationPage } from "./pages/ImplementationPage";
 import { LoginPage } from "./pages/LoginPage";
 import { SignupPage } from "./pages/SignupPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
@@ -31,10 +31,10 @@ function App() {
           <CityProvider>
             <MapViewProvider>
               <Routes>
-                {/* Redirect root to login */}
+                {}
                 <Route path="/" element={<Navigate to="/login" replace />} />
 
-                {/* Protected routes */}
+                {}
                 <Route
                   path="/source-identification"
                   element={
@@ -116,11 +116,11 @@ function App() {
                   }
                 />
                 <Route
-                  path="/alerts"
+                  path="/implementation"
                   element={
                     <ProtectedRoute>
                       <Layout>
-                        <AlertsPage />
+                        <ImplementationPage />
                       </Layout>
                     </ProtectedRoute>
                   }
@@ -156,7 +156,7 @@ function App() {
                   }
                 />
 
-                {/* Public routes */}
+                {}
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/signup" element={<SignupPage />} />
                 <Route path="/forgot-password" element={<ForgotPasswordPage />} />

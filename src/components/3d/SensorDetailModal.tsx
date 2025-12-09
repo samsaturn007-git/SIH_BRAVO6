@@ -119,7 +119,7 @@ export const SensorDetailModal: React.FC<SensorDetailModalProps> = ({ sensor, on
         className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 border-2 border-blue-500/30 shadow-2xl shadow-blue-500/20 animate-in zoom-in-95 duration-300"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
+        {}
         <div className="sticky top-0 z-10 bg-gradient-to-r from-blue-600 to-purple-600 p-6 rounded-t-lg">
           <div className="flex items-start justify-between">
             <div className="flex items-center gap-4">
@@ -152,9 +152,9 @@ export const SensorDetailModal: React.FC<SensorDetailModalProps> = ({ sensor, on
           </div>
         </div>
 
-        {/* Content */}
+        {}
         <div className="p-6 space-y-6">
-          {/* Location & Timestamp */}
+          {}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <Card className="bg-gray-800/50 border-gray-700 p-4">
               <h3 className="text-sm font-medium text-gray-400 mb-2">3D Position</h3>
@@ -168,7 +168,7 @@ export const SensorDetailModal: React.FC<SensorDetailModalProps> = ({ sensor, on
             </Card>
           </div>
 
-          {/* Sensor Readings */}
+          {}
           {sensor.readings ? (
             <div className="space-y-4">
               <h3 className="text-lg font-semibold text-white flex items-center gap-2">
@@ -177,7 +177,7 @@ export const SensorDetailModal: React.FC<SensorDetailModalProps> = ({ sensor, on
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* Temperature */}
+                {}
                 {sensor.readings.temperature !== undefined && (
                   <Card className="bg-gradient-to-br from-orange-500/10 to-red-500/10 border-orange-500/30 p-4">
                     <div className="flex items-center justify-between mb-3">
@@ -205,7 +205,7 @@ export const SensorDetailModal: React.FC<SensorDetailModalProps> = ({ sensor, on
                   </Card>
                 )}
 
-                {/* Humidity */}
+                {}
                 {sensor.readings.humidity !== undefined && (
                   <Card className="bg-gradient-to-br from-blue-500/10 to-cyan-500/10 border-blue-500/30 p-4">
                     <div className="flex items-center justify-between mb-3">
@@ -233,7 +233,7 @@ export const SensorDetailModal: React.FC<SensorDetailModalProps> = ({ sensor, on
                   </Card>
                 )}
 
-                {/* AQI */}
+                {}
                 {sensor.readings.aqi !== undefined && (
                   <Card className={`bg-gradient-to-br from-green-500/10 to-emerald-500/10 border-green-500/30 p-4`}>
                     <div className="flex items-center justify-between mb-3">
@@ -266,7 +266,7 @@ export const SensorDetailModal: React.FC<SensorDetailModalProps> = ({ sensor, on
                   </Card>
                 )}
 
-                {/* Noise Level */}
+                {}
                 {sensor.readings.noise !== undefined && (
                   <Card className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 border-purple-500/30 p-4">
                     <div className="flex items-center justify-between mb-3">
@@ -305,7 +305,7 @@ export const SensorDetailModal: React.FC<SensorDetailModalProps> = ({ sensor, on
             </Card>
           )}
 
-          {/* Additional Info */}
+          {}
           <Card className="bg-gradient-to-br from-blue-500/5 to-purple-500/5 border-blue-500/20 p-4">
             <h3 className="text-sm font-semibold text-white mb-3">Sensor Information</h3>
             <div className="space-y-2 text-sm">
@@ -327,7 +327,7 @@ export const SensorDetailModal: React.FC<SensorDetailModalProps> = ({ sensor, on
           </Card>
         </div>
 
-        {/* Footer */}
+        {}
         <div className="p-4 bg-gray-800/50 border-t border-gray-700 rounded-b-lg">
           <div className="flex items-center justify-between text-xs text-gray-400">
             <span>Real-time environmental monitoring</span>

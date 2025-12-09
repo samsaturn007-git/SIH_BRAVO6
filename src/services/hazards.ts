@@ -21,7 +21,7 @@ export interface HazardData {
   }
 }
 
-// Fetch hazard images from Supabase storage subfolder
+
 export const fetchHazardImages = async (limit: number = 50): Promise<HazardImage[]> => {
   try {
     console.log(`Fetching hazard images from bucket: ${HAZARDS_BUCKET}, folder: ${HAZARDS_FOLDER_PATH}`);
@@ -52,14 +52,14 @@ export const fetchHazardImages = async (limit: number = 50): Promise<HazardImage
     console.log(`Raw data from storage folder ${HAZARDS_FOLDER_PATH}:`, data);
     console.log(`Total files found in ${HAZARDS_FOLDER_PATH}: ${data.length}`);
 
-    // Filter and log the filtering process
+    
     const filteredFiles = data.filter(file => {
-      // More permissive filtering - just exclude obvious non-images
+      
       const hasName = file.name && file.name.trim() !== '';
       const notPlaceholder = !file.name?.includes('.emptyFolderPlaceholder');
       const notHidden = !file.name?.startsWith('.');
 
-      // Don't filter by mimetype initially - let's see what we have
+      
       const isValid = hasName && notPlaceholder && notHidden;
 
       if (!isValid) {
@@ -73,7 +73,7 @@ export const fetchHazardImages = async (limit: number = 50): Promise<HazardImage
 
     console.log(`Valid image files after filtering: ${filteredFiles.length}`);
 
-    // Transform the data and add public URLs
+    
     const images: HazardImage[] = filteredFiles
       .map(file => {
         const publicUrl = getImageUrl(file.name);
@@ -92,7 +92,7 @@ export const fetchHazardImages = async (limit: number = 50): Promise<HazardImage
           created_at: file.created_at || new Date().toISOString(),
           updated_at: file.updated_at || new Date().toISOString(),
           last_accessed_at: file.last_accessed_at || new Date().toISOString(),
-          // Add some mock custom metadata for demonstration
+          
           customMetadata: generateMockMetadata(file.name)
         };
       })
@@ -106,7 +106,7 @@ export const fetchHazardImages = async (limit: number = 50): Promise<HazardImage
   }
 }
 
-// Fetch hazard reports from database (if you have a reports table)
+
 export const fetchHazardReports = async (filters?: HazardFilters): Promise<HazardReport[]> => {
   try {
     let query = supabase
@@ -114,7 +114,7 @@ export const fetchHazardReports = async (filters?: HazardFilters): Promise<Hazar
       .select('*')
       .order('created_at', { ascending: false })
 
-    // Apply filters if provided
+    
     if (filters?.incidentType) {
       query = query.eq('incident_type', filters.incidentType)
     }
@@ -138,19 +138,19 @@ export const fetchHazardReports = async (filters?: HazardFilters): Promise<Hazar
 
     if (error) {
       console.error('Error fetching hazard reports:', error)
-      // Return empty array if table doesn't exist yet
+      
       return []
     }
 
     return data || []
   } catch (error) {
     console.error('Error in fetchHazardReports:', error)
-    // Return empty array if there's an error (table might not exist)
+    
     return []
   }
 }
 
-// Fetch combined hazard data
+
 export const fetchHazardData = async (filters?: HazardFilters): Promise<HazardData> => {
   try {
     const [images, reports] = await Promise.all([
@@ -158,7 +158,7 @@ export const fetchHazardData = async (filters?: HazardFilters): Promise<HazardDa
       fetchHazardReports(filters)
     ])
 
-    // Extract filter options from the data
+    
     const incidentTypes = [...new Set([
       ...images.map(img => img.customMetadata?.incidentType).filter(Boolean),
       ...reports.map(report => report.incident_type)
@@ -189,7 +189,7 @@ export const fetchHazardData = async (filters?: HazardFilters): Promise<HazardDa
   }
 }
 
-// Generate mock metadata for demonstration purposes
+
 const generateMockMetadata = (filename: string) => {
   const incidentTypes = [
     'Road Damage', 'Water Leak', 'Fallen Tree', 'Flooding', 'Air Pollution',
@@ -201,7 +201,7 @@ const generateMockMetadata = (filename: string) => {
   const statuses = ['reported', 'investigating', 'resolved'] as const
   const cities = ['Mumbai', 'Delhi', 'Bangalore', 'Chennai', 'Kolkata', 'Pune', 'Hyderabad']
 
-  // Generate consistent mock data based on filename
+  
   const hash = filename.split('').reduce((a, b) => {
     a = ((a << 5) - a) + b.charCodeAt(0)
     return a & a
@@ -210,7 +210,7 @@ const generateMockMetadata = (filename: string) => {
   const randomIndex = (arr: any[]) => Math.abs(hash) % arr.length
 
   return {
-    latitude: 19.0760 + (Math.abs(hash % 1000) / 10000), // Mumbai area coordinates
+    latitude: 19.0760 + (Math.abs(hash % 1000) / 10000), 
     longitude: 72.8777 + (Math.abs(hash % 1000) / 10000),
     incidentType: incidentTypes[randomIndex(incidentTypes)],
     description: `Reported incident requiring attention. Image: ${filename}`,

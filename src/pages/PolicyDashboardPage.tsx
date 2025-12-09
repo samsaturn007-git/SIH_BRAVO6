@@ -14,15 +14,18 @@ import {
 import { motion } from 'framer-motion';
 import { PolicyCreationPage } from './PolicyCreationPage';
 import { SavedPoliciesView } from '../components/policy/SavedPoliciesView';
+import { useTheme } from '@/contexts/ThemeContext';
 
-// --- Styled Components ---
 
-const DashboardContainer = styled(Box)(() => ({
+
+const DashboardContainer = styled(Box)<{ darkMode?: boolean }>(({ darkMode }) => ({
     padding: 0,
-    background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)',
+    background: darkMode 
+        ? 'linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)'
+        : 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #f8fafc 100%)',
     minHeight: '100vh',
     fontFamily: '"Inter", "Roboto", sans-serif',
-    color: '#f8fafc',
+    color: darkMode ? '#f8fafc' : '#1e293b',
     position: 'relative',
     overflow: 'hidden',
     '&::before': {
@@ -37,12 +40,16 @@ const DashboardContainer = styled(Box)(() => ({
     }
 }));
 
-const HeaderSection = styled(Box)(() => ({
+const HeaderSection = styled(Box)<{ darkMode?: boolean }>(({ darkMode }) => ({
     position: 'relative',
     padding: '48px 0 32px',
-    background: 'rgba(15, 23, 42, 0.5)',
+    background: darkMode 
+        ? 'rgba(15, 23, 42, 0.5)'
+        : 'rgba(248, 250, 252, 0.8)',
     backdropFilter: 'blur(10px)',
-    borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+    borderBottom: darkMode 
+        ? '1px solid rgba(255, 255, 255, 0.05)'
+        : '1px solid rgba(0, 0, 0, 0.08)',
     marginBottom: '32px',
 }));
 
@@ -54,13 +61,14 @@ const GradientText = styled(Typography)(() => ({
     fontWeight: 800,
 }));
 
-// --- Main Component ---
+
 
 export function PolicyDashboardPage() {
     const [searchParams, setSearchParams] = useSearchParams();
     const viewParam = searchParams.get('view');
+    const { isDarkMode } = useTheme();
 
-    // If in creation mode, render PolicyCreationPage
+    
     if (viewParam === 'create') {
         return (
             <PolicyCreationPage 
@@ -69,11 +77,11 @@ export function PolicyDashboardPage() {
         );
     }
 
-    // Default view: Show saved policies
+    
     return (
-        <DashboardContainer>
-            {/* Animated Header */}
-            <HeaderSection>
+        <DashboardContainer darkMode={isDarkMode}>
+            {}
+            <HeaderSection darkMode={isDarkMode}>
                 <Container maxWidth="xl">
                     <motion.div
                         initial={{ opacity: 0, y: -20 }}
@@ -103,7 +111,11 @@ export function PolicyDashboardPage() {
                                     </GradientText>
                                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
                                         <AutoAwesome sx={{ fontSize: 16, color: '#10b981' }} />
-                                        <Typography variant="body1" color="#94a3b8" fontWeight={500}>
+                                        <Typography 
+                                            variant="body1" 
+                                            color={isDarkMode ? '#94a3b8' : '#64748b'} 
+                                            fontWeight={500}
+                                        >
                                             AI-Powered Air Quality Policy Management System
                                         </Typography>
                                     </Box>
@@ -157,7 +169,7 @@ export function PolicyDashboardPage() {
                 </Container>
             </HeaderSection>
 
-            {/* Main Content */}
+            {}
             <Container maxWidth="xl" sx={{ position: 'relative', pb: 6 }}>
                 <SavedPoliciesView />
             </Container>

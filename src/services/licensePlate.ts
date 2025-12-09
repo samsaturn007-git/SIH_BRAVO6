@@ -6,10 +6,10 @@ interface PlateDetection {
   location: { x: number; y: number; width: number; height: number };
 }
 
-// Simulated AI model for license plate detection
+
 const detectLicensePlates = async (frameData: ImageData): Promise<PlateDetection[]> => {
-  // In a real implementation, this would use a machine learning model
-  // For demo purposes, we'll generate realistic-looking detections
+  
+  
   const generateRandomPlate = () => {
     const regions = ['MH', 'KA', 'DL', 'TN', 'GJ'];
     const numbers = Math.floor(Math.random() * 100).toString().padStart(2, '0');
@@ -20,11 +20,11 @@ const detectLicensePlates = async (frameData: ImageData): Promise<PlateDetection
   };
 
   const vehicleTypes = ['Car', 'Bike', 'Truck', 'Bus'];
-  const numDetections = Math.floor(Math.random() * 3) + 1; // 1-3 detections per frame
+  const numDetections = Math.floor(Math.random() * 3) + 1; 
 
   return Array.from({ length: numDetections }, () => ({
     plateNumber: generateRandomPlate(),
-    confidence: 0.85 + Math.random() * 0.14, // 85-99% confidence
+    confidence: 0.85 + Math.random() * 0.14, 
     timestamp: new Date().toISOString(),
     vehicleType: vehicleTypes[Math.floor(Math.random() * vehicleTypes.length)],
     location: {
@@ -36,7 +36,7 @@ const detectLicensePlates = async (frameData: ImageData): Promise<PlateDetection
   }));
 };
 
-// Process video frame for license plate detection
+
 const processVideoFrame = async (videoElement: HTMLVideoElement): Promise<PlateDetection[]> => {
   const canvas = document.createElement('canvas');
   canvas.width = videoElement.videoWidth;

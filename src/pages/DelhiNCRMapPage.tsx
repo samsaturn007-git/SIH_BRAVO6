@@ -10,7 +10,7 @@ export default function DelhiNCRMapPage() {
   const [selectedCenter, setSelectedCenter] = useState<DataCenterReading | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Fetch data
+  
   useEffect(() => {
     const loadData = async () => {
       setIsLoading(true);
@@ -57,7 +57,7 @@ export default function DelhiNCRMapPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_80%,rgba(34,197,94,0.05),transparent_50%)]"></div>
       </div>
 
-      {/* Animated Grid Pattern */}
+      {}
       <div className="fixed inset-0 opacity-10">
         <div className="absolute inset-0" style={{
           backgroundImage: `linear-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px),
@@ -67,7 +67,7 @@ export default function DelhiNCRMapPage() {
       </div>
 
       <div className="relative z-10 p-6">
-        {/* Enhanced Header */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -106,7 +106,7 @@ export default function DelhiNCRMapPage() {
             </div>
           </div>
 
-          {/* Stats Cards */}
+          {}
           <div className="grid grid-cols-5 gap-4">
             {[
               { label: 'Total Stations', value: CPCB_DATA_CENTERS.length, icon: MapPin, color: 'blue' },
@@ -137,7 +137,7 @@ export default function DelhiNCRMapPage() {
           </div>
         </motion.div>
 
-        {/* Interactive Map */}
+        {}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -154,11 +154,11 @@ export default function DelhiNCRMapPage() {
           />
         </motion.div>
 
-        {/* Main Content - Fixed Layout */}
+        {}
         <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-          {/* Left Sidebar - Enhanced Controls */}
+          {}
           <div className="xl:col-span-3 space-y-4">
-            {/* Search with Animation */}
+            {}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -186,7 +186,7 @@ export default function DelhiNCRMapPage() {
               </Card>
             </motion.div>
 
-            {/* Pollutant Selector */}
+            {}
             <Card className="p-4 bg-slate-800/40 backdrop-blur-md border-slate-700/50 hover:border-slate-600/50 transition-all duration-300">
               <h3 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
                 <Filter className="w-4 h-4 text-purple-400" />
@@ -208,7 +208,7 @@ export default function DelhiNCRMapPage() {
               </div>
             </Card>
 
-            {/* Time Range */}
+            {}
             <Card className="p-4 bg-slate-800/40 backdrop-blur-md border-slate-700/50 hover:border-slate-600/50 transition-all duration-300">
               <h3 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
                 <Clock className="w-4 h-4 text-cyan-400" />
@@ -230,7 +230,7 @@ export default function DelhiNCRMapPage() {
               </div>
             </Card>
 
-            {/* Layer Controls */}
+            {}
             <Card className="p-4 bg-slate-800/40 backdrop-blur-md border-slate-700/50 hover:border-slate-600/50 transition-all duration-300">
               <h3 className="text-sm font-semibold text-white mb-3 flex items-center gap-2">
                 <Layers className="w-4 h-4 text-green-400" />
@@ -258,7 +258,7 @@ export default function DelhiNCRMapPage() {
               </div>
             </Card>
 
-            {/* Stats */}
+            {}
             <Card className="p-4 bg-slate-800/40 backdrop-blur-md border-slate-700/50 hover:border-slate-600/50 transition-all duration-300">
               <h3 className="text-sm font-semibold text-white mb-3">Statistics</h3>
               <div className="space-y-3 text-sm">
@@ -282,7 +282,7 @@ export default function DelhiNCRMapPage() {
             </Card>
           </div>
 
-          {/* Center - Station List */}
+          {}
           <div className="xl:col-span-6">
             <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
               <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
@@ -394,7 +394,7 @@ export default function DelhiNCRMapPage() {
                 </div>
               )}
 
-              {/* Enhanced Legend */}
+              {}
               <div className="mt-6 pt-4 border-t border-slate-700/50">
                 <div className="flex items-center gap-4 flex-wrap">
                   <span className="text-sm font-bold text-white">AQI Scale:</span>
@@ -423,7 +423,7 @@ export default function DelhiNCRMapPage() {
             </Card>
           </div>
 
-          {/* Right Sidebar - Detail Panel */}
+          {}
           <div className="xl:col-span-3">
             <AnimatePresence mode="wait">
               {selectedCenter ? (
@@ -434,7 +434,7 @@ export default function DelhiNCRMapPage() {
                   transition={{ duration: 0.3 }}
                 >
                   <Card className="bg-slate-800/50 border-slate-700/50 backdrop-blur-sm overflow-hidden">
-                    {/* Header */}
+                    {}
                     <div className="p-4 border-b border-slate-700/50 flex items-start justify-between">
                       <div className="flex-1">
                         <h3 className="text-lg font-bold text-white mb-1">
@@ -457,7 +457,7 @@ export default function DelhiNCRMapPage() {
                       </button>
                     </div>
 
-                    {/* AQI Display */}
+                    {}
                     <div className="p-6 border-b border-slate-700/50">
                       <div className="text-center">
                         <div
@@ -476,7 +476,7 @@ export default function DelhiNCRMapPage() {
                           {getPollutionSeverity(selectedCenter.aqi).description}
                         </p>
 
-                        {/* Trend Indicator */}
+                        {}
                         <div className="mt-4 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900/50">
                           {selectedCenter.trend === 'improving' ? (
                             <>
@@ -498,7 +498,7 @@ export default function DelhiNCRMapPage() {
                       </div>
                     </div>
 
-                    {/* Pollutants */}
+                    {}
                     <div className="p-4 border-b border-slate-700/50">
                       <h4 className="text-sm font-semibold text-white mb-3">Pollutant Levels</h4>
                       <div className="space-y-3">
@@ -527,7 +527,7 @@ export default function DelhiNCRMapPage() {
                       </div>
                     </div>
 
-                    {/* Environmental Data */}
+                    {}
                     <div className="p-4 border-b border-slate-700/50">
                       <h4 className="text-sm font-semibold text-white mb-3">Environmental Data</h4>
                       <div className="grid grid-cols-2 gap-3">
@@ -570,7 +570,7 @@ export default function DelhiNCRMapPage() {
                       </div>
                     </div>
 
-                    {/* Station Info */}
+                    {}
                     <div className="p-4">
                       <div className="space-y-2 text-xs">
                         <div className="flex justify-between">

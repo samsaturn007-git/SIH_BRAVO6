@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Info, TrendingUp, AlertCircle } from 'lucide-react';
+import { useTheme } from '@/contexts/ThemeContext';
 import {
   ResponsiveContainer,
   RadarChart,
@@ -32,7 +33,8 @@ interface AdvancedCorrelationChartsProps {
 export function AdvancedCorrelationCharts({
   apportionmentData
 }: AdvancedCorrelationChartsProps) {
-  // Prepare radar chart data - source contributions across pollutants
+  const { isDarkMode } = useTheme();
+  
   const radarData = (() => {
     const sourceMap = new Map<string, any>();
     
@@ -52,7 +54,7 @@ export function AdvancedCorrelationCharts({
     return Array.from(sourceMap.values());
   })();
 
-  // Prepare heatmap-style data for correlation matrix
+  
   const correlationMatrix = (() => {
     const matrix: any[] = [];
     
@@ -61,7 +63,7 @@ export function AdvancedCorrelationCharts({
         const poll1 = apportionmentData[i];
         const poll2 = apportionmentData[j];
         
-        // Calculate correlation based on shared sources
+        
         let correlation = 0;
         let sharedSources = 0;
         
@@ -69,7 +71,7 @@ export function AdvancedCorrelationCharts({
           const s2 = poll2.sources.find(s => s.source === s1.source);
           if (s2) {
             const weight = Math.min(s1.contribution, s2.contribution) / 100;
-            correlation += weight * 0.8; // Scale factor
+            correlation += weight * 0.8; 
             sharedSources++;
           }
         });
@@ -87,7 +89,7 @@ export function AdvancedCorrelationCharts({
     return matrix;
   })();
 
-  // Source dominance data
+  
   const sourceDominance = (() => {
     const sources = new Map<string, { total: number; count: number; pollutants: string[] }>();
     
@@ -116,15 +118,19 @@ export function AdvancedCorrelationCharts({
 
   return (
     <div className="space-y-6">
-      {/* Source Contribution Radar Chart */}
+      {}
       <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-xl font-black text-white flex items-center gap-2">
+            <h3 className={`text-xl font-black flex items-center gap-2 ${
+              isDarkMode ? 'text-white' : 'text-slate-900'
+            }`}>
               <TrendingUp className="w-6 h-6 text-blue-400" />
               Source Contribution Profile
             </h3>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className={`text-sm mt-1 ${
+              isDarkMode ? 'text-gray-400' : 'text-gray-600'
+            }`}>
               Multi-pollutant impact analysis for each source
             </p>
           </div>
@@ -178,7 +184,9 @@ export function AdvancedCorrelationCharts({
         <div className="mt-4 p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
           <div className="flex items-start gap-2">
             <Info className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
-            <p className="text-xs text-gray-300">
+            <p className={`text-xs ${
+              isDarkMode ? 'text-gray-300' : 'text-gray-700'
+            }`}>
               <strong className="text-blue-400">Interpretation:</strong> Larger radar area indicates broader multi-pollutant impact. 
               Vehicular and Road Dust show significant contributions across multiple pollutants.
             </p>
@@ -186,15 +194,19 @@ export function AdvancedCorrelationCharts({
         </div>
       </Card>
 
-      {/* Correlation Matrix Scatter */}
+      {}
       <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-xl font-black text-white flex items-center gap-2">
+            <h3 className={`text-xl font-black flex items-center gap-2 ${
+              isDarkMode ? 'text-white' : 'text-slate-900'
+            }`}>
               <AlertCircle className="w-6 h-6 text-purple-400" />
               Cross-Pollutant Correlation Matrix
             </h3>
-            <p className="text-sm text-gray-400 mt-1">
+            <p className={`text-sm mt-1 ${
+              isDarkMode ? 'text-gray-400' : 'text-gray-600'
+            }`}>
               Shared source analysis between pollutant pairs
             </p>
           </div>
@@ -277,19 +289,27 @@ export function AdvancedCorrelationCharts({
                 className="w-full h-2 rounded-full mb-2"
                 style={{ backgroundColor: item.color }}
               />
-              <p className="text-xs font-bold text-white mb-0.5">{item.label}</p>
-              <p className="text-[10px] text-gray-400">{item.range}</p>
+              <p className={`text-xs font-bold mb-0.5 ${
+                isDarkMode ? 'text-white' : 'text-slate-900'
+              }`}>{item.label}</p>
+              <p className={`text-[10px] ${
+                isDarkMode ? 'text-gray-400' : 'text-gray-600'
+              }`}>{item.range}</p>
             </div>
           ))}
         </div>
       </Card>
 
-      {/* Source Dominance Bar Chart */}
+      {}
       <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h3 className="text-xl font-black text-white">Source Dominance Index</h3>
-            <p className="text-sm text-gray-400 mt-1">
+            <h3 className={`text-xl font-black ${
+              isDarkMode ? 'text-white' : 'text-slate-900'
+            }`}>Source Dominance Index</h3>
+            <p className={`text-sm mt-1 ${
+              isDarkMode ? 'text-gray-400' : 'text-gray-600'
+            }`}>
               Average contribution across all pollutants
             </p>
           </div>
@@ -310,7 +330,9 @@ export function AdvancedCorrelationCharts({
                     className="w-4 h-4 rounded-full"
                     style={{ backgroundColor: source.color }}
                   />
-                  <span className="text-sm font-bold text-white">
+                  <span className={`text-sm font-bold ${
+                    isDarkMode ? 'text-white' : 'text-slate-900'
+                  }`}>
                     {source.source}
                   </span>
                   <Badge
@@ -332,8 +354,10 @@ export function AdvancedCorrelationCharts({
                 </div>
               </div>
 
-              {/* Progress Bar */}
-              <div className="relative h-3 bg-slate-900/50 rounded-full overflow-hidden">
+              {}
+              <div className={`relative h-3 rounded-full overflow-hidden ${
+                isDarkMode ? 'bg-slate-900/50' : 'bg-slate-200'
+              }`}>
                 <motion.div
                   initial={{ width: 0 }}
                   animate={{ width: `${source.average}%` }}
@@ -346,12 +370,14 @@ export function AdvancedCorrelationCharts({
                 />
               </div>
 
-              {/* Affected Pollutants */}
+              {}
               <div className="mt-2 flex flex-wrap gap-1">
                 {source.pollutants.map((pollutant, pIdx) => (
                   <span
                     key={pIdx}
-                    className="text-xs px-2 py-0.5 rounded bg-slate-900/50 text-gray-400"
+                    className={`text-xs px-2 py-0.5 rounded ${
+                      isDarkMode ? 'bg-slate-900/50 text-gray-400' : 'bg-slate-100 text-gray-600'
+                    }`}
                   >
                     {pollutant}
                   </span>

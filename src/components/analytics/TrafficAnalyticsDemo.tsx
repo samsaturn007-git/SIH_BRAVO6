@@ -98,7 +98,7 @@ export function TrafficAnalyticsDemo() {
         </p>
       </div>
 
-      {/* Demo Controls */}
+      {}
       <Card className="p-6 bg-gradient-to-r from-blue-500/10 to-purple-500/10">
         <h3 className="text-lg font-semibold mb-4">Interactive Demo Controls</h3>
         <div className="flex flex-wrap gap-4 items-center">
@@ -144,7 +144,7 @@ export function TrafficAnalyticsDemo() {
         </div>
       </Card>
 
-      {/* Current Scenario Display */}
+      {}
       <Card className="p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold">{currentData.title}</h3>
@@ -174,7 +174,7 @@ export function TrafficAnalyticsDemo() {
         </div>
       </Card>
 
-      {/* Features Overview */}
+      {}
       <Card className="p-6">
         <h3 className="text-lg font-semibold mb-4">Enhanced Features Implemented</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -195,7 +195,7 @@ export function TrafficAnalyticsDemo() {
         </div>
       </Card>
 
-      {/* Usage Instructions */}
+      {}
       <Card className="p-6 bg-gradient-to-r from-green-500/10 to-blue-500/10">
         <h3 className="text-lg font-semibold mb-4">How to Use the Enhanced Traffic Analytics</h3>
         <div className="space-y-3 text-sm">

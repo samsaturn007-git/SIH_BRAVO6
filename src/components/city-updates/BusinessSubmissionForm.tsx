@@ -21,7 +21,7 @@ export function BusinessSubmissionForm({ onSubmitSuccess }: BusinessSubmissionFo
       setLoading(true);
       setError(null);
 
-      // Create submission object
+      
       const submission: BusinessSubmission = {
         businessName: formData.get('businessName') as string,
         description: formData.get('description') as string,
@@ -37,7 +37,7 @@ export function BusinessSubmissionForm({ onSubmitSuccess }: BusinessSubmissionFo
         }
       };
 
-      // Simulate API delay
+      
       await new Promise(resolve => setTimeout(resolve, 1000));
       
       console.log('Submission received:', submission);

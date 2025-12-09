@@ -138,7 +138,7 @@ export function SecurityAnalytics() {
     };
 
     fetchData();
-    const interval = setInterval(fetchData, 30 * 1000); // Update every 30 seconds
+    const interval = setInterval(fetchData, 30 * 1000); 
     return () => clearInterval(interval);
   }, [selectedCity]);
 
@@ -199,7 +199,7 @@ export function SecurityAnalytics() {
 
   return (
     <div className="space-y-6">
-      {/* Header Section */}
+      {}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Security Analytics</h1>
@@ -219,9 +219,9 @@ export function SecurityAnalytics() {
         </div>
       </div>
 
-      {/* KPI Cards */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Active Alerts Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-red-500/10 to-red-600/5 border border-red-500/20 relative overflow-hidden">
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-4">
@@ -254,11 +254,11 @@ export function SecurityAnalytics() {
             </div>
           </div>
 
-          {/* Background decoration */}
+          {}
           <div className="absolute top-0 right-0 w-24 h-24 bg-red-500/10 rounded-full transform translate-x-8 -translate-y-8"></div>
         </Card>
 
-        {/* Surveillance Network Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-blue-500/10 to-blue-600/5 border border-blue-500/20 relative overflow-hidden">
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-4">
@@ -288,11 +288,11 @@ export function SecurityAnalytics() {
             </div>
           </div>
 
-          {/* Background decoration */}
+          {}
           <div className="absolute top-0 right-0 w-24 h-24 bg-blue-500/10 rounded-full transform translate-x-8 -translate-y-8"></div>
         </Card>
 
-        {/* 24h Incidents Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-amber-500/10 to-amber-600/5 border border-amber-500/20 relative overflow-hidden">
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-4">
@@ -323,12 +323,12 @@ export function SecurityAnalytics() {
             </div>
           </div>
 
-          {/* Background decoration */}
+          {}
           <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/10 rounded-full transform translate-x-8 -translate-y-8"></div>
         </Card>
       </div>
 
-      {/* Hourly Alert Trend Chart */}
+      {}
       <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
         <div className="mb-6">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
@@ -404,7 +404,7 @@ export function SecurityAnalytics() {
         </div>
       </Card>
 
-      {/* Zone-wise Security Status Chart */}
+      {}
       <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
         <div className="mb-6">
           <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
@@ -483,7 +483,7 @@ export function SecurityAnalytics() {
       </Card>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Incident Types Chart */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -543,7 +543,7 @@ export function SecurityAnalytics() {
           </div>
         </Card>
 
-        {/* Response Time Analysis */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -558,7 +558,7 @@ export function SecurityAnalytics() {
             <ResponsiveBar
               data={securityData.incidentTypes.map(incident => ({
                 type: incident.type,
-                responseTime: Math.round(5 + Math.random() * 15), // Simulated response times
+                responseTime: Math.round(5 + Math.random() * 15), 
                 priority: incident.count > 10 ? 'High' : incident.count > 5 ? 'Medium' : 'Low'
               }))}
               keys={['responseTime']}
@@ -620,9 +620,9 @@ export function SecurityAnalytics() {
         </Card>
       </div>
 
-      {/* Security Insights & Actions */}
+      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Security Analysis */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-6">
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
@@ -634,7 +634,7 @@ export function SecurityAnalytics() {
           </div>
 
           <div className="space-y-6">
-            {/* High Priority Alerts */}
+            {}
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <ShieldExclamationIcon className="h-5 w-5 text-red-400" />
@@ -670,7 +670,7 @@ export function SecurityAnalytics() {
 
             <Separator className="bg-gray-700" />
 
-            {/* System Status */}
+            {}
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <ShieldCheckIcon className="h-5 w-5 text-blue-400" />
@@ -711,7 +711,7 @@ export function SecurityAnalytics() {
           </div>
         </Card>
 
-        {/* Action Items */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-6">
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
@@ -723,7 +723,7 @@ export function SecurityAnalytics() {
           </div>
 
           <div className="space-y-6">
-            {/* Immediate Actions */}
+            {}
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <BellAlertIcon className="h-5 w-5 text-amber-400" />
@@ -762,7 +762,7 @@ export function SecurityAnalytics() {
 
             <Separator className="bg-gray-700" />
 
-            {/* Routine Actions */}
+            {}
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <ClockIcon className="h-5 w-5 text-purple-400" />
@@ -798,7 +798,7 @@ export function SecurityAnalytics() {
         </Card>
       </div>
 
-      {/* Footer Information */}
+      {}
       <Card className="p-4 bg-gradient-to-r from-gray-800/50 to-gray-700/50 border border-gray-600/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm text-gray-400">
           <div className="flex items-center gap-4">

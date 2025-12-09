@@ -1,12 +1,12 @@
 import { AQIPrediction, initializeAQIPredictor, predictAQI } from './ml/aqi_predictor';
 import { LOCATION_COORDINATES } from '@/contexts/CityContext';
 
-// City coordinates mapping for AQI data fetching - Updated with complete Delhi NCR coverage
+
 const CITY_COORDINATES: Record<string, { lat: number; lng: number }> = {
-  // Import all Delhi NCR locations from CityContext
+  
   ...LOCATION_COORDINATES,
   
-  // Delhi-NCR monitoring stations (keep existing CPCB stations)
+  
   'delhi': { lat: 28.6139, lng: 77.2090 },
   'anand-vihar': { lat: 28.6469, lng: 77.3166 },
   'ito': { lat: 28.6282, lng: 77.2422 },
@@ -30,7 +30,7 @@ const CITY_COORDINATES: Record<string, { lat: number; lng: number }> = {
   'sector-16a': { lat: 28.4089, lng: 77.3178 },
   'sector-30': { lat: 28.4334, lng: 77.3167 },
   
-  // Other cities (for backward compatibility)
+  
   'thane': { lat: 19.2183, lng: 72.9781 },
   'mumbai': { lat: 19.0760, lng: 72.8777 },
   'bangalore': { lat: 12.9716, lng: 77.5946 },
@@ -111,24 +111,20 @@ export const getAqiImpact = (aqi: number): string => {
   return 'Health warning of emergency conditions: everyone is more likely to be affected.';
 };
 
-/**
- * Calculate AQI from PM2.5 concentration using EPA/CPCB standard breakpoints
- * @param pm25 - PM2.5 concentration in μg/m³
- * @returns AQI value
- */
+
 export const calculateAQIFromPM25 = (pm25: number): number => {
-  // EPA/CPCB AQI breakpoints for PM2.5 (24-hour average)
+  
   const breakpoints = [
-    { cLow: 0.0, cHigh: 12.0, iLow: 0, iHigh: 50 },      // Good
-    { cLow: 12.1, cHigh: 35.4, iLow: 51, iHigh: 100 },   // Moderate
-    { cLow: 35.5, cHigh: 55.4, iLow: 101, iHigh: 150 },  // Unhealthy for Sensitive Groups
-    { cLow: 55.5, cHigh: 150.4, iLow: 151, iHigh: 200 }, // Unhealthy
-    { cLow: 150.5, cHigh: 250.4, iLow: 201, iHigh: 300 },// Very Unhealthy
-    { cLow: 250.5, cHigh: 350.4, iLow: 301, iHigh: 400 },// Hazardous
-    { cLow: 350.5, cHigh: 500.4, iLow: 401, iHigh: 500 } // Hazardous (higher)
+    { cLow: 0.0, cHigh: 12.0, iLow: 0, iHigh: 50 },      
+    { cLow: 12.1, cHigh: 35.4, iLow: 51, iHigh: 100 },   
+    { cLow: 35.5, cHigh: 55.4, iLow: 101, iHigh: 150 },  
+    { cLow: 55.5, cHigh: 150.4, iLow: 151, iHigh: 200 }, 
+    { cLow: 150.5, cHigh: 250.4, iLow: 201, iHigh: 300 },
+    { cLow: 250.5, cHigh: 350.4, iLow: 301, iHigh: 400 },
+    { cLow: 350.5, cHigh: 500.4, iLow: 401, iHigh: 500 } 
   ];
 
-  // Find the appropriate breakpoint
+  
   let bp = breakpoints[0];
   for (const breakpoint of breakpoints) {
     if (pm25 >= breakpoint.cLow && pm25 <= breakpoint.cHigh) {
@@ -137,12 +133,12 @@ export const calculateAQIFromPM25 = (pm25: number): number => {
     }
   }
 
-  // If concentration is higher than highest breakpoint, use the last one
+  
   if (pm25 > breakpoints[breakpoints.length - 1].cHigh) {
-    return 500; // Maximum AQI
+    return 500; 
   }
 
-  // Calculate AQI using the formula: I = ((IHigh - ILow) / (CHigh - CLow)) * (C - CLow) + ILow
+  
   const aqi = Math.round(
     ((bp.iHigh - bp.iLow) / (bp.cHigh - bp.cLow)) * (pm25 - bp.cLow) + bp.iLow
   );
@@ -150,11 +146,7 @@ export const calculateAQIFromPM25 = (pm25: number): number => {
   return aqi;
 };
 
-/**
- * Calculate PM2.5 concentration from AQI (reverse calculation)
- * @param aqi - AQI value
- * @returns PM2.5 concentration in μg/m³
- */
+
 export const calculatePM25FromAQI = (aqi: number): number => {
   const breakpoints = [
     { cLow: 0.0, cHigh: 12.0, iLow: 0, iHigh: 50 },
@@ -174,28 +166,24 @@ export const calculatePM25FromAQI = (aqi: number): number => {
     }
   }
 
-  // Reverse formula: C = ((CHigh - CLow) / (IHigh - ILow)) * (I - ILow) + CLow
+  
   const pm25 = 
     ((bp.cHigh - bp.cLow) / (bp.iHigh - bp.iLow)) * (aqi - bp.iLow) + bp.cLow;
 
   return Math.round(pm25 * 10) / 10;
 };
 
-/**
- * Calculate AQI from PM10 concentration using EPA/CPCB standard breakpoints
- * @param pm10 - PM10 concentration in μg/m³
- * @returns AQI value
- */
+
 export const calculateAQIFromPM10 = (pm10: number): number => {
-  // EPA/CPCB AQI breakpoints for PM10 (24-hour average)
+  
   const breakpoints = [
-    { cLow: 0, cHigh: 54, iLow: 0, iHigh: 50 },       // Good
-    { cLow: 55, cHigh: 154, iLow: 51, iHigh: 100 },   // Moderate
-    { cLow: 155, cHigh: 254, iLow: 101, iHigh: 150 }, // Unhealthy for Sensitive Groups
-    { cLow: 255, cHigh: 354, iLow: 151, iHigh: 200 }, // Unhealthy
-    { cLow: 355, cHigh: 424, iLow: 201, iHigh: 300 }, // Very Unhealthy
-    { cLow: 425, cHigh: 504, iLow: 301, iHigh: 400 }, // Hazardous
-    { cLow: 505, cHigh: 604, iLow: 401, iHigh: 500 }  // Hazardous (higher)
+    { cLow: 0, cHigh: 54, iLow: 0, iHigh: 50 },       
+    { cLow: 55, cHigh: 154, iLow: 51, iHigh: 100 },   
+    { cLow: 155, cHigh: 254, iLow: 101, iHigh: 150 }, 
+    { cLow: 255, cHigh: 354, iLow: 151, iHigh: 200 }, 
+    { cLow: 355, cHigh: 424, iLow: 201, iHigh: 300 }, 
+    { cLow: 425, cHigh: 504, iLow: 301, iHigh: 400 }, 
+    { cLow: 505, cHigh: 604, iLow: 401, iHigh: 500 }  
   ];
 
   let bp = breakpoints[0];
@@ -217,7 +205,7 @@ export const calculateAQIFromPM10 = (pm10: number): number => {
   return aqi;
 };
 
-// Fetch real AQI from Google API
+
 interface GoogleAirQualityResponse {
   currentConditions: {
     indexes: Array<{
@@ -236,7 +224,7 @@ interface GoogleAirQualityResponse {
   };
 }
 
-// Google Weather API Response Interface
+
 interface GoogleWeatherResponse {
   current: {
     temperature: number;
@@ -246,9 +234,9 @@ interface GoogleWeatherResponse {
   };
 }
 
-// Fallback AQI data in case all APIs fail
+
 const FALLBACK_AQI = {
-  aqi: 45 + Math.floor(Math.random() * 30), // Random AQI between 45-75 (Good to Moderate)
+  aqi: 45 + Math.floor(Math.random() * 30), 
   category: 'Moderate',
   pollutants: {
     pm25: 10 + Math.random() * 20,
@@ -260,9 +248,9 @@ const FALLBACK_AQI = {
   }
 };
 
-// Historical AQI data point interface
+
 export interface HistoricalAqiDataPoint {
-  dt: number; // Unix timestamp
+  dt: number; 
   main: {
     aqi: number;
   };
@@ -278,7 +266,7 @@ export interface HistoricalAqiDataPoint {
   };
 }
 
-// Function to fetch real weather data from OpenWeatherMap
+
 export const fetchRealWeatherData = async (lat: number, lng: number): Promise<{
   temperature: number;
   humidity: number;
@@ -287,7 +275,7 @@ export const fetchRealWeatherData = async (lat: number, lng: number): Promise<{
   source: 'openweather' | 'fallback';
 }> => {
   try {
-    // Use OpenWeatherMap for weather data since it's more reliable for temperature/humidity
+    
     const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
     if (apiKey && apiKey !== 'YOUR_OPENWEATHER_API_KEY') {
       const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lng}&appid=${apiKey}&units=metric`;
@@ -305,7 +293,7 @@ export const fetchRealWeatherData = async (lat: number, lng: number): Promise<{
       }
     }
 
-    // Fallback to simulated data
+    
     return {
       temperature: 25 + Math.random() * 10,
       humidity: 50 + Math.random() * 30,
@@ -325,12 +313,12 @@ export const fetchRealWeatherData = async (lat: number, lng: number): Promise<{
   }
 };
 
-// Function to fetch historical AQI data
+
 export const fetchHistoricalAQI = async (
   lat: number,
   lng: number,
-  start: number, // Unix timestamp
-  end?: number // Optional end timestamp (defaults to now)
+  start: number, 
+  end?: number 
 ): Promise<HistoricalAqiDataPoint[]> => {
   try {
     const apiKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
@@ -359,7 +347,7 @@ export const fetchRealAQI = async (lat: number, lng: number): Promise<{
   source: 'openweather' | 'google' | 'waqi' | 'fallback';
 }> => {
   try {
-    // First try Google's AQI API with the provided key
+    
     const googleApiKey = import.meta.env.VITE_GOOGLE_API_KEY;
     if (googleApiKey) {
       try {
@@ -404,7 +392,7 @@ export const fetchRealAQI = async (lat: number, lng: number): Promise<{
       }
     }
 
-    // Try World Air Quality Index (WAQI) API as fallback
+    
     const waqiApiKey = import.meta.env.VITE_WAQI_API_KEY;
     if (waqiApiKey && waqiApiKey !== 'REDACTED') {
       try {
@@ -437,7 +425,7 @@ export const fetchRealAQI = async (lat: number, lng: number): Promise<{
       }
     }
 
-    // Try OpenWeatherMap Air Pollution API as final fallback
+    
     const owmApiKey = import.meta.env.VITE_OPENWEATHER_API_KEY;
     if (owmApiKey && owmApiKey !== 'YOUR_OPENWEATHER_API_KEY') {
       try {
@@ -446,10 +434,10 @@ export const fetchRealAQI = async (lat: number, lng: number): Promise<{
 
         if (response.ok) {
           const data = await response.json();
-          const aqi = data.list?.[0]?.main?.aqi || 1; // AQI from 1-5, need to convert to standard AQI
+          const aqi = data.list?.[0]?.main?.aqi || 1; 
           const components = data.list?.[0]?.components || {};
 
-          // Convert 1-5 AQI to standard 0-500 AQI
+          
           const aqiValue = Math.round((aqi - 1) * 125);
 
           return {
@@ -471,7 +459,7 @@ export const fetchRealAQI = async (lat: number, lng: number): Promise<{
       }
     }
 
-    // If all APIs fail, return fallback data
+    
     console.warn('All AQI APIs failed, using fallback data');
     return {
       ...FALLBACK_AQI,
@@ -480,7 +468,7 @@ export const fetchRealAQI = async (lat: number, lng: number): Promise<{
 
   } catch (error) {
     console.error('Error fetching AQI data:', error);
-    // Return fallback data if there's an error
+    
     return {
       ...FALLBACK_AQI,
       source: 'fallback'
@@ -488,7 +476,7 @@ export const fetchRealAQI = async (lat: number, lng: number): Promise<{
   }
 };
 
-// Simulate historical hourly data for 24 hours
+
 const generateHistoricalData = (timestamp: Date) => {
   const data = [];
   const baseAqi = Math.floor(Math.random() * 100) + 50;
@@ -509,11 +497,11 @@ const generateHistoricalData = (timestamp: Date) => {
   return data;
 };
 
-// Helper function to get location-based environmental data
+
 const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: number) => {
   const cityKey = city.toLowerCase();
 
-  // City-specific environmental baselines - Updated with Delhi NCR data
+  
   const cityData: Record<string, {
     aqi: number;
     temperature: number;
@@ -521,7 +509,7 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
     co2: number;
     windSpeed: number;
   }> = {
-    // Delhi Zones
+    
     'central-delhi': { aqi: 135, temperature: 26, humidity: 58, co2: 465, windSpeed: 7 },
     'north-delhi': { aqi: 145, temperature: 25, humidity: 55, co2: 475, windSpeed: 8 },
     'south-delhi': { aqi: 115, temperature: 27, humidity: 52, co2: 445, windSpeed: 9 },
@@ -529,7 +517,7 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
     'west-delhi': { aqi: 130, temperature: 26, humidity: 57, co2: 460, windSpeed: 8 },
     'new-delhi': { aqi: 125, temperature: 27, humidity: 55, co2: 455, windSpeed: 8 },
     
-    // NCR Cities
+    
     'noida': { aqi: 140, temperature: 26, humidity: 58, co2: 470, windSpeed: 7 },
     'greater-noida': { aqi: 135, temperature: 27, humidity: 56, co2: 465, windSpeed: 8 },
     'ghaziabad': { aqi: 150, temperature: 26, humidity: 59, co2: 480, windSpeed: 7 },
@@ -538,7 +526,7 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
     'sonipat': { aqi: 125, temperature: 25, humidity: 55, co2: 455, windSpeed: 10 },
     'meerut': { aqi: 135, temperature: 26, humidity: 56, co2: 465, windSpeed: 9 },
     
-    // Industrial Areas (Higher pollution)
+    
     'mayapuri': { aqi: 165, temperature: 27, humidity: 55, co2: 495, windSpeed: 6 },
     'naraina': { aqi: 160, temperature: 27, humidity: 56, co2: 490, windSpeed: 6 },
     'bawana': { aqi: 170, temperature: 26, humidity: 57, co2: 500, windSpeed: 6 },
@@ -546,12 +534,12 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
     'wazirpur': { aqi: 168, temperature: 26, humidity: 57, co2: 498, windSpeed: 6 },
     'okhla-industrial': { aqi: 172, temperature: 27, humidity: 56, co2: 502, windSpeed: 6 },
     
-    // Landfills (Very high pollution)
+    
     'ghazipur-landfill': { aqi: 185, temperature: 27, humidity: 60, co2: 515, windSpeed: 5 },
     'bhalswa': { aqi: 180, temperature: 26, humidity: 59, co2: 510, windSpeed: 5 },
     'okhla-landfill': { aqi: 182, temperature: 27, humidity: 58, co2: 512, windSpeed: 5 },
     
-    // Traffic Corridors (High pollution during rush hours)
+    
     'ring-road': { aqi: 148, temperature: 26, humidity: 56, co2: 478, windSpeed: 7 },
     'outer-ring-road': { aqi: 152, temperature: 26, humidity: 57, co2: 482, windSpeed: 7 },
     'nh-48': { aqi: 155, temperature: 27, humidity: 55, co2: 485, windSpeed: 8 },
@@ -559,12 +547,12 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
     'ito-ashram': { aqi: 150, temperature: 26, humidity: 58, co2: 480, windSpeed: 7 },
     'dhaula-kuan-airport': { aqi: 143, temperature: 26, humidity: 56, co2: 473, windSpeed: 8 },
     
-    // Legacy monitoring stations
+    
     'delhi': { aqi: 130, temperature: 26, humidity: 58, co2: 460, windSpeed: 8 },
     'anand-vihar': { aqi: 155, temperature: 26, humidity: 60, co2: 485, windSpeed: 6 },
     'ito': { aqi: 145, temperature: 26, humidity: 58, co2: 475, windSpeed: 7 },
     
-    // Other cities
+    
     'thane': { aqi: 82, temperature: 27, humidity: 73, co2: 418, windSpeed: 11 },
     'mumbai': { aqi: 85, temperature: 28, humidity: 75, co2: 420, windSpeed: 12 },
     'bangalore': { aqi: 75, temperature: 24, humidity: 65, co2: 400, windSpeed: 10 },
@@ -584,33 +572,33 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
 
   const baseData = cityData[cityKey] || cityData['central-delhi'];
 
-  // Add some realistic variation
+  
   const now = new Date();
   const hour = now.getHours();
-  const season = Math.floor((now.getMonth() + 1) / 3); // 0=winter, 1=spring, 2=summer, 3=autumn
+  const season = Math.floor((now.getMonth() + 1) / 3); 
 
-  // Time-based variations
+  
   let tempVariation = 0;
   let humidityVariation = 0;
   let co2Variation = 0;
 
-  // Daily temperature cycle
+  
   if (hour >= 6 && hour <= 18) {
-    tempVariation = Math.sin((hour - 6) * Math.PI / 12) * 5; // Peak at noon
+    tempVariation = Math.sin((hour - 6) * Math.PI / 12) * 5; 
   } else {
-    tempVariation = -2 - Math.random() * 3; // Cooler at night
+    tempVariation = -2 - Math.random() * 3; 
   }
 
-  // Humidity inversely related to temperature
+  
   humidityVariation = -tempVariation * 0.8;
 
-  // CO2 higher during rush hours
+  
   if ((hour >= 7 && hour <= 9) || (hour >= 17 && hour <= 19)) {
     co2Variation = 20 + Math.random() * 15;
   }
 
-  // Seasonal adjustments (Delhi NCR has distinct seasons)
-  const seasonalTemp = [0, 3, 8, 2][season]; // Winter, Spring, Summer, Autumn
+  
+  const seasonalTemp = [0, 3, 8, 2][season]; 
   const seasonalHumidity = [0, -5, -10, 5][season];
 
   return {
@@ -622,38 +610,38 @@ const getLocationBasedEnvironmentalData = (city: string, lat: number, lng: numbe
   };
 };
 
-// Helper function to get location-based AQI baseline (for backward compatibility)
+
 const getLocationBasedAqi = (lat: number, lng: number): number => {
-  // Delhi area (high pollution)
+  
   if (lat > 28 && lat < 29 && lng > 76 && lng < 78) return 120;
 
-  // Mumbai area (moderate pollution)
+  
   if (lat > 18 && lat < 20 && lng > 72 && lng < 73) return 85;
 
-  // Bangalore area (moderate pollution)
+  
   if (lat > 12 && lat < 13 && lng > 77 && lng < 78) return 75;
 
-  // Chennai area (moderate pollution)
+  
   if (lat > 12 && lat < 14 && lng > 80 && lng < 81) return 80;
 
-  // Kolkata area (high pollution)
+  
   if (lat > 22 && lat < 23 && lng > 88 && lng < 89) return 110;
 
-  // Default for other locations
+  
   return 70;
 };
 
-// Helper function to get time-based AQI variation
+
 const getTimeBasedVariation = (hour: number): number => {
-  // AQI typically higher during rush hours and lower at night
-  if (hour >= 7 && hour <= 9) return 25; // Morning rush
-  if (hour >= 17 && hour <= 19) return 30; // Evening rush
-  if (hour >= 22 || hour <= 5) return -20; // Night time
-  if (hour >= 10 && hour <= 16) return 10; // Daytime
-  return 0; // Default
+  
+  if (hour >= 7 && hour <= 9) return 25; 
+  if (hour >= 17 && hour <= 19) return 30; 
+  if (hour >= 22 || hour <= 5) return -20; 
+  if (hour >= 10 && hour <= 16) return 10; 
+  return 0; 
 };
 
-// Function to fetch real historical data for different time ranges
+
 const fetchRealHistoricalData = async (
   lat: number,
   lng: number,
@@ -666,13 +654,13 @@ const fetchRealHistoricalData = async (
 }> => {
   const now = new Date();
   try {
-    // Try to fetch real historical data from OpenWeatherMap
+    
     const dailyStart = Math.floor((now.getTime() - 24 * 60 * 60 * 1000) / 1000);
     const dailyData = await fetchHistoricalAQI(lat, lng, dailyStart);
 
     let hasRealData = dailyData.length > 0;
 
-    // Process daily data into hourly averages
+    
     const hourlyAverages = Array.from({ length: 24 }, (_, i) => {
       const hour = i.toString().padStart(2, '0') + ':00';
 
@@ -684,11 +672,11 @@ const fetchRealHistoricalData = async (
 
         const averageAqi = hourData.length > 0
           ? Math.round(hourData.reduce((sum, d) => sum + (d.main.aqi - 1) * 125, 0) / hourData.length)
-          : Math.round(70 + Math.random() * 30); // Fallback for missing hours
+          : Math.round(70 + Math.random() * 30); 
 
         return { hour, averageAqi };
       } else {
-        // Generate realistic simulated data based on location and time
+        
         const baseAqi = getLocationBasedAqi(lat, lng);
         const timeVariation = getTimeBasedVariation(i);
         const averageAqi = Math.round(baseAqi + timeVariation + (Math.random() * 20 - 10));
@@ -697,14 +685,14 @@ const fetchRealHistoricalData = async (
       }
     });
 
-    // For weekly data, generate last 7 days with realistic variations
+    
     const baseAqi = getLocationBasedAqi(lat, lng);
     const weeklyData = Array.from({ length: 7 }, (_, i) => {
       const date = new Date();
       date.setDate(date.getDate() - (6 - i));
       const dayName = date.toLocaleDateString('en-US', { weekday: 'short' });
 
-      // Weekend typically has lower AQI due to less traffic
+      
       const isWeekend = date.getDay() === 0 || date.getDay() === 6;
       const weekendAdjustment = isWeekend ? -15 : 0;
 
@@ -713,30 +701,30 @@ const fetchRealHistoricalData = async (
       return { week: dayName, averageAqi: Math.max(0, Math.min(500, averageAqi)) };
     });
 
-    // For monthly data, generate last 12 months with seasonal variations
+    
     const monthlyData = Array.from({ length: 12 }, (_, i) => {
       const date = new Date();
       date.setMonth(date.getMonth() - (11 - i));
       const month = date.toLocaleDateString('en-US', { month: 'short' });
 
-      // Seasonal variations (winter months typically have higher AQI in India)
+      
       const monthNum = date.getMonth();
       let seasonalAdjustment = 0;
-      if (monthNum >= 10 || monthNum <= 2) seasonalAdjustment = 25; // Winter
-      else if (monthNum >= 3 && monthNum <= 5) seasonalAdjustment = 10; // Summer
-      else seasonalAdjustment = -10; // Monsoon
+      if (monthNum >= 10 || monthNum <= 2) seasonalAdjustment = 25; 
+      else if (monthNum >= 3 && monthNum <= 5) seasonalAdjustment = 10; 
+      else seasonalAdjustment = -10; 
 
       const averageAqi = Math.round(baseAqi + seasonalAdjustment + (Math.random() * 20 - 10));
 
       return { month, averageAqi: Math.max(0, Math.min(500, averageAqi)) };
     });
 
-    // For yearly data, generate last 5 years with gradual improvement trend
+    
     const yearlyData = Array.from({ length: 5 }, (_, i) => {
       const year = (new Date().getFullYear() - (4 - i)).toString();
 
-      // Simulate gradual improvement over years (optimistic trend)
-      const yearlyImprovement = i * 5; // 5 AQI improvement per year
+      
+      const yearlyImprovement = i * 5; 
       const averageAqi = Math.round(baseAqi + 20 - yearlyImprovement + (Math.random() * 15 - 7.5));
 
       return { year, averageAqi: Math.max(0, Math.min(500, averageAqi)) };
@@ -752,7 +740,7 @@ const fetchRealHistoricalData = async (
   } catch (error) {
     console.error('Error fetching historical data, using simulated data:', error);
 
-    // Fallback to simulated data
+    
     return {
       daily: Array.from({ length: 24 }, (_, i) => ({
         hour: i.toString().padStart(2, '0') + ':00',
@@ -779,16 +767,16 @@ const fetchRealHistoricalData = async (
   }
 };
 
-// Main Function: Fetch All Environmental Data
+
 export const fetchEnvironmentalData = async (city?: string): Promise<EnvironmentalData> => {
   const now = new Date();
 
-  // Get city-specific coordinates and environmental data
+  
   const cityKey = city?.toLowerCase() || 'central-delhi';
   const cityCoords = CITY_COORDINATES[cityKey] || CITY_COORDINATES['central-delhi'];
   const cityEnvData = getLocationBasedEnvironmentalData(cityKey, cityCoords.lat, cityCoords.lng);
 
-  // Fetch real AQI data for the specific city
+  
   let realAqi: number;
   let category: string;
   let pollutants: Record<string, number>;
@@ -809,7 +797,7 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
     dataSource = 'fallback';
   }
 
-  // Fetch real weather data (temperature, humidity, etc.)
+  
   let realWeatherData: {
     temperature: number;
     humidity: number;
@@ -832,13 +820,13 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
     };
   }
 
-  // Fetch real historical data for all time ranges
+  
   const timeRangeData = await fetchRealHistoricalData(cityCoords.lat, cityCoords.lng, 'daily');
 
-  // Generate historical data for ML prediction (using daily data)
+  
   const historicalData = generateHistoricalData(now);
 
-  // AQI prediction using ML
+  
   await initializeAQIPredictor(historicalData.map(d => d.aqi));
   const recentAqiValues = historicalData.slice(0, 6).map(d => d.aqi).reverse();
   const prediction = await predictAQI(recentAqiValues);
@@ -848,7 +836,7 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
       timestamp: now.toISOString(),
       temperature: realWeatherData.temperature,
       humidity: realWeatherData.humidity,
-      co2: cityEnvData.co2, // CO2 data is still simulated as it's not available in weather APIs
+      co2: cityEnvData.co2, 
       windSpeed: realWeatherData.windSpeed,
       city: city || 'Central Delhi',
       aqi: {
@@ -865,7 +853,7 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
       }
     },
     hourly: historicalData.map((h, index) => {
-      const hourVariation = Math.sin((index * 2 * Math.PI) / 24) * 3; // Daily cycle
+      const hourVariation = Math.sin((index * 2 * Math.PI) / 24) * 3; 
       return {
         hour: new Date(h.timestamp).getHours().toString().padStart(2, '0') + ':00',
         temperature: Math.round((realWeatherData.temperature + hourVariation) * 10) / 10,

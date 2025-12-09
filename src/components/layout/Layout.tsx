@@ -10,17 +10,17 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(false); // Start closed on mobile
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false); 
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
   const { isDarkMode } = useTheme();
   const { selectedCity, setSelectedCity } = useCity();
   const location = useLocation();
 
-  // Check if current page is map view
+  
   const isMapView = location.pathname === '/map';
 
-  // Handle responsive behavior
+  
   useEffect(() => {
     const handleResize = () => {
       setIsMobile(window.innerWidth < 768);
@@ -38,7 +38,7 @@ export function Layout({ children }: LayoutProps) {
     setIsSidebarOpen(!isSidebarOpen);
   }, [isSidebarOpen]);
 
-  // Calculate margin based on screen size and sidebar state
+  
   const getMainMargin = () => {
     if (isMobile) return '0';
     return isSidebarCollapsed ? '72px' : '280px';

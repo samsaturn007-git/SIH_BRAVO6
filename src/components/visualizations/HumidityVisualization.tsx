@@ -24,11 +24,11 @@ interface HumidityVisualizationProps {
 }
 
 const getHumidityColor = (humidity: number) => {
-  if (humidity <= 30) return '#EF4444'; // Red - Too dry
-  if (humidity <= 40) return '#F59E0B'; // Amber - Low
-  if (humidity <= 60) return '#10B981'; // Green - Optimal
-  if (humidity <= 70) return '#06B6D4'; // Cyan - High
-  return '#3B82F6'; // Blue - Excessive
+  if (humidity <= 30) return '#EF4444'; 
+  if (humidity <= 40) return '#F59E0B'; 
+  if (humidity <= 60) return '#10B981'; 
+  if (humidity <= 70) return '#06B6D4'; 
+  return '#3B82F6'; 
 };
 
 const getHumidityCategory = (humidity: number): string => {
@@ -100,7 +100,7 @@ export function HumidityVisualization({
   const trend = currentHumidity - previousHumidity;
   const trendPercent = previousHumidity !== 0 ? (trend / previousHumidity) * 100 : 0;
   
-  // Prepare data for different visualization types
+  
   const lineData = [{
     id: 'humidity',
     data: data.map(d => ({ x: d.x, y: d.y }))
@@ -112,7 +112,7 @@ export function HumidityVisualization({
     color: getHumidityColor(d.y)
   }));
 
-  // Prepare pie chart data for humidity distribution
+  
   const humidityRanges = [
     { id: 'Too Dry', label: 'Too Dry (≤30%)', value: 0, color: '#EF4444' },
     { id: 'Low', label: 'Low (31-40%)', value: 0, color: '#F59E0B' },
@@ -292,12 +292,12 @@ export function HumidityVisualization({
         );
 
       case 'gauge':
-        // Simple gauge representation using a semi-circle
+        
         const gaugeAngle = (currentHumidity / 100) * 180;
         return (
           <div className="flex flex-col items-center justify-center h-full">
             <div className="relative w-64 h-32 mb-8">
-              {/* Gauge Background */}
+              {}
               <svg className="w-full h-full" viewBox="0 0 200 100">
                 <path
                   d="M 20 80 A 80 80 0 0 1 180 80"
@@ -306,7 +306,7 @@ export function HumidityVisualization({
                   strokeWidth="12"
                   strokeLinecap="round"
                 />
-                {/* Gauge Fill */}
+                {}
                 <path
                   d="M 20 80 A 80 80 0 0 1 180 80"
                   fill="none"
@@ -316,7 +316,7 @@ export function HumidityVisualization({
                   strokeDasharray={`${(gaugeAngle / 180) * 251.3} 251.3`}
                   className="transition-all duration-1000"
                 />
-                {/* Needle */}
+                {}
                 <line
                   x1="100"
                   y1="80"
@@ -330,13 +330,13 @@ export function HumidityVisualization({
                 <circle cx="100" cy="80" r="4" fill="#374151" />
               </svg>
               
-              {/* Gauge Labels */}
+              {}
               <div className="absolute bottom-0 left-0 text-xs text-gray-500">0%</div>
               <div className="absolute bottom-0 right-0 text-xs text-gray-500">100%</div>
               <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 text-xs text-gray-500">50%</div>
             </div>
             
-            {/* Current Value */}
+            {}
             <div className="text-center">
               <div className="text-4xl font-bold text-gray-900 dark:text-white mb-2">
                 {currentHumidity.toFixed(1)}%
@@ -364,7 +364,7 @@ export function HumidityVisualization({
       "before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/5 before:to-transparent before:pointer-events-none",
       className
     )}>
-      {/* Liquid Glass Background */}
+      {}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/30 via-blue-500/20 to-teal-500/30" />
         <div className="absolute top-0 left-0 w-40 h-40 bg-gradient-radial from-cyan-300/30 to-transparent rounded-full blur-2xl animate-pulse" />
@@ -393,7 +393,7 @@ export function HumidityVisualization({
             </div>
           </div>
           
-          {/* Trend Badge */}
+          {}
           {visualizationType !== 'gauge' && visualizationType !== 'pie' && (
             <Badge className={cn(
               "text-xs font-medium backdrop-blur-sm border border-white/30 shadow-lg",
@@ -426,7 +426,7 @@ export function HumidityVisualization({
           {renderVisualization()}
         </div>
         
-        {/* Humidity Info */}
+        {}
         {visualizationType !== 'gauge' && (
           <div className="mt-4 p-3 bg-white/10 dark:bg-gray-800/10 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg">
             <div className="flex justify-between items-center text-sm">

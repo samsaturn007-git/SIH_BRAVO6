@@ -9,6 +9,7 @@ import {
   subscribeToAlerts, 
   unsubscribeFromAlerts 
 } from '@/services/smartAlerts';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const FilterContainer = styled(Box)(({ theme }) => ({
   padding: '16px 12px',
@@ -28,8 +29,10 @@ const FilterContainer = styled(Box)(({ theme }) => ({
   },
 }));
 
-const SectionTitle = styled(Typography)(({ theme }) => ({
-  color: 'rgba(255, 255, 255, 0.8)',
+const SectionTitle = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== 'darkMode',
+})<{ darkMode?: boolean }>(({ theme, darkMode }) => ({
+  color: darkMode ? 'rgba(255, 255, 255, 0.8)' : 'rgba(50, 50, 70, 0.9)',
   fontSize: '0.8rem',
   fontWeight: 700,
   textTransform: 'uppercase',
@@ -45,8 +48,10 @@ const SectionTitle = styled(Typography)(({ theme }) => ({
     width: '4px',
     height: '4px',
     borderRadius: '50%',
-    background: 'linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.6) 100%)',
-    boxShadow: '0 0 6px rgba(255, 255, 255, 0.5)',
+    background: darkMode 
+      ? 'linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.6) 100%)'
+      : 'linear-gradient(135deg, #6C5DD3 0%, rgba(108, 93, 211, 0.6) 100%)',
+    boxShadow: darkMode ? '0 0 6px rgba(255, 255, 255, 0.5)' : '0 0 6px rgba(108, 93, 211, 0.5)',
   },
 }));
 
@@ -156,12 +161,14 @@ const StatusIndicator = styled(FiberManualRecordIcon)<{ alertcolor: string }>(({
   },
 }));
 
-const AlertText = styled(Typography)({
-  color: 'rgba(255, 255, 255, 0.95)',
+const AlertText = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== 'darkMode',
+})<{ darkMode?: boolean }>(({ darkMode }) => ({
+  color: darkMode ? 'rgba(255, 255, 255, 0.95)' : 'rgba(50, 50, 70, 0.95)',
   fontSize: '0.85rem',
   fontWeight: 500,
   letterSpacing: '0.2px',
-});
+}));
 
 const CountChip = styled(Chip)<{ alertseverity: string }>(({ theme, alertseverity }) => ({
   height: '22px',
@@ -203,7 +210,7 @@ interface AlertTypeFilterProps {
   isCollapsed?: boolean;
 }
 
-// Alert type configuration from Supabase
+
 const getAlertTypeConfig = () => [
   {
     type: 'Critical',
@@ -227,6 +234,7 @@ const getAlertTypeConfig = () => [
 
 export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
   const navigate = useNavigate();
+  const { isDarkMode } = useTheme();
   const [alertCounts, setAlertCounts] = useState({
     critical: 0,
     warning: 0,
@@ -236,7 +244,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
   const [realtimeChannel, setRealtimeChannel] = useState<RealtimeChannel | null>(null);
   const alertTypes = getAlertTypeConfig();
 
-  // Fetch alert counts from Supabase
+  
   const fetchAlertCounts = async () => {
     const { data, error } = await getAlertCountsByType();
     if (error) {
@@ -246,15 +254,15 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
     }
   };
 
-  // Initial fetch
+  
   useEffect(() => {
     fetchAlertCounts();
   }, []);
 
-  // Setup real-time subscriptions
+  
   useEffect(() => {
     const channel = subscribeToAlerts(() => {
-      // Refresh counts when alerts change
+      
       fetchAlertCounts();
     });
 
@@ -267,7 +275,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
     };
   }, []);
 
-  // Periodic refresh as fallback (every 30 seconds)
+  
   useEffect(() => {
     const interval = setInterval(() => {
       fetchAlertCounts();
@@ -280,7 +288,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
     navigate(`/alerts?type=${severity}`);
   };
 
-  // Combine alert types with dynamic counts
+  
   const alertTypesWithCounts = alertTypes.map(alert => ({
     ...alert,
     count: alertCounts[alert.severity as keyof typeof alertCounts] || 0
@@ -298,7 +306,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
           alignItems: 'center',
           position: 'relative'
         }}>
-          {/* Total alerts indicator */}
+          {}
           <Box sx={{ 
             position: 'relative',
             padding: '8px',
@@ -314,7 +322,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
             }
           }} onClick={() => navigate('/alerts')}>
             <Typography sx={{ 
-              color: 'white', 
+              color: isDarkMode ? 'white' : '#1a1a2e', 
               fontSize: '0.7rem', 
               fontWeight: 700,
               textAlign: 'center',
@@ -323,7 +331,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
               {totalAlerts}
             </Typography>
             <Typography sx={{ 
-              color: 'rgba(255, 255, 255, 0.7)', 
+              color: isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(50, 50, 70, 0.7)', 
               fontSize: '0.6rem', 
               textAlign: 'center',
               lineHeight: 1,
@@ -334,7 +342,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
             </Typography>
           </Box>
           
-          {/* Individual alert indicators */}
+          {}
           {alertTypesWithCounts.map((alert) => (
             <Box 
               key={alert.type} 
@@ -385,7 +393,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
 
   return (
     <FilterContainer>
-      {/* Alert Summary */}
+      {}
       <Box sx={{ 
         marginBottom: '16px',
         padding: '12px',
@@ -403,7 +411,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
       }} onClick={() => navigate('/alerts')}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
           <Typography sx={{ 
-            color: 'rgba(255, 255, 255, 0.9)', 
+            color: isDarkMode ? 'rgba(255, 255, 255, 0.9)' : 'rgba(50, 50, 70, 0.9)', 
             fontSize: '0.8rem', 
             fontWeight: 600,
             letterSpacing: '0.3px'
@@ -411,7 +419,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
             Active Alerts
           </Typography>
           <Typography sx={{ 
-            color: 'white', 
+            color: isDarkMode ? 'white' : '#1a1a2e', 
             fontSize: '1.1rem', 
             fontWeight: 700,
             textShadow: '0 1px 2px rgba(0, 0, 0, 0.3)'
@@ -444,7 +452,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
         )}
       </Box>
       
-      <SectionTitle>AI Alert Types</SectionTitle>
+      <SectionTitle darkMode={isDarkMode}>AI Alert Types</SectionTitle>
       <AlertList>
         {alertTypesWithCounts.map((alert) => (
           <ListItem key={alert.type} disablePadding>
@@ -456,7 +464,7 @@ export function AlertTypeFilter({ isCollapsed = false }: AlertTypeFilterProps) {
                 <StatusIndicator alertcolor={alert.color} />
               </ListItemIcon>
               <ListItemText
-                primary={<AlertText>{alert.type}</AlertText>}
+                primary={<AlertText darkMode={isDarkMode}>{alert.type}</AlertText>}
               />
               <CountChip 
                 label={alert.count} 

@@ -32,12 +32,12 @@ interface AirQualityVisualizationProps {
 }
 
 const getAqiColor = (aqi: number) => {
-  if (aqi <= 50) return '#00E396';    // Good - Green
-  if (aqi <= 100) return '#FEB019';   // Moderate - Yellow
-  if (aqi <= 150) return '#FF4560';   // Unhealthy for Sensitive - Orange
-  if (aqi <= 200) return '#775DD0';   // Unhealthy - Purple
-  if (aqi <= 300) return '#FF1010';   // Very Unhealthy - Red
-  return '#7A0000';                   // Hazardous - Dark Red
+  if (aqi <= 50) return '#00E396';    
+  if (aqi <= 100) return '#FEB019';   
+  if (aqi <= 150) return '#FF4560';   
+  if (aqi <= 200) return '#775DD0';   
+  if (aqi <= 300) return '#FF1010';   
+  return '#7A0000';                   
 };
 
 const getAqiCategory = (aqi: number): string => {
@@ -126,7 +126,7 @@ export function AirQualityVisualization({
   const trendPercent = previousAqi !== 0 ? (trend / previousAqi) * 100 : 0;
   const CurrentAqiIcon = getAqiIcon(currentAqi);
   
-  // Prepare data for different visualization types
+  
   const lineData = [{
     id: 'aqi',
     data: data.map(d => ({ x: d.x, y: d.y }))
@@ -138,7 +138,7 @@ export function AirQualityVisualization({
     color: getAqiColor(d.y)
   }));
 
-  // Prepare pie chart data for AQI distribution
+  
   const aqiRanges = [
     { id: 'Good', label: 'Good (0-50)', value: 0, color: '#00E396' },
     { id: 'Moderate', label: 'Moderate (51-100)', value: 0, color: '#FEB019' },
@@ -159,7 +159,7 @@ export function AirQualityVisualization({
 
   const pieData = aqiRanges.filter(range => range.value > 0);
 
-  // Prepare heatmap data for pollutants over time
+  
   const heatmapData = data.slice(0, 12).map((d, index) => ({
     id: d.x,
     data: [
@@ -172,7 +172,7 @@ export function AirQualityVisualization({
     ]
   }));
 
-  // Prepare pollutants bar chart
+  
   const pollutantsData = [
     { pollutant: 'PM2.5', value: data[data.length - 1]?.pollutants?.pm25 || Math.random() * 50 + 10, unit: 'μg/m³', color: '#FF4560' },
     { pollutant: 'PM10', value: data[data.length - 1]?.pollutants?.pm10 || Math.random() * 80 + 20, unit: 'μg/m³', color: '#FF6B6B' },
@@ -438,7 +438,7 @@ export function AirQualityVisualization({
       "before:absolute before:inset-0 before:bg-gradient-to-br before:from-white/5 before:to-transparent before:pointer-events-none",
       className
     )}>
-      {/* Liquid Glass Background */}
+      {}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute inset-0 bg-gradient-to-br from-purple-400/30 via-indigo-500/20 to-blue-500/30" />
         <div className="absolute top-0 right-0 w-40 h-40 bg-gradient-radial from-purple-300/30 to-transparent rounded-full blur-2xl animate-pulse" />
@@ -470,7 +470,7 @@ export function AirQualityVisualization({
             </div>
           </div>
           
-          {/* Trend Badge */}
+          {}
           {visualizationType !== 'heatmap' && visualizationType !== 'pie' && visualizationType !== 'pollutants' && (
             <Badge className={cn(
               "text-xs font-medium backdrop-blur-sm border border-white/30 shadow-lg",
@@ -503,7 +503,7 @@ export function AirQualityVisualization({
           {renderVisualization()}
         </div>
         
-        {/* AQI Info */}
+        {}
         {visualizationType !== 'heatmap' && visualizationType !== 'pollutants' && (
           <div className="mt-4 p-3 bg-white/10 dark:bg-gray-800/10 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg">
             <div className="flex justify-between items-center text-sm">
@@ -524,7 +524,7 @@ export function AirQualityVisualization({
           </div>
         )}
 
-        {/* Health Advisory */}
+        {}
         <div className="mt-4 p-3 bg-white/10 dark:bg-gray-800/10 backdrop-blur-sm rounded-xl border border-white/20 dark:border-gray-700/20 shadow-lg" style={{ 
           borderLeft: `4px solid ${getAqiColor(currentAqi)}`
         }}>

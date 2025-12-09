@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import * as THREE from 'three';
 import { CampusModel, CAMPUS_BUILDINGS, SENSOR_LOCATIONS } from '../CampusModel';
 
-// Mock Three.js
+
 vi.mock('three', () => ({
   Scene: vi.fn(() => ({
     add: vi.fn(),
@@ -39,7 +39,7 @@ vi.mock('three', () => ({
   }))
 }));
 
-// Mock ParticleSystem
+
 vi.mock('../ParticleSystem', () => ({
   ParticleSystem: vi.fn(() => ({
     animate: vi.fn(),

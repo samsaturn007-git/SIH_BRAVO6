@@ -31,7 +31,7 @@ export function DetailedCorrelationPanel({
     poll2: string;
   } | null>(null);
 
-  // Build correlation heatmap data
+  
   const heatmapData = (() => {
     const data: Array<{
       pollutant1: string;
@@ -68,7 +68,7 @@ export function DetailedCorrelationPanel({
     return data.sort((a, b) => Math.abs(b.correlation) - Math.abs(a.correlation));
   })();
 
-  // Source-to-pollutant detailed mapping
+  
   const sourceDetailedMapping = (() => {
     const sourceMap = new Map<string, {
       source: string;
@@ -111,7 +111,7 @@ export function DetailedCorrelationPanel({
 
   return (
     <div className="space-y-6">
-      {/* Correlation Heatmap */}
+      {}
       <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -212,7 +212,7 @@ export function DetailedCorrelationPanel({
           ))}
         </div>
 
-        {/* Selected Pair Details */}
+        {}
         {selectedPollutantPair && (
           <motion.div
             initial={{ opacity: 0, height: 0 }}
@@ -265,7 +265,7 @@ export function DetailedCorrelationPanel({
         )}
       </Card>
 
-      {/* Source-to-Pollutant Detailed Mapping */}
+      {}
       <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
         <div className="flex items-center justify-between mb-6">
           <div>
@@ -411,7 +411,7 @@ export function DetailedCorrelationPanel({
         </div>
       </Card>
 
-      {/* Interpretation Guide */}
+      {}
       <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
         <div className="flex items-center gap-2 mb-4">
           <AlertCircle className="w-6 h-6 text-blue-400" />

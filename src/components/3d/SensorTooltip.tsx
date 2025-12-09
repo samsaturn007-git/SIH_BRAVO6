@@ -18,9 +18,7 @@ export interface SensorDataExtended extends SensorLocation {
   stats?: SensorStats;
 }
 
-/**
- * Enhanced Sensor Tooltip - Rich data visualization overlay
- */
+
 export class SensorTooltip {
   private element: HTMLDivElement;
   private isVisible: boolean = false;
@@ -174,14 +172,14 @@ export class SensorTooltip {
       </style>
     `;
 
-    // Position tooltip
+    
     const tooltipWidth = 320;
     const margin = 20;
     
     let left = screenPosition.x + margin;
     let top = screenPosition.y;
 
-    // Keep tooltip on screen
+    
     if (left + tooltipWidth > window.innerWidth) {
       left = screenPosition.x - tooltipWidth - margin;
     }
@@ -257,9 +255,7 @@ export class SensorTooltip {
   }
 }
 
-/**
- * World to screen coordinate converter for 3D tooltips
- */
+
 export class WorldToScreen {
   public static convert(
     position: THREE.Vector3,

@@ -16,7 +16,7 @@ export function ResetPasswordPage() {
   const [isValidToken, setIsValidToken] = useState(false)
 
   useEffect(() => {
-    // Check if we have a valid reset token in the URL
+    
     const hashParams = new URLSearchParams(window.location.hash.substring(1))
     const accessToken = hashParams.get('access_token')
     const type = hashParams.get('type')
@@ -53,7 +53,7 @@ export function ResetPasswordPage() {
 
       if (error) throw error
 
-      // Success - redirect to login
+      
       navigate('/login', {
         replace: true,
         state: { message: "Password updated successfully! Please log in with your new password." }

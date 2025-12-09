@@ -22,6 +22,7 @@ import FactoryOutlinedIcon from '@mui/icons-material/FactoryOutlined';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
 import DirectionsCarOutlinedIcon from '@mui/icons-material/DirectionsCarOutlined';
 import { useCity, LocationOption } from '@/contexts/CityContext';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const getCategoryIcon = (categoryId: string) => {
   switch (categoryId) {
@@ -104,30 +105,40 @@ const CityItem = styled(ListItemButton)<{ selected?: boolean }>(({ theme, select
   },
 }));
 
-const CategoryText = styled(Typography)({
-  color: 'rgba(255, 255, 255, 0.9)',
+const CategoryText = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== 'darkMode',
+})<{ darkMode?: boolean }>(({ darkMode }) => ({
+  color: darkMode ? 'rgba(255, 255, 255, 0.9)' : 'rgba(50, 50, 70, 0.9)',
   fontSize: '0.75rem',
   fontWeight: 600,
   letterSpacing: '0.3px',
-});
+}));
 
-const CityText = styled(Typography)<{ selected?: boolean }>(({ selected }) => ({
-  color: selected ? '#ffffff' : 'rgba(255, 255, 255, 0.8)',
+const CityText = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== 'selected' && prop !== 'darkMode',
+})<{ selected?: boolean; darkMode?: boolean }>(({ selected, darkMode }) => ({
+  color: selected 
+    ? (darkMode ? '#ffffff' : '#6C5DD3') 
+    : (darkMode ? 'rgba(255, 255, 255, 0.8)' : 'rgba(50, 50, 70, 0.85)'),
   fontSize: '13px',
   fontWeight: selected ? 600 : 400,
   transition: 'all 0.3s ease',
 }));
 
-const HeaderText = styled(Typography)({
-  color: 'white',
+const HeaderText = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== 'darkMode',
+})<{ darkMode?: boolean }>(({ darkMode }) => ({
+  color: darkMode ? 'white' : '#1a1a2e',
   fontSize: '0.9rem',
   fontWeight: 500,
-});
+}));
 
-const SubHeaderText = styled(Typography)({
-  color: 'rgba(255, 255, 255, 0.7)',
+const SubHeaderText = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== 'darkMode',
+})<{ darkMode?: boolean }>(({ darkMode }) => ({
+  color: darkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(50, 50, 70, 0.7)',
   fontSize: '0.75rem',
-});
+}));
 
 interface LocationSelectorProps {
   selectedCity: string;
@@ -139,6 +150,7 @@ export function LocationSelector({ selectedCity, onCitySelect, isCollapsed = fal
   const [isExpanded, setIsExpanded] = useState(false);
   const [expandedCategories, setExpandedCategories] = useState<{ [key: string]: boolean }>({});
   const { locationCategories } = useCity();
+  const { isDarkMode } = useTheme();
   
   const toggleCategory = (categoryId: string) => {
     setExpandedCategories(prev => ({
@@ -180,11 +192,11 @@ export function LocationSelector({ selectedCity, onCitySelect, isCollapsed = fal
     <SelectorContainer>
       <HeaderButton onClick={() => setIsExpanded(!isExpanded)}>
         <ListItemIcon sx={{ minWidth: '32px' }}>
-          <LocationOnOutlinedIcon sx={{ color: 'rgba(255, 255, 255, 0.8)', fontSize: '20px' }} />
+          <LocationOnOutlinedIcon sx={{ color: isDarkMode ? 'rgba(255, 255, 255, 0.8)' : 'rgba(108, 93, 211, 0.8)', fontSize: '20px' }} />
         </ListItemIcon>
         <ListItemText
-          primary={<HeaderText>{selectedLocationLabel}</HeaderText>}
-          secondary={<SubHeaderText>Delhi NCR Region</SubHeaderText>}
+          primary={<HeaderText darkMode={isDarkMode}>{selectedLocationLabel}</HeaderText>}
+          secondary={<SubHeaderText darkMode={isDarkMode}>Delhi NCR Region</SubHeaderText>}
         />
         <ExpandIcon expanded={isExpanded} />
       </HeaderButton>
@@ -195,15 +207,15 @@ export function LocationSelector({ selectedCity, onCitySelect, isCollapsed = fal
             {locationCategories.map((category) => (
               <React.Fragment key={category.id}>
                 <CategoryItem onClick={() => toggleCategory(category.id)}>
-                  <ListItemIcon sx={{ minWidth: '28px', color: 'rgba(255, 255, 255, 0.8)' }}>
+                  <ListItemIcon sx={{ minWidth: '28px', color: isDarkMode ? 'rgba(255, 255, 255, 0.8)' : 'rgba(108, 93, 211, 0.8)' }}>
                     {getCategoryIcon(category.id)}
                   </ListItemIcon>
                   <ListItemText
-                    primary={<CategoryText>{category.label}</CategoryText>}
+                    primary={<CategoryText darkMode={isDarkMode}>{category.label}</CategoryText>}
                   />
                   <ChevronRightIcon 
                     sx={{ 
-                      color: 'rgba(255, 255, 255, 0.7)',
+                      color: isDarkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(108, 93, 211, 0.7)',
                       fontSize: '18px',
                       transform: expandedCategories[category.id] ? 'rotate(90deg)' : 'rotate(0deg)',
                       transition: 'transform 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
@@ -225,13 +237,13 @@ export function LocationSelector({ selectedCity, onCitySelect, isCollapsed = fal
                       >
                         <ListItemIcon sx={{ minWidth: '20px' }}>
                           {selectedCity === location.id ? (
-                            <RadioButtonCheckedIcon sx={{ color: '#ffffff', fontSize: '14px' }} />
+                            <RadioButtonCheckedIcon sx={{ color: isDarkMode ? '#ffffff' : '#6C5DD3', fontSize: '14px' }} />
                           ) : (
-                            <RadioButtonUncheckedIcon sx={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '14px' }} />
+                            <RadioButtonUncheckedIcon sx={{ color: isDarkMode ? 'rgba(255, 255, 255, 0.5)' : 'rgba(108, 93, 211, 0.5)', fontSize: '14px' }} />
                           )}
                         </ListItemIcon>
                         <ListItemText
-                          primary={<CityText selected={selectedCity === location.id}>{location.label}</CityText>}
+                          primary={<CityText selected={selectedCity === location.id} darkMode={isDarkMode}>{location.label}</CityText>}
                         />
                       </CityItem>
                     ))}

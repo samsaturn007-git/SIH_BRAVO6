@@ -12,7 +12,7 @@ const EnhancedParking: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [lastUpdate, setLastUpdate] = useState<string>('');
 
-  // Handle parking events
+  
   const handleParkingEvents = useCallback((events: ParkingEvent[]) => {
     console.log('Parking events received:', events);
 
@@ -27,9 +27,9 @@ const EnhancedParking: React.FC = () => {
     setLastUpdate(new Date().toLocaleTimeString());
   }, []);
 
-  // Handle parking status updates
+  
   const handleParkingStatus = useCallback((status: ParkingStatusResponse) => {
-    // Map legacy spot IDs to enhanced format if needed
+    
     const enhancedOccupiedSpots = status.occupied_spots.map((spotId: string) =>
       mapLegacyToEnhanced(spotId)
     );
@@ -39,14 +39,14 @@ const EnhancedParking: React.FC = () => {
     setIsLoading(false);
   }, []);
 
-  // Initialize parking status and set up event listeners
+  
   useEffect(() => {
     const initializeParkingStatus = async () => {
       try {
         setIsLoading(true);
         setError(null);
 
-        // Get initial parking status
+        
         const initialStatus = await parkingEventService.getInitialParkingStatus();
         handleParkingStatus(initialStatus);
 
@@ -57,26 +57,26 @@ const EnhancedParking: React.FC = () => {
       }
     };
 
-    // Initialize
+    
     initializeParkingStatus();
 
-    // Subscribe to parking events for real-time updates
+    
     const unsubscribeEvents = parkingEventService.onParkingEvents(handleParkingEvents);
     const unsubscribeStatus = parkingEventService.onParkingStatus(handleParkingStatus);
 
-    // Cleanup on unmount
+    
     return () => {
       unsubscribeEvents();
       unsubscribeStatus();
     };
   }, [handleParkingEvents, handleParkingStatus]);
 
-  // Get current floor data
+  
   const currentFloorData = ENHANCED_PARKING_FLOORS.find(floor => floor.id === selectedFloor);
   const currentFloorSpots = getFloorSpots(selectedFloor);
   const totalSpots = currentFloorData?.totalSpots || 10;
   
-  // Calculate occupied spots for current floor
+  
   const currentFloorOccupiedSpots = occupiedSpots.filter(spotId => 
     currentFloorSpots.some(spot => spot.id === spotId)
   );
@@ -86,7 +86,7 @@ const EnhancedParking: React.FC = () => {
   };
 
   const handleReportProblem = () => {
-    // TODO: Implement report problem functionality
+    
     alert('Report Problem feature will be implemented soon!');
   };
 
@@ -114,7 +114,7 @@ const EnhancedParking: React.FC = () => {
             Unable to connect to parking detection system: {error}
           </p>
           <p className="text-sm text-red-500 dark:text-red-400 mt-2">
-            Please ensure the Python server is running on http://127.0.0.1:5002
+            Please ensure the Python server is running on http:
           </p>
         </div>
       </div>
@@ -123,7 +123,7 @@ const EnhancedParking: React.FC = () => {
 
   return (
     <div className="p-4 space-y-6">
-      {/* Header with floor selection and statistics */}
+      {}
       <ParkingHeader
         selectedFloor={selectedFloor}
         onFloorSelect={handleFloorSelect}
@@ -135,7 +135,7 @@ const EnhancedParking: React.FC = () => {
         notificationCount={4}
       />
 
-      {/* Loading indicator */}
+      {}
       {isLoading && (
         <div className="flex items-center justify-center py-4">
           <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -143,7 +143,7 @@ const EnhancedParking: React.FC = () => {
         </div>
       )}
 
-      {/* Enhanced parking grid and synchronization status */}
+      {}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
         <div className="xl:col-span-2">
           <EnhancedParkingGrid
@@ -157,7 +157,7 @@ const EnhancedParking: React.FC = () => {
         </div>
       </div>
 
-      {/* Status information */}
+      {}
       <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="text-center">
@@ -182,7 +182,7 @@ const EnhancedParking: React.FC = () => {
           </div>
         </div>
         
-        {/* Real-time status indicator */}
+        {}
         <div className="mt-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className={`w-2 h-2 rounded-full ${isLoading ? 'bg-yellow-500' : 'bg-green-500'} animate-pulse`}></div>
@@ -208,7 +208,7 @@ const EnhancedParking: React.FC = () => {
         </div>
       </div>
 
-      {/* Debug information (can be removed in production) */}
+      {}
       {process.env.NODE_ENV === 'development' && (
         <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-4">
           <h4 className="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">

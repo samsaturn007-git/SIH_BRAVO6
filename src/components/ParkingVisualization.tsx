@@ -10,7 +10,7 @@ export function ParkingVisualization({ total, occupied, className }: ParkingVisu
   const available = total - occupied;
   const occupancyPercentage = Math.round((occupied / total) * 100);
   
-  // Determine the color based on occupancy percentage
+  
   const getOccupancyColor = (percentage: number) => {
     if (percentage < 40) return 'bg-green-400';
     if (percentage < 70) return 'bg-amber-400';
@@ -19,7 +19,7 @@ export function ParkingVisualization({ total, occupied, className }: ParkingVisu
 
   return (
     <div className={cn("w-full space-y-3", className)}>
-      {/* Occupancy Bar */}
+      {}
       <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4 overflow-hidden">
         <div 
           className={cn(
@@ -30,7 +30,7 @@ export function ParkingVisualization({ total, occupied, className }: ParkingVisu
         />
       </div>
       
-      {/* Mini Parking Lot Visualization */}
+      {}
       <div className="grid grid-cols-10 gap-1.5">
         {Array.from({ length: total }).map((_, index) => (
           <div 
@@ -48,7 +48,7 @@ export function ParkingVisualization({ total, occupied, className }: ParkingVisu
         ))}
       </div>
       
-      {/* Legend */}
+      {}
       <div className="flex justify-between text-xs text-gray-500 dark:text-gray-400">
         <div className="flex items-center">
           <div className="w-3 h-3 bg-green-400 rounded-sm mr-1" />

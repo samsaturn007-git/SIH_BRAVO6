@@ -77,7 +77,7 @@
   }
 }
 
-/* Custom Scrollbar Styles */
+
 .custom-scrollbar::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -122,7 +122,7 @@ video {
   will-change: transform;
 }
 
-/* Mapbox Custom Styles */
+
 .mapboxgl-popup-content {
   background: transparent !important;
   padding: 0 !important;
@@ -142,7 +142,7 @@ video {
   overflow: hidden;
 }
 
-/* Custom Animations */
+
 @keyframes shimmer {
   0% {
     background-position: -200% 0;
@@ -217,7 +217,7 @@ video {
   z-index: 50;
 }
 
-/* Enhanced Sidebar Animations */
+
 @keyframes slideInFromLeft {
   from {
     transform: translateX(-100%);
@@ -274,7 +274,7 @@ video {
   animation: glow 2s infinite;
 }
 
-/* Custom Scrollbar for Enhanced Sidebar */
+
 .enhanced-sidebar-scroll::-webkit-scrollbar {
   width: 6px;
 }
@@ -293,7 +293,7 @@ video {
   background: rgba(255, 255, 255, 0.4);
 }
 
-/* Glassmorphism Effects */
+
 .glass-effect {
   background: rgba(255, 255, 255, 0.1);
   backdrop-filter: blur(10px);
@@ -306,7 +306,7 @@ video {
   border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
-/* Layout Transition Fixes */
+
 .layout-container {
   transition: margin-left 225ms cubic-bezier(0.4, 0, 0.6, 1) 0ms;
   will-change: margin-left;
@@ -318,12 +318,12 @@ video {
   will-change: left, width;
 }
 
-/* Prevent content jumping during sidebar transitions */
+
 * {
   box-sizing: border-box;
 }
 
-/* Mobile responsiveness improvements */
+
 @media (max-width: 768px) {
   .layout-container {
     margin-left: 0 !important;
@@ -337,18 +337,18 @@ video {
   }
 }
 
-/* Smooth opacity transitions for sidebar items */
+
 .sidebar-content-transition {
   transition: opacity 150ms cubic-bezier(0.4, 0, 0.6, 1) 0ms,
               transform 150ms cubic-bezier(0.4, 0, 0.6, 1) 0ms;
 }
 
-/* Fix for layout shift on collapse */
+
 .no-layout-shift {
   contain: layout;
 }
 
-/* Alert Toast Animations */
+
 @keyframes pulse-once {
   0%, 100% {
     transform: scale(1);

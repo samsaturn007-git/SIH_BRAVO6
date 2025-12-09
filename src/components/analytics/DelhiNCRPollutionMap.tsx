@@ -31,11 +31,11 @@ export function DelhiNCRPollutionMap({
   const heatLayerRef = useRef<L.LayerGroup | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
-  // Initialize map
+  
   useEffect(() => {
     if (!mapRef.current || mapInstanceRef.current) return;
 
-    // Delhi-NCR center coordinates
+    
     const delhiCenter: [number, number] = [28.6139, 77.2090];
 
     const map = L.map(mapRef.current, {
@@ -46,22 +46,22 @@ export function DelhiNCRPollutionMap({
       preferCanvas: true
     });
 
-    // Custom dark theme tiles
+    
     L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
       maxZoom: 19,
       subdomains: 'abcd'
     }).addTo(map);
 
-    // Add zoom control to top-right
+    
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    // Add custom attribution
+    
     L.control.attribution({
       position: 'bottomright',
       prefix: '<a href="https://leafletjs.com/">Leaflet</a>'
     }).addTo(map);
 
-    // Initialize heat layer
+    
     heatLayerRef.current = L.layerGroup().addTo(map);
 
     mapInstanceRef.current = map;
@@ -72,25 +72,25 @@ export function DelhiNCRPollutionMap({
     };
   }, []);
 
-  // Update markers when data changes
+  
   useEffect(() => {
     if (!mapInstanceRef.current || dataReadings.length === 0) return;
 
     const map = mapInstanceRef.current;
 
-    // Clear existing markers and buffers
+    
     markersRef.current.forEach(marker => marker.remove());
     buffersRef.current.forEach(buffer => buffer.remove());
     markersRef.current = [];
     buffersRef.current = [];
 
-    // Add new markers
+    
     dataReadings.forEach((reading, index) => {
       const { center, aqi } = reading;
       const severity = getPollutionSeverity(aqi);
       const isSelected = selectedCenter?.center.id === center.id;
 
-      // Buffer rings
+      
       if (showBufferRings) {
         const buffer = L.circle([center.position.lat, center.position.lng], {
           radius: center.coverageRadius,
@@ -109,7 +109,7 @@ export function DelhiNCRPollutionMap({
         });
       }
 
-      // Main marker with pulse animation
+      
       const marker = L.circleMarker([center.position.lat, center.position.lng], {
         radius: isSelected ? 14 : 10,
         fillColor: severity.color,
@@ -120,12 +120,12 @@ export function DelhiNCRPollutionMap({
         className: isSelected ? 'marker-pulse selected' : 'marker-pulse'
       }).addTo(map);
 
-      // Animated appearance delay
+      
       setTimeout(() => {
         marker.setStyle({ fillOpacity: 0.9 });
       }, index * 50);
 
-      // Popup content
+      
       const popupContent = `
         <div class="pollution-popup">
           <div class="popup-header" style="border-color: ${severity.color}">
@@ -190,7 +190,7 @@ export function DelhiNCRPollutionMap({
       markersRef.current.push(marker);
     });
 
-    // Fit bounds to show all markers
+    
     if (dataReadings.length > 0) {
       const bounds = L.latLngBounds(
         dataReadings.map(r => [r.center.position.lat, r.center.position.lng])
@@ -199,7 +199,7 @@ export function DelhiNCRPollutionMap({
     }
   }, [dataReadings, selectedCenter, showBufferRings, onCenterSelect]);
 
-  // Update selected marker style
+  
   useEffect(() => {
     if (!selectedCenter) return;
 
@@ -222,7 +222,7 @@ export function DelhiNCRPollutionMap({
     });
   }, [selectedCenter, dataReadings]);
 
-  // Heatmap visualization
+  
   useEffect(() => {
     if (!mapInstanceRef.current || !heatLayerRef.current) return;
 
@@ -261,7 +261,7 @@ export function DelhiNCRPollutionMap({
       className={isFullscreen ? 'fixed inset-0 z-50 p-4' : 'relative'}
     >
       <Card className="overflow-hidden bg-slate-800/50 border-slate-700/50 backdrop-blur-sm">
-        {/* Map Header */}
+        {}
         <div className="absolute top-4 left-4 right-4 z-10 flex items-center justify-between pointer-events-none">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -300,7 +300,7 @@ export function DelhiNCRPollutionMap({
           </div>
         </div>
 
-        {/* Map Container */}
+        {}
         <div
           ref={mapRef}
           className={`transition-all duration-300 ${
@@ -311,7 +311,7 @@ export function DelhiNCRPollutionMap({
           }}
         />
 
-        {/* Map Legend */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -344,7 +344,7 @@ export function DelhiNCRPollutionMap({
           </div>
         </motion.div>
 
-        {/* Active Stations Counter */}
+        {}
         <motion.div
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}

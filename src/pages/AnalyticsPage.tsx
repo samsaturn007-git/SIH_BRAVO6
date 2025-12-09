@@ -29,7 +29,7 @@ export function AnalyticsPage() {
   const { selectedCity } = useCity();
   const [environmentalData, setEnvironmentalData] = useState<EnvironmentalData | null>(null);
 
-  // Fetch data for the active section
+  
   useEffect(() => {
     const fetchSectionData = async () => {
       if (!selectedCity) return;
@@ -62,7 +62,7 @@ export function AnalyticsPage() {
         <button
           className="px-3 sm:px-4 py-1.5 sm:py-2 bg-[#FF4560] hover:bg-[#FF3550] text-white rounded-lg flex items-center justify-center sm:justify-start gap-2 transition-colors text-sm sm:text-base w-full sm:w-auto"
           onClick={() => {
-            // Generate environmental report
+            
             const generateReport = () => {
               const now = new Date().toLocaleString();
               let reportContent = `Environmental Monitoring System Report\nGenerated on: ${now}\n\n`;
@@ -73,7 +73,7 @@ export function AnalyticsPage() {
                 `Humidity: ${environmentalData?.current.humidity || 0}%\n` +
                 `CO₂ Levels: ${environmentalData?.current.co2 || 0} ppm\n`;
 
-              // Create and download the report
+              
               const blob = new Blob([reportContent], { type: 'text/plain' });
               const url = window.URL.createObjectURL(blob);
               const a = document.createElement('a');
@@ -97,7 +97,7 @@ export function AnalyticsPage() {
 
 
 
-      {/* Analytics Content */}
+      {}
       <div className="mt-4 sm:mt-6">
         {renderAnalytics()}
       </div>

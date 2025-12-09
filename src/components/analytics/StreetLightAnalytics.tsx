@@ -102,7 +102,7 @@ export function StreetLightAnalytics() {
     loadData();
   }, [loadData]);
 
-  // Auto-refresh data
+  
   useEffect(() => {
     if (!autoRefresh) return;
 
@@ -113,18 +113,18 @@ export function StreetLightAnalytics() {
     return () => clearInterval(interval);
   }, [autoRefresh, loadData, settings.dashboard.refreshInterval]);
 
-  // Enhanced data processing with city-specific insights
+  
   const enhancedData = useMemo(() => {
     if (!data) return null;
 
     const cityCharacteristics = data.cityCharacteristics;
 
-    // Calculate performance metrics
+    
     const operationalEfficiency = (data.current.activeLights / data.current.totalLights) * 100;
     const energyEfficiency = data.energyStats.efficiency.currentMonth;
     const maintenanceScore = data.current.maintenanceScore;
 
-    // Calculate cost savings from smart features
+    
     const smartSavings = {
       dimming: cityCharacteristics.operationalPatterns.dimming ? 15 : 0,
       motionSensors: cityCharacteristics.operationalPatterns.motionSensors ? 25 : 0,
@@ -133,8 +133,8 @@ export function StreetLightAnalytics() {
 
     const totalSmartSavings = Object.values(smartSavings).reduce((sum, saving) => sum + saving, 0);
 
-    // Calculate environmental impact
-    const carbonFootprint = data.energyStats.monthly * 0.82; // kg CO2 per kWh
+    
+    const carbonFootprint = data.energyStats.monthly * 0.82; 
     const carbonSavings = carbonFootprint * (totalSmartSavings / 100);
 
     return {
@@ -151,11 +151,11 @@ export function StreetLightAnalytics() {
     };
   }, [data]);
 
-  // Chart data preparation
+  
   const chartData = useMemo(() => {
     if (!enhancedData) return { hourly: [], zones: [], efficiency: [] };
 
-    // Hourly energy consumption chart
+    
     const hourlyData = [{
       id: "Energy Usage",
       data: enhancedData.hourly.map(h => ({
@@ -164,7 +164,7 @@ export function StreetLightAnalytics() {
       }))
     }];
 
-    // Zone performance chart
+    
     const zoneData = enhancedData.zones.map(zone => ({
       zone: zone.name,
       lights: zone.lightCount,
@@ -175,7 +175,7 @@ export function StreetLightAnalytics() {
                 zone.priorityLevel === 'medium' ? 2 : 1
     }));
 
-    // Efficiency trends
+    
     const efficiencyData = [{
       id: "Efficiency Trend",
       data: [
@@ -222,7 +222,7 @@ export function StreetLightAnalytics() {
   }
   return (
     <div className="space-y-6">
-      {/* Header with Controls */}
+      {}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <h2 className="text-2xl font-bold">Street Light Analytics</h2>
@@ -234,7 +234,7 @@ export function StreetLightAnalytics() {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          {/* View Mode Selector */}
+          {}
           <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             {(['overview', 'zones', 'efficiency', 'maintenance'] as ViewMode[]).map((mode) => (
               <Button
@@ -253,7 +253,7 @@ export function StreetLightAnalytics() {
             ))}
           </div>
 
-          {/* Action Buttons */}
+          {}
           <Button
             variant="outline"
             size="sm"
@@ -276,7 +276,7 @@ export function StreetLightAnalytics() {
         </div>
       </div>
 
-      {/* City Information */}
+      {}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 text-sm text-gray-500">
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
@@ -305,7 +305,7 @@ export function StreetLightAnalytics() {
         </div>
       </div>
 
-      {/* Enhanced KPI Cards */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card className="p-4 bg-gradient-to-br from-blue-500/10 to-blue-600/5">
           <div className="flex items-center justify-between">
@@ -375,10 +375,10 @@ export function StreetLightAnalytics() {
         </Card>
       </div>
 
-      {/* Main Content Based on View Mode */}
+      {}
       {viewMode === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Energy Consumption Chart */}
+          {}
           <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
               <Zap className="h-5 w-5" />
@@ -422,7 +422,7 @@ export function StreetLightAnalytics() {
           </div>
         </Card>
 
-          {/* Zone Performance Chart */}
+          {}
           <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
             <h3 className="text-lg font-semibold mb-4 flex items-center gap-2">
               <MapPin className="h-5 w-5" />
@@ -493,7 +493,7 @@ export function StreetLightAnalytics() {
         </div>
       )}
 
-      {/* Zones Detail View */}
+      {}
       {viewMode === 'zones' && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

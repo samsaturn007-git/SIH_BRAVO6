@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useTheme } from '@/contexts/ThemeContext';
 import {
   MapPin,
   Radio,
@@ -47,7 +48,7 @@ import {
   Cell
 } from 'recharts';
 
-// Pollutant options
+
 const POLLUTANTS = [
   { id: 'pm25', name: 'PM2.5', unit: 'μg/m³', color: '#FF6B6B', max: 250 },
   { id: 'pm10', name: 'PM10', unit: 'μg/m³', color: '#FFA500', max: 350 },
@@ -65,6 +66,7 @@ const TIME_RANGES = [
 ];
 
 export function SourceIdentificationPage() {
+  const { isDarkMode } = useTheme();
   const [dataReadings, setDataReadings] = useState<DataCenterReading[]>([]);
   const [selectedCenter, setSelectedCenter] = useState<DataCenterReading | null>(null);
   const [selectedPollutant, setSelectedPollutant] = useState('pm25');
@@ -87,7 +89,7 @@ export function SourceIdentificationPage() {
   const [isConnected, setIsConnected] = useState(true);
   const [apiResponseTime, setApiResponseTime] = useState<number>(0);
 
-  // Fetch data
+  
   useEffect(() => {
     let mounted = true;
     let timeoutId: NodeJS.Timeout;
@@ -97,7 +99,7 @@ export function SourceIdentificationPage() {
       
       setIsLoading(true);
       
-      // Set a maximum timeout of 10 seconds
+      
       timeoutId = setTimeout(() => {
         if (mounted && isLoading) {
           console.error('Data fetch timeout - using fallback');
@@ -126,7 +128,7 @@ export function SourceIdentificationPage() {
         if (mounted) {
           clearTimeout(timeoutId);
           console.error('Failed to fetch CPCB data:', error);
-          // Set empty array to show "no data" state instead of infinite loading
+          
           setDataReadings([]);
           setIsLoading(false);
           setIsConnected(false);
@@ -144,7 +146,7 @@ export function SourceIdentificationPage() {
     };
   }, []);
 
-  // Load historical data when time range or center changes
+  
   useEffect(() => {
     const loadHistoricalData = async () => {
       if (selectedCenter && selectedTimeRange !== 'live') {
@@ -159,7 +161,7 @@ export function SourceIdentificationPage() {
           }
         }
       } else {
-        // Clear historical data when switching to live
+        
         setHistoricalData([]);
       }
     };
@@ -167,7 +169,7 @@ export function SourceIdentificationPage() {
     loadHistoricalData();
   }, [selectedCenter, selectedTimeRange]);
 
-  // Calculate averaged readings for all stations when time range changes
+  
   useEffect(() => {
     const loadAveragedData = async () => {
       if (selectedTimeRange === 'live' || dataReadings.length === 0) {
@@ -185,13 +187,13 @@ export function SourceIdentificationPage() {
 
       setIsLoadingHistorical(true);
       try {
-        // Fetch historical data for all stations and calculate averages
+        
         const averagedData = await Promise.all(
           dataReadings.map(async (reading) => {
             try {
               const historicalData = await fetchHistoricalData(reading.center.id, range.hours);
               
-              // Calculate averages
+              
               const avgAQI = Math.round(
                 historicalData.reduce((sum, d) => sum + d.aqi, 0) / historicalData.length
               );
@@ -231,7 +233,7 @@ export function SourceIdentificationPage() {
               };
             } catch (error) {
               console.error(`Error fetching historical data for ${reading.center.id}:`, error);
-              return reading; // Return original reading if fetch fails
+              return reading; 
             }
           })
         );
@@ -248,7 +250,7 @@ export function SourceIdentificationPage() {
     loadAveragedData();
   }, [selectedTimeRange, dataReadings]);
 
-  // Use averaged readings when in historical mode, otherwise use live readings
+  
   const displayReadings = selectedTimeRange === 'live' ? dataReadings : 
     (averagedReadings.length > 0 ? averagedReadings : dataReadings);
 
@@ -258,17 +260,17 @@ export function SourceIdentificationPage() {
     r.center.district.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  // Generate historical sparkline data for cards
+  
   const generateSparklineData = (centerId?: string) => {
-    // If we have historical data for the selected center, use it
+    
     if (selectedTimeRange !== 'live' && historicalData.length > 0 && centerId === selectedCenter?.center.id) {
       return historicalData.map(d => d.aqi);
     }
-    // Otherwise generate random data for sparklines
+    
     return Array.from({ length: 24 }, () => Math.floor(Math.random() * 100) + 50);
   };
 
-  // Calculate correlation coefficient
+  
   const calculateCorrelation = (x: number[], y: number[]): number => {
     const n = x.length;
     const sumX = x.reduce((a, b) => a + b, 0);
@@ -283,7 +285,7 @@ export function SourceIdentificationPage() {
     return denominator === 0 ? 0 : numerator / denominator;
   };
 
-  // Generate correlation data for all pollutant pairs
+  
   const correlationData = useMemo(() => {
     const readings = selectedTimeRange === 'live' ? dataReadings : 
       (averagedReadings.length > 0 ? averagedReadings : dataReadings);
@@ -330,7 +332,7 @@ export function SourceIdentificationPage() {
     return pairs.sort((a, b) => Math.abs(b.correlation) - Math.abs(a.correlation));
   }, [dataReadings, selectedTimeRange, averagedReadings]);
 
-  // Pollutant averages for bar chart
+  
   const pollutantAverages = useMemo(() => {
     const readings = selectedTimeRange === 'live' ? dataReadings : 
       (averagedReadings.length > 0 ? averagedReadings : dataReadings);
@@ -355,14 +357,14 @@ export function SourceIdentificationPage() {
     });
   }, [dataReadings, selectedTimeRange, averagedReadings]);
 
-  // Top pollutants across Delhi NCR
+  
   const topPollutants = useMemo(() => {
     const readings = selectedTimeRange === 'live' ? dataReadings : 
       (averagedReadings.length > 0 ? averagedReadings : dataReadings);
     
     if (readings.length === 0) return [];
 
-    // Calculate average and max for each pollutant
+    
     const pollutantStats = POLLUTANTS.map(pollutant => {
       const values = readings
         .map(r => r.pollutants[pollutant.id as keyof typeof r.pollutants])
@@ -374,7 +376,7 @@ export function SourceIdentificationPage() {
       
       const max = values.length > 0 ? Math.max(...values) : 0;
       
-      // Calculate severity percentage based on pollutant max threshold
+      
       const severityPercent = Math.min(100, (avg / pollutant.max) * 100);
 
       return {
@@ -386,11 +388,11 @@ export function SourceIdentificationPage() {
       };
     });
 
-    // Sort by severity percentage (descending)
+    
     return pollutantStats.sort((a, b) => b.severityPercent - a.severityPercent);
   }, [dataReadings, selectedTimeRange, averagedReadings]);
 
-  // Calculate statistics
+  
   const stats = {
     totalStations: CPCB_DATA_CENTERS.length,
     activeStations: displayReadings.filter(r => r.center.status === 'active').length,
@@ -400,7 +402,7 @@ export function SourceIdentificationPage() {
     strongCorrelations: correlationData.filter(c => Math.abs(c.correlation) > 0.7).length
   };
 
-  // Get correlation strength label and color
+  
   const getCorrelationInfo = (correlation: number) => {
     const abs = Math.abs(correlation);
     if (abs > 0.8) return { label: 'Very Strong', color: '#10b981' };
@@ -412,20 +414,24 @@ export function SourceIdentificationPage() {
 
   return (
     <div className="min-h-screen relative overflow-hidden">
-      {/* Detailed View Modal */}
+      {}
       <DetailedStationModal
         station={detailedViewStation}
         onClose={() => setDetailedViewStation(null)}
       />
 
-      {/* Animated Background */}
-      <div className="fixed inset-0 bg-gradient-to-br from-slate-950 via-blue-950/20 to-slate-900">
+      {}
+      <div className={`fixed inset-0 ${
+        isDarkMode 
+          ? 'bg-gradient-to-br from-slate-950 via-blue-950/20 to-slate-900'
+          : 'bg-gradient-to-br from-slate-50 via-blue-50/50 to-white'
+      }`}>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.1),transparent_50%)]"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_60%,rgba(168,85,247,0.08),transparent_50%)]"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_80%,rgba(34,197,94,0.05),transparent_50%)]"></div>
       </div>
 
-      {/* Animated Grid Pattern */}
+      {}
       <div className="fixed inset-0 opacity-10">
         <div className="absolute inset-0" style={{
           backgroundImage: `linear-gradient(rgba(148, 163, 184, 0.1) 1px, transparent 1px),
@@ -435,18 +441,22 @@ export function SourceIdentificationPage() {
       </div>
 
       <div className="relative z-10">
-        {/* Enhanced Header Section - Policy Dashboard Style */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="relative bg-slate-950/50 backdrop-blur-xl border-b border-white/5 mb-8"
+          className={`relative backdrop-blur-xl border-b mb-8 ${
+            isDarkMode 
+              ? 'bg-slate-950/50 border-white/5'
+              : 'bg-white/80 border-gray-200'
+          }`}
         >
           <div className="px-6 py-12">
             <div className="flex items-center justify-between flex-wrap gap-6">
-              {/* Left Section - Icon + Title */}
+              {}
               <div className="flex items-center gap-6">
-                {/* Icon Container */}
+                {}
                 <motion.div
                   initial={{ scale: 0.8, opacity: 0 }}
                   animate={{ scale: 1, opacity: 1 }}
@@ -458,7 +468,7 @@ export function SourceIdentificationPage() {
                   </div>
                 </motion.div>
 
-                {/* Title Section */}
+                {}
                 <div>
                   <motion.h1
                     initial={{ opacity: 0, x: -20 }}
@@ -475,14 +485,16 @@ export function SourceIdentificationPage() {
                     className="flex items-center gap-2"
                   >
                     <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
-                    <p className="text-slate-400 text-lg font-medium">
+                    <p className={`text-lg font-medium ${
+                      isDarkMode ? 'text-slate-400' : 'text-slate-600'
+                    }`}>
                       AI-Powered Real-Time Air Quality Monitoring • {CPCB_DATA_CENTERS.length} Active Stations
                     </p>
                   </motion.div>
                 </div>
               </div>
 
-              {/* Right Section - Action Buttons */}
+              {}
               <div className="flex gap-3">
                 <motion.div
                   initial={{ opacity: 0, scale: 0.9 }}
@@ -496,8 +508,12 @@ export function SourceIdentificationPage() {
                     size="lg"
                     className={`relative overflow-hidden px-6 py-6 text-base font-bold rounded-2xl transition-all duration-300 ${
                       showCorrelations 
-                        ? 'bg-gradient-to-r from-purple-500/30 to-pink-500/30 border-2 border-purple-500/50 text-white shadow-[0_8px_24px_rgba(168,85,247,0.4)]' 
-                        : 'border-2 border-slate-700 bg-slate-800/50 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-purple-500/20 hover:to-pink-500/20 hover:border-purple-500/40'
+                        ? isDarkMode
+                          ? 'bg-gradient-to-r from-purple-500/30 to-pink-500/30 border-2 border-purple-500/50 text-white shadow-[0_8px_24px_rgba(168,85,247,0.4)]'
+                          : 'bg-gradient-to-r from-purple-500/20 to-pink-500/20 border-2 border-purple-500/40 text-purple-700 shadow-[0_8px_24px_rgba(168,85,247,0.3)]'
+                        : isDarkMode
+                          ? 'border-2 border-slate-700 bg-slate-800/50 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-purple-500/20 hover:to-pink-500/20 hover:border-purple-500/40'
+                          : 'border-2 border-slate-300 bg-white/50 backdrop-blur-sm text-slate-700 hover:bg-gradient-to-r hover:from-purple-500/10 hover:to-pink-500/10 hover:border-purple-500/30'
                     }`}
                     onClick={() => setShowCorrelations(!showCorrelations)}
                   >
@@ -511,9 +527,9 @@ export function SourceIdentificationPage() {
           </div>
         </motion.div>
 
-        {/* Content Section */}
+        {}
         <div className="px-6">
-        {/* Correlation Analysis Section */}
+        {}
         <AnimatePresence>
           {showCorrelations && (
             <motion.div
@@ -523,7 +539,7 @@ export function SourceIdentificationPage() {
               transition={{ duration: 0.5 }}
               className="mb-8 overflow-hidden"
             >
-              {/* CPCB-Based Advanced Correlation Charts */}
+              {}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -532,7 +548,7 @@ export function SourceIdentificationPage() {
                 <AdvancedCorrelationCharts apportionmentData={ALL_APPORTIONMENTS} />
               </motion.div>
 
-              {/* Detailed Correlation Panel with Heatmap */}
+              {}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -542,7 +558,7 @@ export function SourceIdentificationPage() {
                 <DetailedCorrelationPanel apportionmentData={ALL_APPORTIONMENTS} />
               </motion.div>
 
-              {/* Real-time Station Correlations Section */}
+              {}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -552,11 +568,15 @@ export function SourceIdentificationPage() {
                 <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
                   <div className="flex items-center justify-between mb-5">
                     <div>
-                      <h3 className="text-2xl font-black text-white flex items-center gap-2">
+                      <h3 className={`text-2xl font-black flex items-center gap-2 ${
+                        isDarkMode ? 'text-white' : 'text-slate-900'
+                      }`}>
                         <ScatterChart className="w-7 h-7 text-green-400" />
                         Live Station Data Correlations
                       </h3>
-                      <p className="text-sm text-gray-400 mt-1">
+                      <p className={`text-sm mt-1 ${
+                        isDarkMode ? 'text-gray-400' : 'text-gray-600'
+                      }`}>
                         Real-time pollutant relationships from {displayReadings.length} monitoring stations
                       </p>
                     </div>
@@ -570,7 +590,7 @@ export function SourceIdentificationPage() {
                 </Card>
               </motion.div>
 
-              {/* Pollutant Averages Overview */}
+              {}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -579,7 +599,9 @@ export function SourceIdentificationPage() {
               >
                 <Card className="p-8 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
                   <div className="flex items-center justify-between mb-6">
-                    <h2 className="text-3xl font-black text-white flex items-center gap-3">
+                    <h2 className={`text-3xl font-black flex items-center gap-3 ${
+                      isDarkMode ? 'text-white' : 'text-slate-900'
+                    }`}>
                       <BarChart3 className="w-8 h-8 text-blue-400" />
                       Average Pollutant Levels Across All Stations
                     </h2>
@@ -625,7 +647,7 @@ export function SourceIdentificationPage() {
                 </Card>
               </motion.div>
 
-              {/* Correlation Matrix Grid */}
+              {}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
@@ -659,7 +681,9 @@ export function SourceIdentificationPage() {
                           <Card className="p-7 bg-slate-800/40 backdrop-blur-md border-slate-700/50 hover:border-slate-600/50 transition-all">
                             <div className="flex items-start justify-between mb-5">
                               <div className="flex-1">
-                                <h3 className="text-xl font-bold text-white mb-3">
+                                <h3 className={`text-xl font-bold mb-3 ${
+                                  isDarkMode ? 'text-white' : 'text-slate-900'
+                                }`}>
                                   {pair.xPollutant.name} vs {pair.yPollutant.name}
                                 </h3>
                                 <div className="flex items-center gap-4">
@@ -674,7 +698,9 @@ export function SourceIdentificationPage() {
                                   >
                                     r = {pair.correlation.toFixed(3)}
                                   </Badge>
-                                  <span className="text-sm text-gray-300 font-medium">
+                                  <span className={`text-sm font-medium ${
+                                    isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                                  }`}>
                                     {corrInfo.label} {pair.correlation > 0 ? 'Positive' : 'Negative'}
                                   </span>
                                 </div>
@@ -683,7 +709,7 @@ export function SourceIdentificationPage() {
                                 variant="ghost"
                                 size="lg"
                                 onClick={() => setExpandedChart(isExpanded ? null : `${pair.xPollutant.id}-${pair.yPollutant.id}`)}
-                                className="text-gray-400 hover:text-white"
+                                className={isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-600 hover:text-gray-900'}
                               >
                                 {isExpanded ? <Minimize2 className="w-5 h-5" /> : <Maximize2 className="w-5 h-5" />}
                               </Button>
@@ -764,8 +790,12 @@ export function SourceIdentificationPage() {
 
                             <div className="mt-5 p-4 rounded-lg bg-slate-900/50 border border-slate-700/50">
                               <div className="flex items-center justify-between text-sm">
-                                <span className="text-gray-300 font-medium">Data Points:</span>
-                                <span className="text-white font-semibold text-base">{pair.data.length} stations</span>
+                                <span className={`font-medium ${
+                                  isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                                }`}>Data Points:</span>
+                                <span className={`font-semibold text-base ${
+                                  isDarkMode ? 'text-white' : 'text-slate-900'
+                                }`}>{pair.data.length} stations</span>
                               </div>
                             </div>
                           </Card>
@@ -775,11 +805,13 @@ export function SourceIdentificationPage() {
                   </AnimatePresence>
                 </div>
 
-                {/* Correlation Strength Legend */}
+                {}
                 <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
                   <div className="flex items-center gap-2 mb-4">
                     <Info className="w-5 h-5 text-blue-400" />
-                    <h3 className="text-lg font-bold text-white">Correlation Strength Guide</h3>
+                    <h3 className={`text-lg font-bold ${
+                      isDarkMode ? 'text-white' : 'text-slate-900'
+                    }`}>Correlation Strength Guide</h3>
                   </div>
                   <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
                     {[
@@ -794,13 +826,19 @@ export function SourceIdentificationPage() {
                           className="w-full h-2 rounded-full mb-2"
                           style={{ backgroundColor: item.color }}
                         ></div>
-                        <p className="text-sm font-bold text-white mb-1">{item.label}</p>
-                        <p className="text-xs text-gray-400">{item.range}</p>
+                        <p className={`text-sm font-bold mb-1 ${
+                          isDarkMode ? 'text-white' : 'text-slate-900'
+                        }`}>{item.label}</p>
+                        <p className={`text-xs ${
+                          isDarkMode ? 'text-gray-400' : 'text-gray-600'
+                        }`}>{item.range}</p>
                       </div>
                     ))}
                   </div>
                   <div className="mt-4 p-4 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                    <p className="text-sm text-gray-300">
+                    <p className={`text-sm ${
+                      isDarkMode ? 'text-gray-300' : 'text-gray-700'
+                    }`}>
                       <strong className="text-blue-400">Note:</strong> Positive correlation (r &gt; 0) indicates pollutants increase together. 
                       Negative correlation (r &lt; 0) indicates one increases as the other decreases.
                     </p>
@@ -811,14 +849,18 @@ export function SourceIdentificationPage() {
           )}
         </AnimatePresence>
 
-        {/* Search Bar - Above Map */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4 }}
           className="mb-4"
         >
-          <Card className="p-4 bg-slate-800/40 backdrop-blur-md border-slate-700/50 hover:border-slate-600/50 transition-all duration-300">
+          <Card className={`p-4 backdrop-blur-md border transition-all duration-300 ${
+            isDarkMode 
+              ? 'bg-slate-800/40 border-slate-700/50 hover:border-slate-600/50'
+              : 'bg-white/60 border-slate-200 hover:border-slate-300'
+          }`}>
             <div className="flex items-center gap-3">
               <div className="relative flex-1">
                 <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 w-5 h-5 text-blue-400" />
@@ -827,14 +869,20 @@ export function SourceIdentificationPage() {
                   placeholder="Search stations by name, location, or district..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-12 pr-12 py-3 text-sm bg-slate-900/50 border border-slate-700 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all"
+                  className={`w-full pl-12 pr-12 py-3 text-sm border rounded-xl transition-all focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent ${
+                    isDarkMode
+                      ? 'bg-slate-900/50 border-slate-700 text-white placeholder-gray-500'
+                      : 'bg-white border-slate-300 text-slate-900 placeholder-gray-400'
+                  }`}
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
                     className="absolute right-4 top-1/2 transform -translate-y-1/2 hover:bg-slate-700 rounded-lg p-1 transition-colors"
                   >
-                    <X className="w-4 h-4 text-gray-400 hover:text-white transition-colors" />
+                    <X className={`w-4 h-4 transition-colors ${
+                      isDarkMode ? 'text-gray-400 hover:text-white' : 'text-gray-500 hover:text-gray-900'
+                    }`} />
                   </button>
                 )}
               </div>
@@ -853,14 +901,14 @@ export function SourceIdentificationPage() {
           </Card>
         </motion.div>
 
-        {/* Interactive Map */}
+        {}
         <motion.div
           initial={{ opacity: 0, scale: 0.95 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6, delay: 0.2 }}
           className="mb-6 relative"
         >
-          {/* Historical Data Indicator */}
+          {}
           <AnimatePresence>
             {selectedTimeRange !== 'live' && (
               <motion.div
@@ -870,8 +918,12 @@ export function SourceIdentificationPage() {
                 className="absolute top-4 left-1/2 transform -translate-x-1/2 z-10 px-4 py-2 rounded-lg bg-blue-500/90 backdrop-blur-md border border-blue-400/30 shadow-lg shadow-blue-500/20"
               >
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-white" />
-                  <span className="text-sm font-bold text-white">
+                  <Clock className={`w-4 h-4 ${
+                    isDarkMode ? 'text-white' : 'text-slate-900'
+                  }`} />
+                  <span className={`text-sm font-bold ${
+                    isDarkMode ? 'text-white' : 'text-slate-900'
+                  }`}>
                     Showing {TIME_RANGES.find(r => r.id === selectedTimeRange)?.name} Average Data
                   </span>
                   {isLoadingHistorical && (
@@ -911,11 +963,11 @@ export function SourceIdentificationPage() {
           />
         </motion.div>
 
-        {/* Main Content */}
+        {}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Left Sidebar - Top Pollutants Card */}
+          {}
           <div className="lg:col-span-1">
-            {/* Top Pollutants Card - Always Visible */}
+            {}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -987,7 +1039,7 @@ export function SourceIdentificationPage() {
                           </div>
                         </div>
 
-                        {/* Progress Bar */}
+                        {}
                         <div className="relative h-2 bg-slate-900/50 rounded-full overflow-hidden mb-2">
                           <motion.div
                             initial={{ width: 0 }}
@@ -1001,7 +1053,7 @@ export function SourceIdentificationPage() {
                           />
                         </div>
 
-                        {/* Stats Row */}
+                        {}
                         <div className="flex items-center justify-between text-xs">
                           <div className="flex items-center gap-3">
                             <span className="text-gray-400">
@@ -1023,7 +1075,7 @@ export function SourceIdentificationPage() {
                   </div>
                 )}
 
-                {/* Info Footer */}
+                {}
                 <div className="mt-5 p-3 rounded-lg bg-blue-500/10 border border-blue-500/20">
                   <div className="flex items-start gap-2">
                     <Info className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
@@ -1036,7 +1088,7 @@ export function SourceIdentificationPage() {
             </motion.div>
           </div>
 
-          {/* Center/Right - Enhanced Station List */}
+          {}
           <div className="lg:col-span-2">
             <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50 h-full flex flex-col">
               <div className="flex items-center justify-between mb-5">
@@ -1053,16 +1105,24 @@ export function SourceIdentificationPage() {
                 <div className="flex items-center justify-center h-96">
                   <div className="text-center">
                     <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-                    <p className="text-white font-medium text-lg">Loading CPCB data...</p>
-                    <p className="text-gray-400 text-sm mt-2">Fetching real-time pollution data</p>
+                    <p className={`font-medium text-lg ${
+                      isDarkMode ? 'text-white' : 'text-slate-900'
+                    }`}>Loading CPCB data...</p>
+                    <p className={`text-sm mt-2 ${
+                      isDarkMode ? 'text-gray-400' : 'text-gray-600'
+                    }`}>Fetching real-time pollution data</p>
                   </div>
                 </div>
               ) : filteredReadings.length === 0 ? (
                 <div className="flex items-center justify-center h-96">
                   <div className="text-center">
                     <Search className="w-16 h-16 text-gray-600 mx-auto mb-4" />
-                    <p className="text-white font-medium text-lg">No stations found</p>
-                    <p className="text-gray-400 text-sm mt-2">Try adjusting your search query</p>
+                    <p className={`font-medium text-lg ${
+                      isDarkMode ? 'text-white' : 'text-slate-900'
+                    }`}>No stations found</p>
+                    <p className={`text-sm mt-2 ${
+                      isDarkMode ? 'text-gray-400' : 'text-gray-600'
+                    }`}>Try adjusting your search query</p>
                   </div>
                 </div>
               ) : (
@@ -1089,21 +1149,21 @@ export function SourceIdentificationPage() {
       </div>
       </div>
 
-      {/* Custom Scrollbar Styles */}
+      {}
       <style>{`
         .custom-scrollbar::-webkit-scrollbar {
           width: 8px;
         }
         .custom-scrollbar::-webkit-scrollbar-track {
-          background: rgba(15, 23, 42, 0.5);
+          background: ${isDarkMode ? 'rgba(15, 23, 42, 0.5)' : 'rgba(241, 245, 249, 0.5)'};
           border-radius: 10px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb {
-          background: rgba(59, 130, 246, 0.5);
+          background: ${isDarkMode ? 'rgba(59, 130, 246, 0.5)' : 'rgba(59, 130, 246, 0.4)'};
           border-radius: 10px;
         }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-          background: rgba(59, 130, 246, 0.7);
+          background: ${isDarkMode ? 'rgba(59, 130, 246, 0.7)' : 'rgba(59, 130, 246, 0.6)'};
         }
       `}</style>
     </div>

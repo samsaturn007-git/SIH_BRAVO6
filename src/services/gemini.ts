@@ -21,7 +21,7 @@ interface CityContext {
   };
 }
 
-// Mock responses based on keywords in the user's question
+
 const getMockResponse = (message: string, city: string, context: CityContext): string => {
   const lowercaseMessage = message.toLowerCase();
 
@@ -66,7 +66,7 @@ const getMockResponse = (message: string, city: string, context: CityContext): s
 
 export async function getChatResponse(message: string, city: string, context: CityContext) {
   try {
-    // For now, use mock responses instead of API calls
+    
     const response = getMockResponse(message, city, context);
     return response;
   } catch (error) {
@@ -75,7 +75,7 @@ export async function getChatResponse(message: string, city: string, context: Ci
   }
 }
 
-// Gemini API configuration
+
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || 'REDACTED';
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
 
@@ -223,7 +223,7 @@ Return ONLY a valid JSON object with this exact structure (no markdown, no code 
     const data = await response.json();
     const generatedText = data.candidates[0].content.parts[0].text;
     
-    // Clean up the response - remove markdown code blocks if present
+    
     let cleanedText = generatedText.trim();
     if (cleanedText.startsWith('```json')) {
       cleanedText = cleanedText.replace(/```json\n?/g, '').replace(/```\n?/g, '');

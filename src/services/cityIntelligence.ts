@@ -33,7 +33,7 @@ interface CityUpdate {
   url?: string;
 }
 
-// Mock web search results for development
+
 const mockWebSearch = async (query: string, city: string): Promise<string[]> => {
   const results = [
     `${city} is known for its vibrant culture and rapid development.`,
@@ -47,7 +47,7 @@ const mockWebSearch = async (query: string, city: string): Promise<string[]> => 
   );
 };
 
-// Get relevant city updates
+
 const getRelevantUpdates = async (city: string, query: string): Promise<CityUpdate[]> => {
   const updates = await getCityUpdates(city);
   return updates.filter(update => 
@@ -56,23 +56,23 @@ const getRelevantUpdates = async (city: string, query: string): Promise<CityUpda
   );
 };
 
-// Combine all information sources
+
 export const getCityIntelligence = async (
   message: string,
   city: string,
   context: CityContext
 ): Promise<string> => {
   try {
-    // Get real-time metrics response
+    
     const metricsResponse = getMetricsResponse(message, city, context);
     
-    // Get relevant city updates
+    
     const updates = await getRelevantUpdates(city, message);
     
-    // Get web search results
+    
     const webResults = await mockWebSearch(message, city);
 
-    // Combine all information
+    
     let response = metricsResponse;
 
     if (updates.length > 0) {
@@ -96,7 +96,7 @@ export const getCityIntelligence = async (
   }
 };
 
-// Get response based on real-time metrics
+
 const getMetricsResponse = (message: string, city: string, context: CityContext): string => {
   const lowercaseMessage = message.toLowerCase();
 

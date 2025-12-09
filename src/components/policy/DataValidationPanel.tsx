@@ -21,7 +21,7 @@ interface DataValidationPanelProps {
 export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
   const { dataValidation, validationChecks, overallValidationScore } = dataLineage;
 
-  // Get validation score color
+  
   const getScoreColor = (score: number) => {
     if (score >= 85) return 'text-green-400';
     if (score >= 70) return 'text-yellow-400';
@@ -36,7 +36,7 @@ export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
     return 'bg-red-500/20 border-red-500/50';
   };
 
-  // Validation check icons
+  
   const getCheckIcon = (status: string) => {
     switch (status) {
       case 'pass':
@@ -67,7 +67,7 @@ export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
           </div>
         </div>
 
-        {/* Overall Validation Score */}
+        {}
         <div className={`px-6 py-3 rounded-xl border-2 ${getScoreBgColor(overallValidationScore)}`}>
           <div className="text-center">
             <div className="text-sm text-gray-300 mb-1">Validation Score</div>
@@ -79,7 +79,7 @@ export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
       </div>
 
       <div className="space-y-6">
-        {/* Section 1: Data Quality Metrics */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -120,7 +120,7 @@ export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
             </div>
           </div>
 
-          {/* Pollutant Signature Validation */}
+          {}
           <div className="mt-4">
             <div className="text-sm font-semibold text-gray-300 mb-2">Pollutant Evidence Strength</div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
@@ -161,7 +161,7 @@ export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
           </div>
         </motion.div>
 
-        {/* Section 2: Temporal & Meteorological Validation */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -174,7 +174,7 @@ export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
           </div>
 
           <div className="grid md:grid-cols-2 gap-4">
-            {/* Temporal Validation */}
+            {}
             <div className="bg-slate-800/50 rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
                 <h5 className="text-sm font-bold text-white">Temporal Pattern</h5>
@@ -201,7 +201,7 @@ export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
               </div>
             </div>
 
-            {/* Meteorological Validation */}
+            {}
             <div className="bg-slate-800/50 rounded-lg p-4">
               <div className="flex items-center justify-between mb-2">
                 <h5 className="text-sm font-bold text-white">Weather Impact</h5>
@@ -236,7 +236,7 @@ export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
           </div>
         </motion.div>
 
-        {/* Section 3: Validation Checks */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
@@ -297,7 +297,7 @@ export function DataValidationPanel({ dataLineage }: DataValidationPanelProps) {
           </div>
         </motion.div>
 
-        {/* Confidence Indicator */}
+        {}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}

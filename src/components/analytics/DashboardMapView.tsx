@@ -34,7 +34,7 @@ const formatCityName = (city: string) => {
 };
 
 const CITY_COORDINATES: Record<string, google.maps.LatLngLiteral> = {
-  // Delhi-NCR
+  
   delhi: { lat: 28.6139, lng: 77.2090 },
   'anand-vihar': { lat: 28.6469, lng: 77.3166 },
   ito: { lat: 28.6282, lng: 77.2422 },
@@ -53,7 +53,7 @@ const CITY_COORDINATES: Record<string, google.maps.LatLngLiteral> = {
   noida: { lat: 28.5922, lng: 77.3869 },
   ghaziabad: { lat: 28.6692, lng: 77.4538 },
   faridabad: { lat: 28.4089, lng: 77.3178 },
-  // Other cities
+  
   thane: { lat: 19.2000, lng: 72.9780 },
   borivali: { lat: 19.2335, lng: 72.8474 },
   kharghar: { lat: 19.0330, lng: 73.0297 },
@@ -108,7 +108,7 @@ export function DashboardMapView() {
     const heatmapData: CityData['heatmapData'] = [];
     const trafficHotspots: CityData['trafficHotspots'] = [];
 
-    // Process traffic hotspots
+    
     trafficData.hotspots?.forEach((hotspot, index) => {
       const offset = 0.002 * index;
       const position = {
@@ -121,7 +121,7 @@ export function DashboardMapView() {
         position
       });
 
-      // Add hotspot to heatmap
+      
       heatmapData.push({
         lat: position.lat,
         lng: position.lng,
@@ -130,7 +130,7 @@ export function DashboardMapView() {
       });
     });
 
-    // Process security data
+    
     securityData.zones.slice(0, 5).forEach((zone: any, index: number) => {
       if (zone.riskLevel !== 'Low') {
         heatmapData.push({
@@ -142,7 +142,7 @@ export function DashboardMapView() {
       }
     });
 
-    // Process environmental data
+    
     const aqiWeight = Math.min(environmentalData.current.aqi.value / 500, 1);
     heatmapData.push({
       lat: CITY_COORDINATES[city].lat - 0.001,
@@ -162,13 +162,13 @@ export function DashboardMapView() {
     const map = maps.current[city];
     if (!map) return;
 
-    // Clear existing markers
+    
     markers.current[city]?.forEach(marker => marker.setMap(null));
     infoWindows.current[city]?.forEach(infoWindow => infoWindow.close());
     markers.current[city] = [];
     infoWindows.current[city] = [];
 
-    // Update heatmap
+    
     const heatmap = heatmaps.current[city];
     if (heatmap && data.heatmapData.length > 0) {
       const heatmapPoints = new google.maps.MVCArray(
@@ -180,7 +180,7 @@ export function DashboardMapView() {
       heatmap.setData(heatmapPoints);
     }
 
-    // Add traffic hotspot markers
+    
     data.trafficHotspots?.forEach(hotspot => {
       const color = hotspot.congestionLevel > 1.5 ? '#FF4560' :
                    hotspot.congestionLevel > 1.0 ? '#FEB019' : '#00E396';
@@ -334,13 +334,13 @@ export function DashboardMapView() {
 
           maps.current[city] = map;
 
-          // Add click handler for map interaction
+          
           map.addListener('click', (event: google.maps.MapMouseEvent) => {
             if (event.latLng) {
               const lat = event.latLng.lat();
               const lng = event.latLng.lng();
 
-              // Create info window with location details
+              
               const infoWindow = new google.maps.InfoWindow({
                 content: `
                   <div class="p-2">
@@ -354,7 +354,7 @@ export function DashboardMapView() {
 
               infoWindow.open(map);
 
-              // Close info window after 3 seconds
+              
               setTimeout(() => {
                 infoWindow.close();
               }, 3000);

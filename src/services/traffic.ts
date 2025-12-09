@@ -1,7 +1,7 @@
 interface CityCharacteristics {
   type: 'business' | 'it_hub' | 'residential' | 'industrial' | 'religious' | 'mixed';
   populationDensity: 'low' | 'medium' | 'high' | 'very_high';
-  infrastructureCapacity: number; // 1-10 scale
+  infrastructureCapacity: number; 
   economicActivity: 'low' | 'medium' | 'high' | 'very_high';
   peakHours: {
     morning: { start: number; end: number; intensity: number };
@@ -23,12 +23,12 @@ interface Location {
     name: string;
     baseMultiplier: number;
     type: 'station' | 'highway' | 'market' | 'office' | 'mall' | 'hospital' | 'school' | 'temple' | 'industrial';
-    peakTimes?: number[]; // Hours when this hotspot is most congested
+    peakTimes?: number[]; 
   }>;
 }
 
 interface TrafficData {
-  duration: number;  // Duration in seconds
+  duration: number;  
   vehicleCount: number;
   timestamp: string;
 }
@@ -60,7 +60,7 @@ export interface LocationTrafficData {
 }
 
 const LOCATIONS: Record<string, Location> = {
-  // Delhi NCR Regions
+  
   "central-delhi": {
     latitude: 28.6304,
     longitude: 77.2177,
@@ -251,7 +251,7 @@ const LOCATIONS: Record<string, Location> = {
       { lat: 28.4334, lng: 77.3167, name: "Sector 30 Market", baseMultiplier: 2.4, type: 'market', peakTimes: [11, 12, 19, 20] }
     ]
   },
-  // Other cities
+  
   "thane": {
     latitude: 19.2000,
     longitude: 72.9780,
@@ -580,7 +580,7 @@ const LOCATIONS: Record<string, Location> = {
   }
 };
 
-// Generate realistic hourly data based on city-specific characteristics
+
 const generateHourlyData = (location: string) => {
   const cityData = LOCATIONS[location];
   if (!cityData) return [];
@@ -591,40 +591,40 @@ const generateHourlyData = (location: string) => {
   return Array.from({ length: 24 }, (_, hour) => {
     let multiplier = 1;
 
-    // Apply city-specific peak hours
+    
     const { morning, evening, additional } = characteristics.peakHours;
 
-    // Morning rush hour
+    
     if (hour >= morning.start && hour <= morning.end) {
       multiplier = morning.intensity;
     }
-    // Evening rush hour
+    
     else if (hour >= evening.start && hour <= evening.end) {
       multiplier = evening.intensity;
     }
-    // Additional peak (for cities like Pune with lunch rush, Nashik with temple hours)
+    
     else if (additional && hour >= additional.start && hour <= additional.end) {
       multiplier = additional.intensity;
     }
-    // Late night (11 PM - 5 AM)
+    
     else if (hour >= 23 || hour <= 5) {
       multiplier = 0.2 + (characteristics.economicActivity === 'very_high' ? 0.2 : 0);
     }
-    // Normal daytime
+    
     else {
       multiplier = 1.2 + (characteristics.economicActivity === 'very_high' ? 0.4 :
                          characteristics.economicActivity === 'high' ? 0.3 :
                          characteristics.economicActivity === 'medium' ? 0.2 : 0.1);
     }
 
-    // Apply city-specific congestion multiplier
+    
     multiplier *= characteristics.congestionMultiplier;
 
-    // Add infrastructure capacity factor (better infrastructure = smoother flow)
+    
     const infrastructureFactor = characteristics.infrastructureCapacity / 10;
     multiplier *= (1 + infrastructureFactor * 0.1);
 
-    // Add population density impact
+    
     const densityMultiplier = {
       'low': 0.8,
       'medium': 1.0,
@@ -634,18 +634,18 @@ const generateHourlyData = (location: string) => {
 
     multiplier *= densityMultiplier;
 
-    // Add realistic variation (±15%)
+    
     const variation = (Math.random() - 0.5) * 0.3;
     const finalCount = Math.round(baseCount * multiplier * (1 + variation));
 
     return {
       hour: `${hour.toString().padStart(2, '0')}:00`,
-      vehicleCount: Math.max(50, finalCount) // Minimum 50 vehicles
+      vehicleCount: Math.max(50, finalCount) 
     };
   });
 };
 
-// Generate hotspot data based on city-specific characteristics
+
 const generateHotspotData = (location: string, currentHour: number) => {
   const cityData = LOCATIONS[location];
   if (!cityData) return [];
@@ -655,24 +655,24 @@ const generateHotspotData = (location: string, currentHour: number) => {
   return trafficHotspots.map(hotspot => {
     let congestionLevel = hotspot.baseMultiplier;
 
-    // Check if current hour is a peak time for this specific hotspot
+    
     const isPeakTime = hotspot.peakTimes?.includes(currentHour);
     if (isPeakTime) {
-      congestionLevel *= 1.8; // Significant increase during peak times
+      congestionLevel *= 1.8; 
     }
 
-    // Apply city-specific peak hour multipliers
+    
     const { morning, evening, additional } = characteristics.peakHours;
 
     if (currentHour >= morning.start && currentHour <= morning.end) {
-      congestionLevel *= (morning.intensity * 0.4); // Scale down for hotspot level
+      congestionLevel *= (morning.intensity * 0.4); 
     } else if (currentHour >= evening.start && currentHour <= evening.end) {
       congestionLevel *= (evening.intensity * 0.4);
     } else if (additional && currentHour >= additional.start && currentHour <= additional.end) {
       congestionLevel *= (additional.intensity * 0.4);
     }
 
-    // Apply hotspot type-specific factors
+    
     const typeMultipliers = {
       'station': currentHour >= 7 && currentHour <= 9 || currentHour >= 17 && currentHour <= 19 ? 1.4 : 1.0,
       'highway': currentHour >= 8 && currentHour <= 10 || currentHour >= 17 && currentHour <= 19 ? 1.3 : 1.0,
@@ -682,20 +682,20 @@ const generateHotspotData = (location: string, currentHour: number) => {
       'market': currentHour >= 10 && currentHour <= 12 || currentHour >= 16 && currentHour <= 18 ? 1.4 : 1.0,
       'temple': currentHour >= 6 && currentHour <= 8 || currentHour >= 17 && currentHour <= 19 ? 1.6 : 1.0,
       'school': currentHour >= 8 && currentHour <= 9 || currentHour >= 15 && currentHour <= 16 ? 1.5 : 0.7,
-      'hospital': 1.1, // Consistent moderate traffic
+      'hospital': 1.1, 
       'industrial': currentHour >= 8 && currentHour <= 9 || currentHour >= 17 && currentHour <= 18 ? 1.3 : 0.9
     };
 
     congestionLevel *= typeMultipliers[hotspot.type] || 1.0;
 
-    // Apply city congestion multiplier
+    
     congestionLevel *= characteristics.congestionMultiplier;
 
-    // Add realistic variation (±20%)
+    
     const variation = (Math.random() - 0.5) * 0.4;
     congestionLevel *= (1 + variation);
 
-    // Calculate vehicle count based on congestion and hotspot type
+    
     const baseVehicleCount = {
       'station': 300,
       'highway': 400,
@@ -710,13 +710,13 @@ const generateHotspotData = (location: string, currentHour: number) => {
 
     return {
       name: hotspot.name,
-      congestionLevel: Math.min(Math.max(congestionLevel, 0.5), 3.0), // Clamp between 0.5 and 3.0
+      congestionLevel: Math.min(Math.max(congestionLevel, 0.5), 3.0), 
       vehicleCount: Math.round(baseVehicleCount * congestionLevel)
     };
   });
 };
 
-// Generate mock traffic data with city-specific realistic patterns
+
 const generateMockTrafficData = (location: string): LocationTrafficData => {
   const cityData = LOCATIONS[location];
   if (!cityData) {
@@ -726,28 +726,28 @@ const generateMockTrafficData = (location: string): LocationTrafficData => {
   const currentHour = new Date().getHours();
   const { characteristics } = cityData;
 
-  // Generate hourly data using city-specific patterns
+  
   const hourlyData = generateHourlyData(location);
 
-  // Find peak hour based on city characteristics
+  
   const peakHourData = hourlyData.reduce((max, current) =>
     current.vehicleCount > max.vehicleCount ? current : max
   );
 
-  // Calculate daily total
+  
   const dailyTotal = hourlyData.reduce((sum, hour) => sum + hour.vehicleCount, 0);
 
-  // Generate city-specific hotspot data
+  
   const hotspots = generateHotspotData(location, currentHour);
 
-  // Calculate current traffic metrics based on city characteristics
+  
   const currentVehicleCount = hourlyData[currentHour].vehicleCount;
   const currentCongestion = Math.min(100, Math.max(0,
     (currentVehicleCount / characteristics.baseVehicleCount) * 50 * characteristics.congestionMultiplier
   ));
 
-  // Calculate duration based on congestion and infrastructure
-  const baseDuration = 30; // Base 30 minutes
+  
+  const baseDuration = 30; 
   const congestionFactor = currentCongestion / 100;
   const infrastructureFactor = (10 - characteristics.infrastructureCapacity) / 10;
   const duration = Math.round(baseDuration * (1 + congestionFactor + infrastructureFactor));
@@ -766,7 +766,7 @@ const generateMockTrafficData = (location: string): LocationTrafficData => {
     dailyTotal,
     hourlyData,
     hotspots,
-    // Add city-specific metadata
+    
     cityCharacteristics: {
       type: characteristics.type,
       averageSpeed: characteristics.averageSpeed,
@@ -779,14 +779,14 @@ const generateMockTrafficData = (location: string): LocationTrafficData => {
 
 export const fetchTrafficData = async (city?: string): Promise<LocationTrafficData | LocationTrafficData[]> => {
   try {
-    // Simulate API delay
+    
     await new Promise(resolve => setTimeout(resolve, 500));
 
     if (city) {
-      // Return data for specific city
+      
       return generateMockTrafficData(city);
     }
-    // Generate mock data for each location
+    
     const mockData = Object.keys(LOCATIONS).map(location =>
       generateMockTrafficData(location)
     );

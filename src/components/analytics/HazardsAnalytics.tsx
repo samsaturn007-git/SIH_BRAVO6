@@ -43,7 +43,7 @@ export function HazardsAnalytics() {
       console.log('Current filters:', filters);
       console.log('Selected city:', selectedCity);
 
-      // Initialize sample data if needed
+      
       console.log('Initializing sample data...');
       await initializeSampleData();
 
@@ -176,7 +176,7 @@ export function HazardsAnalytics() {
 
   return (
     <div className="space-y-6">
-      {/* Header Section */}
+      {}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Hazards & Incidents</h1>
@@ -196,10 +196,10 @@ export function HazardsAnalytics() {
         </div>
       </div>
 
-      {/* Controls Section */}
+      {}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-2 flex-wrap">
-          {/* View Mode Toggle */}
+          {}
           <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             <Button
               variant={viewMode === 'grid' ? "default" : "ghost"}
@@ -221,7 +221,7 @@ export function HazardsAnalytics() {
             </Button>
           </div>
 
-          {/* Sort Options */}
+          {}
           <div className="flex items-center gap-1 bg-gray-100 dark:bg-gray-800 rounded-lg p-1">
             {(['date', 'severity', 'type', 'status'] as SortBy[]).map((sort) => (
               <Button
@@ -236,7 +236,7 @@ export function HazardsAnalytics() {
             ))}
           </div>
 
-          {/* Filter Toggle */}
+          {}
           <Button
             variant="outline"
             size="sm"
@@ -258,11 +258,11 @@ export function HazardsAnalytics() {
         </div>
       </div>
 
-      {/* Filters Section */}
+      {}
       {showFilters && (
         <Card className="p-4 bg-gray-50 dark:bg-gray-800/50">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {/* Incident Type Filter */}
+            {}
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                 Incident Type
@@ -279,7 +279,7 @@ export function HazardsAnalytics() {
               </select>
             </div>
 
-            {/* Severity Filter */}
+            {}
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                 Severity
@@ -296,7 +296,7 @@ export function HazardsAnalytics() {
               </select>
             </div>
 
-            {/* Status Filter */}
+            {}
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                 Status
@@ -313,7 +313,7 @@ export function HazardsAnalytics() {
               </select>
             </div>
 
-            {/* City Filter */}
+            {}
             <div>
               <label className="text-sm font-medium text-gray-700 dark:text-gray-300 mb-2 block">
                 City
@@ -347,7 +347,7 @@ export function HazardsAnalytics() {
         </Card>
       )}
 
-      {/* Images Display */}
+      {}
       {viewMode === 'grid' ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           {filteredImages.map((image) => (
@@ -372,7 +372,7 @@ export function HazardsAnalytics() {
         </Card>
       )}
 
-      {/* Summary Statistics */}
+      {}
       <Card className="p-6 bg-gradient-to-r from-gray-800/50 to-gray-700/50 border border-gray-600/30">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-center">
           <div>
@@ -403,7 +403,7 @@ export function HazardsAnalytics() {
   );
 }
 
-// Individual Image Card Component for Grid View
+
 function HazardImageCard({ image }: { image: any }) {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -437,7 +437,7 @@ function HazardImageCard({ image }: { image: any }) {
           />
         )}
 
-        {/* Severity Badge */}
+        {}
         {metadata?.severity && (
           <Badge
             variant="secondary"
@@ -449,7 +449,7 @@ function HazardImageCard({ image }: { image: any }) {
       </div>
 
       <div className="p-4 space-y-3">
-        {/* Incident Type */}
+        {}
         <div className="flex items-center justify-between">
           <h3 className="font-medium text-sm text-gray-900 dark:text-white truncate">
             {metadata?.incidentType || 'Unknown Incident'}
@@ -461,7 +461,7 @@ function HazardImageCard({ image }: { image: any }) {
           )}
         </div>
 
-        {/* Location */}
+        {}
         {(metadata?.latitude && metadata?.longitude) && (
           <div className="flex items-center gap-1 text-xs text-gray-500">
             <MapPinIcon className="h-3 w-3" />
@@ -469,20 +469,20 @@ function HazardImageCard({ image }: { image: any }) {
           </div>
         )}
 
-        {/* Address */}
+        {}
         {metadata?.address && (
           <p className="text-xs text-gray-600 dark:text-gray-400 truncate">
             {metadata.address}, {metadata.city}
           </p>
         )}
 
-        {/* Timestamp */}
+        {}
         <div className="flex items-center gap-1 text-xs text-gray-500">
           <ClockIcon className="h-3 w-3" />
           <span>{new Date(image.created_at).toLocaleDateString()}</span>
         </div>
 
-        {/* Description */}
+        {}
         {metadata?.description && (
           <p className="text-xs text-gray-600 dark:text-gray-400 line-clamp-2">
             {metadata.description}
@@ -493,7 +493,7 @@ function HazardImageCard({ image }: { image: any }) {
   );
 }
 
-// Individual Image List Item Component for List View
+
 function HazardImageListItem({ image }: { image: any }) {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
@@ -502,7 +502,7 @@ function HazardImageListItem({ image }: { image: any }) {
   return (
     <Card className="p-4 hover:shadow-lg transition-shadow duration-200">
       <div className="flex gap-4">
-        {/* Image Thumbnail */}
+        {}
         <div className="relative w-24 h-24 bg-gray-100 dark:bg-gray-800 rounded-lg overflow-hidden flex-shrink-0">
           {!imageLoaded && !imageError && (
             <div className="absolute inset-0 flex items-center justify-center">
@@ -527,7 +527,7 @@ function HazardImageListItem({ image }: { image: any }) {
           )}
         </div>
 
-        {/* Content */}
+        {}
         <div className="flex-1 min-w-0 space-y-2">
           <div className="flex items-start justify-between gap-2">
             <h3 className="font-semibold text-gray-900 dark:text-white">

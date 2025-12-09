@@ -2,13 +2,13 @@ import { supabase } from '../lib/supabase';
 import { startSimulationAlerts, stopSimulationAlerts, isN8nSimulationConfigured } from './n8nIntegration';
 import type { Alert } from './smartAlerts';
 
-// =====================================================
-// TYPES
-// =====================================================
+
+
+
 
 export interface SimulationConfig {
-  interval: number; // milliseconds between sensor readings
-  duration?: number; // total duration in milliseconds (optional)
+  interval: number; 
+  duration?: number; 
   sensorTypes: string[];
   areas: string[];
   enabled: boolean;
@@ -43,9 +43,9 @@ export interface Threshold {
   unit: string;
 }
 
-// =====================================================
-// MOCK DATA GENERATORS
-// =====================================================
+
+
+
 
 const SENSOR_TYPES = [
   { type: 'aqi', unit: 'AQI', baseValue: 50, variance: 30 },
@@ -78,9 +78,7 @@ const LOCATIONS: Record<string, string[]> = {
   'Residential Area': ['Suburban North', 'Suburban South', 'Community Center', 'School Zone']
 };
 
-/**
- * Generate a random sensor reading
- */
+
 function generateSensorReading(
   sensorType?: string,
   area?: string,
@@ -94,21 +92,21 @@ function generateSensorReading(
   const locations = LOCATIONS[selectedArea] || ['Unknown Location'];
   const selectedLocation = locations[Math.floor(Math.random() * locations.length)];
 
-  // Generate value with variance
+  
   let value = selectedSensor.baseValue + (Math.random() - 0.5) * selectedSensor.variance * 2;
   
-  // Occasionally simulate threshold violations (30% chance)
+  
   if (simulateThresholdViolation || Math.random() < 0.3) {
-    // For infrastructure, lower is worse
+    
     if (selectedSensor.type === 'infrastructure') {
-      value = Math.max(30, value - Math.random() * 40); // Lower score = problem
+      value = Math.max(30, value - Math.random() * 40); 
     } else {
-      // For others, higher is worse
+      
       value = value + Math.random() * selectedSensor.variance * 1.5;
     }
   }
 
-  // Round value appropriately
+  
   value = Math.round(value * 10) / 10;
 
   return {
@@ -127,13 +125,11 @@ function generateSensorReading(
   };
 }
 
-// =====================================================
-// THRESHOLD ANALYSIS
-// =====================================================
 
-/**
- * Check if sensor reading violates thresholds
- */
+
+
+
+
 function analyzeThresholds(
   reading: MockSensorReading,
   thresholds: Threshold[]
@@ -144,7 +140,7 @@ function analyzeThresholds(
     return { violates: false };
   }
 
-  // Special handling for infrastructure (lower is worse)
+  
   if (reading.sensor_type === 'infrastructure') {
     if (reading.value <= threshold.critical_threshold) {
       return { 
@@ -165,7 +161,7 @@ function analyzeThresholds(
     return { violates: false };
   }
 
-  // Normal handling (higher is worse)
+  
   if (reading.value >= threshold.critical_threshold) {
     return { 
       violates: true, 
@@ -186,9 +182,7 @@ function analyzeThresholds(
   return { violates: false };
 }
 
-/**
- * Get category from sensor type
- */
+
 function getCategory(sensorType: string): string {
   const categoryMap: Record<string, string> = {
     'traffic': 'Traffic',
@@ -203,9 +197,7 @@ function getCategory(sensorType: string): string {
   return categoryMap[sensorType] || 'General';
 }
 
-/**
- * Generate alert title and description
- */
+
 function generateAlertContent(reading: MockSensorReading, alertType: string): { title: string; description: string } {
   const titleMap: Record<string, Record<string, string>> = {
     'aqi': {
@@ -241,9 +233,9 @@ function generateAlertContent(reading: MockSensorReading, alertType: string): { 
   return { title, description };
 }
 
-// =====================================================
-// SIMULATION CLASS
-// =====================================================
+
+
+
 
 export class AlertSimulator {
   private intervalId: number | null = null;
@@ -264,9 +256,7 @@ export class AlertSimulator {
     this.loadThresholds();
   }
 
-  /**
-   * Load thresholds from database
-   */
+  
   private async loadThresholds() {
     try {
       const { data, error } = await supabase
@@ -279,7 +269,7 @@ export class AlertSimulator {
       console.log('Loaded thresholds:', this.thresholds);
     } catch (error) {
       console.error('Error loading thresholds:', error);
-      // Use default thresholds if database fetch fails
+      
       this.thresholds = [
         { metric_type: 'aqi', critical_threshold: 150, warning_threshold: 100, normal_threshold: 50, unit: 'AQI' },
         { metric_type: 'traffic', critical_threshold: 30, warning_threshold: 20, normal_threshold: 10, unit: 'vehicles/min' },
@@ -291,9 +281,7 @@ export class AlertSimulator {
     }
   }
 
-  /**
-   * Start simulation
-   */
+  
   async start(config: SimulationConfig): Promise<void> {
     if (this.stats.isRunning) {
       console.log('Simulation already running');
@@ -312,10 +300,10 @@ export class AlertSimulator {
       isRunning: true
     };
 
-    // Ensure thresholds are loaded
+    
     await this.loadThresholds();
 
-    // Trigger n8n to start generating alerts
+    
     if (isN8nSimulationConfigured()) {
       console.log('Triggering n8n to start alert generation...');
       const result = await startSimulationAlerts();
@@ -331,27 +319,25 @@ export class AlertSimulator {
     this.intervalId = window.setInterval(async () => {
       await this.processSensorReading(config);
       
-      // Update elapsed time
+      
       this.stats.elapsedTime = Date.now() - this.stats.startTime.getTime();
       
-      // Notify stats update
+      
       if (this.onStatsUpdateCallback) {
         this.onStatsUpdateCallback({ ...this.stats });
       }
 
-      // Check if duration limit reached
+      
       if (config.duration && this.stats.elapsedTime >= config.duration) {
         this.stop();
       }
     }, config.interval);
   }
 
-  /**
-   * Process a single sensor reading
-   */
+  
   private async processSensorReading(config: SimulationConfig): Promise<void> {
     try {
-      // Generate sensor reading
+      
       const sensorType = config.sensorTypes.length > 0 
         ? config.sensorTypes[Math.floor(Math.random() * config.sensorTypes.length)]
         : undefined;
@@ -365,7 +351,7 @@ export class AlertSimulator {
 
       console.log('Generated sensor reading:', reading);
 
-      // Insert sensor data into database
+      
       const { error: sensorError } = await supabase
         .from('sensor_data')
         .insert([reading]);
@@ -374,7 +360,7 @@ export class AlertSimulator {
         console.error('Error inserting sensor data:', sensorError);
       }
 
-      // Check thresholds
+      
       const analysis = analyzeThresholds(reading, this.thresholds);
 
       if (analysis.violates) {
@@ -385,9 +371,7 @@ export class AlertSimulator {
     }
   }
 
-  /**
-   * Create alert from sensor reading
-   */
+  
   private async createAlert(
     reading: MockSensorReading,
     analysis: { alertType?: 'critical' | 'warning'; severityLevel?: 1 | 2 | 3; thresholdValue?: number }
@@ -395,7 +379,7 @@ export class AlertSimulator {
     try {
       const { title, description } = generateAlertContent(reading, analysis.alertType!);
       
-      // Calculate expiry (1 hour for critical, 2 hours for warning)
+      
       const expiresAt = new Date();
       expiresAt.setHours(expiresAt.getHours() + (analysis.alertType === 'critical' ? 1 : 2));
 
@@ -405,7 +389,7 @@ export class AlertSimulator {
         category: getCategory(reading.sensor_type),
         title,
         description,
-        ai_analysis: null, // Will be filled by n8n workflow
+        ai_analysis: null, 
         recommendations: [],
         area: reading.area,
         location: reading.location,
@@ -423,7 +407,7 @@ export class AlertSimulator {
         expires_at: expiresAt.toISOString()
       };
 
-      // Insert alert
+      
       const { data, error } = await supabase
         .from('alerts')
         .insert([alertData])
@@ -437,7 +421,7 @@ export class AlertSimulator {
 
       console.log('Alert created:', data);
 
-      // Update stats
+      
       this.stats.alertsGenerated++;
       if (analysis.alertType === 'critical') {
         this.stats.criticalAlerts++;
@@ -445,24 +429,22 @@ export class AlertSimulator {
         this.stats.warningAlerts++;
       }
 
-      // Notify callback
+      
       if (this.onAlertCallback && data) {
         this.onAlertCallback(data as Alert);
       }
 
-      // Trigger n8n workflow (if configured)
+      
       await this.triggerN8nWorkflow(data);
     } catch (error) {
       console.error('Error creating alert:', error);
     }
   }
 
-  /**
-   * Trigger n8n workflow for AI analysis
-   */
+  
   private async triggerN8nWorkflow(alert: any): Promise<void> {
     try {
-      // Check if n8n webhook URL is configured
+      
       const n8nWebhookUrl = import.meta.env.VITE_N8N_WEBHOOK_URL;
       
       if (!n8nWebhookUrl) {
@@ -502,9 +484,7 @@ export class AlertSimulator {
     }
   }
 
-  /**
-   * Stop simulation
-   */
+  
   async stop(): Promise<void> {
     if (this.intervalId) {
       clearInterval(this.intervalId);
@@ -513,7 +493,7 @@ export class AlertSimulator {
     this.stats.isRunning = false;
     console.log('Simulation stopped');
     
-    // Stop n8n alert generation
+    
     if (isN8nSimulationConfigured()) {
       console.log('Stopping n8n alert generation...');
       const result = await stopSimulationAlerts();
@@ -529,37 +509,29 @@ export class AlertSimulator {
     }
   }
 
-  /**
-   * Get current stats
-   */
+  
   getStats(): SimulationStats {
     return { ...this.stats };
   }
 
-  /**
-   * Register alert callback
-   */
+  
   onAlert(callback: (alert: Alert) => void): void {
     this.onAlertCallback = callback;
   }
 
-  /**
-   * Register stats update callback
-   */
+  
   onStatsUpdate(callback: (stats: SimulationStats) => void): void {
     this.onStatsUpdateCallback = callback;
   }
 
-  /**
-   * Check if simulation is running
-   */
+  
   isRunning(): boolean {
     return this.stats.isRunning;
   }
 }
 
-// =====================================================
-// EXPORT SINGLETON
-// =====================================================
+
+
+
 
 export const alertSimulator = new AlertSimulator();

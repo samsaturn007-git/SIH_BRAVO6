@@ -39,7 +39,7 @@ export function SignupPage() {
     e.preventDefault()
     setError("")
 
-    // Validation
+    
     if (!name.trim()) {
       setError("Please enter your full name")
       return
@@ -68,7 +68,7 @@ export function SignupPage() {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Failed to sign up";
       
-      // Map common errors to user-friendly messages
+      
       if (errorMessage.includes('already registered') || errorMessage.includes('already exists')) {
         setError("This email is already registered. Please login instead.");
       } else if (errorMessage.includes('Password should be at least')) {
@@ -84,8 +84,8 @@ export function SignupPage() {
   const handleGoogleSignIn = async () => {
     try {
       setError("")
-      await signInWithGoogle(false) // Default to session storage for OAuth
-      // User will be redirected to Google OAuth
+      await signInWithGoogle(false) 
+      
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Failed to sign in with Google"
       setError(errorMessage)
@@ -94,9 +94,9 @@ export function SignupPage() {
 
   return (
     <div className="smart-login">
-      {/* Background Image is handled in CSS */}
+      {}
 
-      {/* Theme Toggle */}
+      {}
       <button
         className="theme-toggle-btn"
         onClick={toggleDarkMode}
@@ -105,9 +105,9 @@ export function SignupPage() {
         <i className={`ri-${isDarkMode ? 'sun' : 'moon'}-line`}></i>
       </button>
 
-      {/* Main Content */}
+      {}
       <div className="login-grid">
-        {/* Left Side - Features */}
+        {}
         <div className="features-section">
           <div className="brand-header">
             <div className="brand-text">
@@ -140,7 +140,7 @@ export function SignupPage() {
           </div>
         </div>
 
-        {/* Right Side - Signup Form */}
+        {}
         <div className="form-section">
           <div className="login-card signup-card">
             <div className="card-glow" />

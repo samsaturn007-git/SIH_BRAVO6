@@ -10,7 +10,7 @@ import { LOCATION_COORDINATES } from '@/contexts/CityContext';
 
 const MAPBOX_TOKEN = 'REDACTED';
 
-// Region-specific realistic data generator
+
 const getRegionData = (regionId: string) => {
   const regionProfiles: Record<string, {
     baseAqi: number;
@@ -52,7 +52,7 @@ const getRegionData = (regionId: string) => {
   const profile = regionProfiles[regionId] || regionProfiles['central-delhi'];
   const hour = new Date().getHours();
   
-  // Rush hour adjustments
+  
   const rushHourMultiplier = (hour >= 7 && hour <= 9) || (hour >= 17 && hour <= 19) ? 1.2 : 1.0;
   
   return {
@@ -62,7 +62,7 @@ const getRegionData = (regionId: string) => {
   };
 };
 
-// Enhanced Delhi NCR regions data with dynamic zones
+
 const regions = [
   { id: 'north-west', name: 'North West', health: 95, color: '#ef4444', glowColor: '#dc2626', coordinates: [[77.05, 28.75], [77.15, 28.75], [77.15, 28.85], [77.05, 28.85]], type: 'critical' },
   { id: 'central', name: 'Central', health: 90, color: '#f97316', glowColor: '#ea580c', coordinates: [[77.15, 28.60], [77.25, 28.60], [77.25, 28.70], [77.15, 28.70]], type: 'high' },
@@ -73,7 +73,7 @@ const regions = [
   { id: 'green-belt', name: 'Green Belt', health: 92, color: '#22c55e', glowColor: '#16a34a', coordinates: [[77.30, 28.55], [77.35, 28.55], [77.35, 28.60], [77.30, 28.60]], type: 'excellent' },
 ];
 
-// Enhanced sensor markers with more data
+
 const sensors = [
   { id: 1, name: 'North West', lat: 28.80, lng: 77.10, color: '#ef4444', aqi: 165, status: 'critical' },
   { id: 2, name: 'Central', lat: 28.65, lng: 77.20, color: '#f97316', aqi: 145, status: 'unhealthy' },
@@ -102,7 +102,7 @@ export function EnvironmentalHealthMap() {
   const [showWindFlow, setShowWindFlow] = useState(true);
   const [animateZones, setAnimateZones] = useState(true);
 
-  // Fetch environmental data when region changes
+  
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
@@ -110,7 +110,7 @@ export function EnvironmentalHealthMap() {
         const data = await fetchRegionEnvironmentalData(selectedCity);
         setEnvData(data);
         
-        // Update map view to selected region
+        
         const coords = LOCATION_COORDINATES[selectedCity];
         if (coords) {
           setViewState(prev => ({
@@ -128,15 +128,15 @@ export function EnvironmentalHealthMap() {
     
     loadData();
     
-    // Refresh data every 5 minutes
+    
     const interval = setInterval(loadData, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, [selectedCity]);
 
-  // Get region-specific data
+  
   const regionData = getRegionData(selectedCity);
 
-  // CO2 Emissions data - from envData or region specific
+  
   const co2Total = envData?.co2 || regionData.baseCO2;
   const co2Data = [
     { name: 'Transportation', value: Math.round(co2Total * 0.35) },
@@ -145,7 +145,7 @@ export function EnvironmentalHealthMap() {
     { name: 'Other', value: Math.round(co2Total * 0.15) },
   ];
 
-  // Water Consumption data - from envData or region specific
+  
   const waterTotal = envData?.waterConsumption || regionData.baseWater;
   const waterData = [
     { name: 'Residential', value: Math.round(waterTotal * 0.45) },
@@ -153,7 +153,7 @@ export function EnvironmentalHealthMap() {
     { name: 'Industrial', value: Math.round(waterTotal * 0.25) },
   ];
 
-  // Rain Forecast data - realistic for Delhi
+  
   const hour = new Date().getHours();
   const month = new Date().getMonth();
   const isMonsoon = month >= 5 && month <= 8;
@@ -166,7 +166,7 @@ export function EnvironmentalHealthMap() {
     };
   });
 
-  // Pollutants data - from real API or realistic fallback
+  
   const pollutantsData = envData ? [
     { name: 'PM2.5', value: Math.round(envData.aqi.pollutants.pm25) },
     { name: 'PM10', value: Math.round(envData.aqi.pollutants.pm10) },
@@ -181,7 +181,7 @@ export function EnvironmentalHealthMap() {
     { name: 'O3', value: Math.round(regionData.baseAqi * 0.45) },
   ];
 
-  // Air Quality by nearby districts
+  
   const nearbyDistricts = ['central-delhi', 'north-delhi', 'south-delhi', 'east-delhi', 'west-delhi'];
   const airQualityDistricts = nearbyDistricts.map(districtId => {
     const districtData = getRegionData(districtId);
@@ -200,7 +200,7 @@ export function EnvironmentalHealthMap() {
     };
   });
 
-  // Create GeoJSON for regions with enhanced properties
+  
   const regionsGeoJSON: any = {
     type: 'FeatureCollection',
     features: regions.map(region => ({
@@ -221,7 +221,7 @@ export function EnvironmentalHealthMap() {
     }))
   };
 
-  // Enhanced region layer with dynamic opacity based on selection
+  
   const regionLayerStyle: LayerProps = {
     id: 'regions',
     type: 'fill',
@@ -237,7 +237,7 @@ export function EnvironmentalHealthMap() {
     }
   };
 
-  // Enhanced border with glow effect
+  
   const regionBorderStyle: LayerProps = {
     id: 'region-borders',
     type: 'line',
@@ -254,7 +254,7 @@ export function EnvironmentalHealthMap() {
     }
   };
 
-  // Outer glow layer for zones
+  
   const regionGlowStyle: LayerProps = {
     id: 'region-glow',
     type: 'line',
@@ -266,7 +266,7 @@ export function EnvironmentalHealthMap() {
     }
   };
 
-  // Calculate overall health score
+  
   const overallHealth = envData?.healthScore || regionData.healthScore;
   const healthTrend = Array.from({ length: 7 }, (_, i) => ({
     value: Math.max(0, Math.min(100, overallHealth + Math.sin(i * Math.PI / 3) * 8 + Math.random() * 5 - 2.5))
@@ -274,15 +274,15 @@ export function EnvironmentalHealthMap() {
 
   return (
     <div className="h-screen w-full bg-[#0a0a0a] text-white flex relative overflow-hidden">
-      {/* Animated Background */}
+      {}
       <div className="absolute inset-0 opacity-20 pointer-events-none">
         <div className="absolute top-0 left-0 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl animate-pulse"></div>
         <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }}></div>
       </div>
 
-      {/* Left Sidebar - Enhanced with animations */}
+      {}
       <div className="w-80 bg-gradient-to-b from-[#111111] to-[#0a0a0a] p-6 space-y-4 overflow-y-auto relative z-10 border-r border-gray-800/50 shadow-2xl">
-        {/* Environmental Health - Enhanced Card */}
+        {}
         <div className="bg-gradient-to-br from-slate-800/40 to-slate-900/40 backdrop-blur-md border border-slate-700/50 rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-gray-300">Environmental Health</h3>
@@ -298,7 +298,7 @@ export function EnvironmentalHealthMap() {
               </div>
             </div>
             
-            {/* Health by nearby regions - Enhanced */}
+            {}
             <div className="space-y-2 mt-4">
               {nearbyDistricts.slice(0, 5).map((districtId, idx) => {
                 const districtData = getRegionData(districtId);
@@ -324,7 +324,7 @@ export function EnvironmentalHealthMap() {
               })}
             </div>
 
-            {/* Mini trend chart - Enhanced */}
+            {}
             <div className="h-20 mt-4 bg-slate-900/30 rounded-lg p-2">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={healthTrend}>
@@ -341,7 +341,7 @@ export function EnvironmentalHealthMap() {
           </div>
         </div>
 
-        {/* CO2 Emissions - Enhanced Card */}
+        {}
         <div className="bg-gradient-to-br from-orange-900/20 to-red-900/20 backdrop-blur-md border border-orange-700/30 rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-orange-300">CO₂ Emissions</h3>
@@ -356,7 +356,7 @@ export function EnvironmentalHealthMap() {
               </div>
             </div>
             
-            {/* Legend */}
+            {}
             <div className="flex flex-wrap gap-2 text-xs">
               <div className="flex items-center gap-1">
                 <div className="w-2 h-2 bg-blue-500 rounded-sm" />
@@ -376,7 +376,7 @@ export function EnvironmentalHealthMap() {
               </div>
             </div>
 
-            {/* Bar Chart */}
+            {}
             <div className="h-32">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={co2Data}>
@@ -386,7 +386,7 @@ export function EnvironmentalHealthMap() {
               </ResponsiveContainer>
             </div>
 
-            {/* Stats */}
+            {}
             <div className="flex gap-4 text-xs">
               <div>
                 <span className="text-gray-400">{Math.round(co2Data[0].value / 10)}k </span>
@@ -400,7 +400,7 @@ export function EnvironmentalHealthMap() {
           </div>
         </div>
 
-        {/* Water Consumption - Enhanced Card */}
+        {}
         <div className="bg-gradient-to-br from-blue-900/20 to-cyan-900/20 backdrop-blur-md border border-blue-700/30 rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-blue-300">Water Consumption</h3>
@@ -415,7 +415,7 @@ export function EnvironmentalHealthMap() {
               </div>
             </div>
 
-            {/* Bar Chart */}
+            {}
             <div className="h-32">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={waterData}>
@@ -428,9 +428,9 @@ export function EnvironmentalHealthMap() {
         </div>
       </div>
 
-      {/* Map Container - Enhanced */}
+      {}
       <div className="flex-1 relative">
-        {/* Top Navigation - Enhanced */}
+        {}
         <div className="absolute top-6 left-1/2 transform -translate-x-1/2 z-10 flex gap-2 bg-gradient-to-r from-slate-900/95 to-slate-800/95 backdrop-blur-xl rounded-2xl p-2 shadow-2xl border border-slate-700/50">
           {['City', 'District', 'Street', 'Building'].map((tab) => (
             <button
@@ -447,7 +447,7 @@ export function EnvironmentalHealthMap() {
           ))}
         </div>
 
-        {/* Zone Selector - New Feature */}
+        {}
         <div className="absolute top-24 left-6 z-10 bg-slate-900/95 backdrop-blur-xl rounded-2xl p-4 shadow-2xl border border-slate-700/50 max-w-xs">
           <h4 className="text-white font-bold text-sm mb-3 flex items-center gap-2">
             <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
@@ -481,7 +481,7 @@ export function EnvironmentalHealthMap() {
             ))}
           </div>
           
-          {/* Layer Controls */}
+          {}
           <div className="mt-4 pt-4 border-t border-slate-700/50 space-y-2">
             <label className="flex items-center justify-between cursor-pointer group">
               <span className="text-sm text-gray-300 group-hover:text-white transition-colors font-medium">Wind Flow</span>
@@ -504,7 +504,7 @@ export function EnvironmentalHealthMap() {
           </div>
         </div>
 
-        {/* Map */}
+        {}
         <Map
           {...viewState}
           onMove={(evt: any) => setViewState(evt.viewState)}
@@ -512,14 +512,14 @@ export function EnvironmentalHealthMap() {
           mapboxAccessToken={MAPBOX_TOKEN}
           style={{ width: '100%', height: '100%' }}
         >
-          {/* Enhanced Region Layers */}
+          {}
           <Source id="regions" type="geojson" data={regionsGeoJSON}>
             <Layer {...regionLayerStyle} />
             <Layer {...regionGlowStyle} />
             <Layer {...regionBorderStyle} />
           </Source>
 
-          {/* Sensor Markers */}
+          {}
           {sensors.map((sensor) => (
             <Marker
               key={sensor.id}
@@ -541,7 +541,7 @@ export function EnvironmentalHealthMap() {
           ))}
         </Map>
 
-        {/* Enhanced Map Controls */}
+        {}
         <div className="absolute bottom-6 left-6 flex flex-col gap-3 z-10">
           <button 
             onClick={() => setViewState(prev => ({ ...prev, zoom: prev.zoom + 0.5 }))}
@@ -569,7 +569,7 @@ export function EnvironmentalHealthMap() {
           </button>
         </div>
 
-        {/* Enhanced Sensor Markers */}
+        {}
         {sensors.map((sensor) => (
           <Marker
             key={sensor.id}
@@ -577,7 +577,7 @@ export function EnvironmentalHealthMap() {
             latitude={sensor.lat}
           >
             <div className="relative group cursor-pointer">
-              {/* Outer pulse ring */}
+              {}
               <div className="absolute inset-0 animate-ping" style={{ animationDuration: '2s' }}>
                 <div 
                   className={`w-16 h-16 rounded-full opacity-60`} 
@@ -588,7 +588,7 @@ export function EnvironmentalHealthMap() {
                 />
               </div>
               
-              {/* Secondary pulse */}
+              {}
               <div className="absolute inset-0 animate-pulse" style={{ animationDuration: '3s' }}>
                 <div 
                   className={`w-16 h-16 rounded-full opacity-30`} 
@@ -596,7 +596,7 @@ export function EnvironmentalHealthMap() {
                 />
               </div>
 
-              {/* Main marker */}
+              {}
               <div 
                 className={`relative w-16 h-16 rounded-full flex flex-col items-center justify-center shadow-2xl border-4 border-white/30 backdrop-blur-sm group-hover:scale-125 transition-transform duration-300`}
                 style={{ 
@@ -608,7 +608,7 @@ export function EnvironmentalHealthMap() {
                 <div className="text-white text-[8px] font-bold uppercase opacity-80">{sensor.status}</div>
               </div>
 
-              {/* Hover tooltip */}
+              {}
               <div className="absolute -top-20 left-1/2 transform -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
                 <div className="bg-slate-900/98 backdrop-blur-xl border border-slate-700/50 rounded-xl px-4 py-3 shadow-2xl whitespace-nowrap">
                   <div className="text-white font-bold text-sm mb-1">{sensor.name}</div>
@@ -621,9 +621,9 @@ export function EnvironmentalHealthMap() {
         ))}
       </div>
 
-      {/* Right Sidebar - Enhanced */}
+      {}
       <div className="w-80 bg-gradient-to-b from-[#111111] to-[#0a0a0a] p-6 space-y-4 overflow-y-auto relative z-10 border-l border-gray-800/50 shadow-2xl">
-        {/* Weather Conditions - Enhanced Card */}
+        {}
         <div className="bg-gradient-to-br from-cyan-900/20 to-blue-900/20 backdrop-blur-md border border-cyan-700/30 rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-bold text-cyan-300">Weather Conditions</h3>
@@ -651,7 +651,7 @@ export function EnvironmentalHealthMap() {
           </div>
         </div>
 
-        {/* Rain Forecast - Enhanced Card */}
+        {}
         <div className="bg-gradient-to-br from-blue-900/20 to-indigo-900/20 backdrop-blur-md border border-blue-700/30 rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-blue-300">Rain Forecast</h3>
@@ -684,7 +684,7 @@ export function EnvironmentalHealthMap() {
           </div>
         </div>
 
-        {/* Air Quality - Enhanced Card */}
+        {}
         <div className="bg-gradient-to-br from-red-900/20 to-orange-900/20 backdrop-blur-md border border-red-700/30 rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-red-300">Air Quality Index</h3>
@@ -725,7 +725,7 @@ export function EnvironmentalHealthMap() {
               </div>
             )}
 
-            {/* Districts - Enhanced */}
+            {}
             <div className="space-y-2 mt-4">
               {airQualityDistricts.map((district, idx) => (
                 <div key={idx} className="flex items-center justify-between text-sm p-3 rounded-lg bg-slate-900/30 hover:bg-slate-800/50 transition-all duration-200 group">
@@ -745,7 +745,7 @@ export function EnvironmentalHealthMap() {
           </div>
         </div>
 
-        {/* Pollutants - Enhanced Card */}
+        {}
         <div className="bg-gradient-to-br from-purple-900/20 to-pink-900/20 backdrop-blur-md border border-purple-700/30 rounded-xl p-5 shadow-lg hover:shadow-xl transition-all duration-300">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-sm font-bold text-purple-300">Pollutant Levels</h3>
@@ -766,7 +766,7 @@ export function EnvironmentalHealthMap() {
               </ResponsiveContainer>
             </div>
             
-            {/* Pollutant Legend */}
+            {}
             <div className="grid grid-cols-2 gap-2 mt-3">
               {pollutantsData.slice(0, 4).map((pollutant, idx) => (
                 <div key={idx} className="flex items-center gap-2 text-xs bg-slate-900/30 rounded-lg p-2">

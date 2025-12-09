@@ -1,5 +1,6 @@
 import { Box, Typography, Avatar } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const HeaderContainer = styled(Box)(({ theme }) => ({
   padding: '24px 20px',
@@ -103,13 +104,17 @@ const LogoAvatar = styled(Avatar)(({ theme }) => ({
   },
 }));
 
-const BrandText = styled(Typography)({
-  color: 'white',
+const BrandText = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== 'darkMode',
+})<{ darkMode?: boolean }>(({ darkMode }) => ({
+  color: darkMode ? 'white' : '#1a1a2e',
   fontWeight: 700,
   fontSize: '1.2rem',
   letterSpacing: '0.5px',
-  textShadow: '0 2px 4px rgba(0, 0, 0, 0.3)',
-  background: 'linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.8) 100%)',
+  textShadow: darkMode ? '0 2px 4px rgba(0, 0, 0, 0.3)' : '0 1px 2px rgba(0, 0, 0, 0.1)',
+  background: darkMode 
+    ? 'linear-gradient(135deg, #ffffff 0%, rgba(255, 255, 255, 0.8) 100%)'
+    : 'linear-gradient(135deg, #1a1a2e 0%, #6C5DD3 100%)',
   WebkitBackgroundClip: 'text',
   WebkitTextFillColor: 'transparent',
   backgroundClip: 'text',
@@ -120,14 +125,16 @@ const BrandText = styled(Typography)({
     letterSpacing: '0.8px',
     transform: 'translateX(2px)',
   },
-});
+}));
 
-const SubtitleText = styled(Typography)({
-  color: 'rgba(255, 255, 255, 0.7)',
+const SubtitleText = styled(Typography, {
+  shouldForwardProp: (prop) => prop !== 'darkMode',
+})<{ darkMode?: boolean }>(({ darkMode }) => ({
+  color: darkMode ? 'rgba(255, 255, 255, 0.7)' : 'rgba(50, 50, 70, 0.7)',
   fontSize: '0.8rem',
   fontWeight: 500,
   letterSpacing: '0.3px',
-});
+}));
 
 const StatusContainer = styled(Box)({
   display: 'flex',
@@ -173,6 +180,8 @@ interface SidebarHeaderProps {
 }
 
 export function SidebarHeader({ isCollapsed = false }: SidebarHeaderProps) {
+  const { isDarkMode } = useTheme();
+  
   if (isCollapsed) {
     return (
       <HeaderContainer sx={{ padding: '20px 12px', textAlign: 'center' }}>
@@ -190,8 +199,8 @@ export function SidebarHeader({ isCollapsed = false }: SidebarHeaderProps) {
           
         </LogoAvatar>
         <Box>
-          <BrandText>Environmental MS</BrandText>
-          <SubtitleText>Environmental Monitoring System</SubtitleText>
+          <BrandText darkMode={isDarkMode}>Environmental MS</BrandText>
+          <SubtitleText darkMode={isDarkMode}>Environmental Monitoring System</SubtitleText>
         </Box>
       </LogoContainer>
       

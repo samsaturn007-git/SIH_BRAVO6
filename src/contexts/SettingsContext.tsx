@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 
-// Settings interface definitions
+
 export interface NotificationSettings {
   alerts: boolean;
   traffic: boolean;
@@ -26,7 +26,7 @@ export interface DisplaySettings {
 export interface DashboardSettings {
   defaultView: 'grid' | 'list';
   autoRefresh: boolean;
-  refreshInterval: number; // in seconds
+  refreshInterval: number; 
   showWelcomeMessage: boolean;
   compactMode: boolean;
   showTooltips: boolean;
@@ -34,9 +34,9 @@ export interface DashboardSettings {
 
 export interface AlertSettings {
   autoAcknowledge: boolean;
-  autoAcknowledgeDelay: number; // in minutes
+  autoAcknowledgeDelay: number; 
   soundEnabled: boolean;
-  soundVolume: number; // 0-100
+  soundVolume: number; 
   priorityFilter: 'all' | 'high' | 'critical';
   groupSimilar: boolean;
 }
@@ -50,7 +50,7 @@ export interface PrivacySettings {
 
 export interface SystemSettings {
   autoSave: boolean;
-  autoSaveInterval: number; // in minutes
+  autoSaveInterval: number; 
   backupEnabled: boolean;
   debugMode: boolean;
   performanceMode: boolean;
@@ -65,7 +65,7 @@ export interface AppSettings {
   system: SystemSettings;
 }
 
-// Default settings
+
 const defaultSettings: AppSettings = {
   notifications: {
     alerts: true,
@@ -133,17 +133,17 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>(defaultSettings);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Load settings from localStorage on mount
+  
   useEffect(() => {
     try {
       const savedSettings = localStorage.getItem('appSettings');
       if (savedSettings) {
         const parsed = JSON.parse(savedSettings);
-        // Merge with defaults to ensure all properties exist
+        
         setSettings(prev => ({
           ...prev,
           ...parsed,
-          // Ensure nested objects are properly merged
+          
           notifications: { ...prev.notifications, ...parsed.notifications },
           display: { ...prev.display, ...parsed.display },
           dashboard: { ...prev.dashboard, ...parsed.dashboard },
@@ -159,7 +159,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // Save settings to localStorage whenever they change
+  
   useEffect(() => {
     if (!isLoading) {
       try {
@@ -198,7 +198,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   const importSettings = (settingsJson: string): boolean => {
     try {
       const imported = JSON.parse(settingsJson);
-      // Validate the structure (basic validation)
+      
       if (imported && typeof imported === 'object') {
         setSettings(prev => ({
           ...prev,

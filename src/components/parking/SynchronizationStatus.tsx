@@ -11,7 +11,7 @@ export const SynchronizationStatus: React.FC<SynchronizationStatusProps> = ({ cl
   const [syncStatus, setSyncStatus] = useState<'connected' | 'syncing' | 'error'>('connected');
 
   useEffect(() => {
-    // Simulate sync status updates
+    
     const interval = setInterval(() => {
       setLastSync(new Date().toLocaleTimeString());
       setSyncStatus('connected');
@@ -68,7 +68,7 @@ export const SynchronizationStatus: React.FC<SynchronizationStatusProps> = ({ cl
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {/* Sync Status */}
+        {}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {getStatusIcon()}
@@ -83,7 +83,7 @@ export const SynchronizationStatus: React.FC<SynchronizationStatusProps> = ({ cl
           )}
         </div>
 
-        {/* Sync Components */}
+        {}
         <div className="grid grid-cols-2 gap-3">
           <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
             <div className="flex items-center gap-2 mb-1">
@@ -102,7 +102,7 @@ export const SynchronizationStatus: React.FC<SynchronizationStatusProps> = ({ cl
           </div>
         </div>
 
-        {/* Update Strategy */}
+        {}
         <div className="bg-white dark:bg-gray-800 rounded-lg p-3 border border-gray-200 dark:border-gray-700">
           <h4 className="text-sm font-semibold text-gray-800 dark:text-gray-200 mb-2">
             Optimized Update Strategy:
@@ -123,7 +123,7 @@ export const SynchronizationStatus: React.FC<SynchronizationStatusProps> = ({ cl
           </div>
         </div>
 
-        {/* Performance Benefits */}
+        {}
         <div className="bg-gradient-to-r from-blue-100 to-green-100 dark:from-blue-900/30 dark:to-green-900/30 rounded-lg p-3">
           <div className="flex items-center gap-2 mb-2">
             <Zap className="h-4 w-4 text-yellow-600" />

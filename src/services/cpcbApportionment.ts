@@ -1,13 +1,9 @@
-/**
- * CPCB Source Apportionment Data Service
- * Based on official CPCB studies (2018-2023) for Delhi NCR
- * Reference: https://cpcb.nic.in/source-apportionment-studies/
- */
+
 
 export interface CPCBSourceContribution {
   source: string;
-  contribution: number; // Percentage (0-100)
-  correlationCoeff: number; // 0-1
+  contribution: number; 
+  correlationCoeff: number; 
   description: string;
   chemicalMarkers: string[];
   seasonalVariation: 'high' | 'moderate' | 'low' | 'constant';
@@ -40,9 +36,7 @@ export interface CorrelationStrength {
   interpretation: string;
 }
 
-/**
- * Source categories for Delhi NCR pollution
- */
+
 export const SOURCE_CATEGORIES: SourceCategory[] = [
   {
     id: 'vehicular',
@@ -102,10 +96,7 @@ export const SOURCE_CATEGORIES: SourceCategory[] = [
   }
 ];
 
-/**
- * CPCB PM2.5 Source Apportionment (2021)
- * Reference: CPCB Source Apportionment Study - Delhi NCR, June 2021
- */
+
 export const PM25_APPORTIONMENT: CPCBPollutantApportionment = {
   pollutant: 'PM2.5',
   unit: 'μg/m³',
@@ -164,9 +155,7 @@ export const PM25_APPORTIONMENT: CPCBPollutantApportionment = {
   ]
 };
 
-/**
- * CPCB PM10 Source Apportionment (2021)
- */
+
 export const PM10_APPORTIONMENT: CPCBPollutantApportionment = {
   pollutant: 'PM10',
   unit: 'μg/m³',
@@ -224,10 +213,7 @@ export const PM10_APPORTIONMENT: CPCBPollutantApportionment = {
   ]
 };
 
-/**
- * CPCB NO₂ Source Apportionment (2020)
- * Reference: CPCB Emission Inventory - Delhi, December 2020
- */
+
 export const NO2_APPORTIONMENT: CPCBPollutantApportionment = {
   pollutant: 'NO₂',
   unit: 'ppb',
@@ -284,10 +270,7 @@ export const NO2_APPORTIONMENT: CPCBPollutantApportionment = {
   ]
 };
 
-/**
- * CPCB SO₂ Source Apportionment (2019)
- * Reference: CPCB Industrial Emission Study (2019)
- */
+
 export const SO2_APPORTIONMENT: CPCBPollutantApportionment = {
   pollutant: 'SO₂',
   unit: 'ppb',
@@ -345,10 +328,7 @@ export const SO2_APPORTIONMENT: CPCBPollutantApportionment = {
   ]
 };
 
-/**
- * CPCB CO Source Apportionment (2019)
- * Reference: CPCB Carbon Monoxide Study (2019)
- */
+
 export const CO_APPORTIONMENT: CPCBPollutantApportionment = {
   pollutant: 'CO',
   unit: 'ppm',
@@ -408,10 +388,7 @@ export const CO_APPORTIONMENT: CPCBPollutantApportionment = {
   ]
 };
 
-/**
- * CPCB O₃ Precursor Analysis (2020)
- * Reference: CPCB Photochemical Pollution Study (2020)
- */
+
 export const O3_APPORTIONMENT: CPCBPollutantApportionment = {
   pollutant: 'O₃',
   unit: 'ppb',
@@ -470,9 +447,7 @@ export const O3_APPORTIONMENT: CPCBPollutantApportionment = {
   ]
 };
 
-/**
- * Get all apportionment data
- */
+
 export const ALL_APPORTIONMENTS: CPCBPollutantApportionment[] = [
   PM25_APPORTIONMENT,
   PM10_APPORTIONMENT,
@@ -482,9 +457,7 @@ export const ALL_APPORTIONMENTS: CPCBPollutantApportionment[] = [
   O3_APPORTIONMENT
 ];
 
-/**
- * Get apportionment data for a specific pollutant
- */
+
 export function getApportionmentData(pollutant: string): CPCBPollutantApportionment | undefined {
   const pollutantMap: Record<string, CPCBPollutantApportionment> = {
     'pm25': PM25_APPORTIONMENT,
@@ -499,9 +472,7 @@ export function getApportionmentData(pollutant: string): CPCBPollutantApportionm
   return pollutantMap[pollutant.toLowerCase()];
 }
 
-/**
- * Calculate correlation strength and interpretation
- */
+
 export function getCorrelationStrength(correlation: number): CorrelationStrength {
   const abs = Math.abs(correlation);
   
@@ -543,9 +514,7 @@ export function getCorrelationStrength(correlation: number): CorrelationStrength
   }
 }
 
-/**
- * Get source color by source name
- */
+
 export function getSourceColor(sourceName: string): string {
   const source = SOURCE_CATEGORIES.find(s => 
     s.name.toLowerCase() === sourceName.toLowerCase() ||
@@ -554,9 +523,7 @@ export function getSourceColor(sourceName: string): string {
   return source?.color || '#6B7280';
 }
 
-/**
- * Calculate cross-pollutant correlations based on shared sources
- */
+
 export function calculateCrossPollutantCorrelation(
   pollutant1: string,
   pollutant2: string
@@ -568,7 +535,7 @@ export function calculateCrossPollutantCorrelation(
     return { correlation: 0, sharedSources: [], explanation: 'Data not available' };
   }
   
-  // Find shared sources
+  
   const sharedSources: string[] = [];
   let correlationSum = 0;
   
@@ -576,7 +543,7 @@ export function calculateCrossPollutantCorrelation(
     const source2 = data2.sources.find(s => s.source === source1.source);
     if (source2) {
       sharedSources.push(source1.source);
-      // Weight by minimum contribution
+      
       const weight = Math.min(source1.contribution, source2.contribution) / 100;
       correlationSum += weight;
     }
@@ -593,9 +560,7 @@ export function calculateCrossPollutantCorrelation(
   };
 }
 
-/**
- * Get top sources for a pollutant
- */
+
 export function getTopSources(pollutant: string, limit: number = 3): CPCBSourceContribution[] {
   const data = getApportionmentData(pollutant);
   if (!data) return [];

@@ -15,7 +15,7 @@ import {
 } from "@/components/settings/SettingsComponents";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-// import { toast } from "sonner"; // Commented out for now
+
 
 export function SettingsPage() {
   const { user, updateUser } = useAuth();
@@ -101,7 +101,7 @@ export function SettingsPage() {
       };
       reader.readAsText(file);
     }
-    // Reset file input
+    
     if (fileInputRef.current) {
       fileInputRef.current.value = '';
     }
@@ -144,7 +144,7 @@ export function SettingsPage() {
         style={{ display: 'none' }}
       />
 
-      {/* Profile Settings */}
+      {}
       <SettingsSection
         title="Profile Settings"
         description="Manage your personal information and account details"
@@ -223,7 +223,7 @@ export function SettingsPage() {
         </form>
       </SettingsSection>
 
-      {/* Display & Theme Settings */}
+      {}
       <SettingsSection
         title="Display & Theme"
         description="Customize the appearance and visual preferences"
@@ -320,7 +320,7 @@ export function SettingsPage() {
         </SettingsRow>
       </SettingsSection>
 
-      {/* Notification Settings */}
+      {}
       <SettingsSection
         title="Notifications"
         description="Configure alert and notification preferences"
@@ -417,7 +417,7 @@ export function SettingsPage() {
         </SettingsRow>
       </SettingsSection>
 
-      {/* Dashboard Settings */}
+      {}
       <SettingsSection
         title="Dashboard"
         description="Customize your dashboard experience"
@@ -498,7 +498,7 @@ export function SettingsPage() {
         </SettingsRow>
       </SettingsSection>
 
-      {/* Alert Settings */}
+      {}
       <SettingsSection
         title="Alert Management"
         description="Configure how alerts are handled and displayed"
@@ -585,7 +585,7 @@ export function SettingsPage() {
         </SettingsRow>
       </SettingsSection>
 
-      {/* Privacy Settings */}
+      {}
       <SettingsSection
         title="Privacy & Security"
         description="Manage your privacy preferences and data sharing"
@@ -641,7 +641,7 @@ export function SettingsPage() {
         </SettingsRow>
       </SettingsSection>
 
-      {/* System Settings */}
+      {}
       <SettingsSection
         title="System"
         description="Advanced system and performance settings"

@@ -46,13 +46,13 @@ export function useGeolocation() {
       maximumAge: 0
     };
 
-    // Get initial position
+    
     navigator.geolocation.getCurrentPosition(handleSuccess, handleError, options);
 
-    // Watch for position updates
+    
     const watchId = navigator.geolocation.watchPosition(handleSuccess, handleError, options);
 
-    // Cleanup
+    
     return () => {
       navigator.geolocation.clearWatch(watchId);
     };

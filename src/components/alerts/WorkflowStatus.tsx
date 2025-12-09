@@ -25,10 +25,10 @@ export function WorkflowStatus() {
   useEffect(() => {
     fetchStatus();
     
-    // Refresh every minute
+    
     const interval = setInterval(fetchStatus, 60000);
     
-    // Subscribe to real-time updates
+    
     const channel = subscribeToWorkflowExecutions(() => {
       fetchStatus();
     });
@@ -116,7 +116,7 @@ export function WorkflowStatus() {
       </div>
 
       <div className="space-y-3">
-        {/* Status Row */}
+        {}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             {getStatusIcon()}
@@ -131,7 +131,7 @@ export function WorkflowStatus() {
           </div>
         </div>
 
-        {/* Stats Row */}
+        {}
         {lastExecution.alerts_generated > 0 && (
           <div className="flex items-center gap-4 pt-2 border-t border-gray-200">
             <div className="flex items-center gap-1 text-sm">
@@ -150,14 +150,14 @@ export function WorkflowStatus() {
           </div>
         )}
 
-        {/* Error Message */}
+        {}
         {lastExecution.status === 'error' && lastExecution.error_message && (
           <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs text-red-700">
             <strong>Error:</strong> {lastExecution.error_message}
           </div>
         )}
 
-        {/* Execution Time */}
+        {}
         {lastExecution.execution_time_ms && (
           <div className="text-xs text-gray-500">
             Execution time: {lastExecution.execution_time_ms}ms

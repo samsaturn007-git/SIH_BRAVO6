@@ -6,20 +6,21 @@ import {
   useTheme as useMuiTheme
 } from '@mui/material';
 import { styled } from '@mui/material/styles';
+import { useTheme } from '@/contexts/ThemeContext';
 
 
-// Icons
+
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined';
 import MapOutlinedIcon from '@mui/icons-material/MapOutlined';
 import PolicyOutlinedIcon from '@mui/icons-material/PolicyOutlined';
-import NotificationsOutlinedIcon from '@mui/icons-material/NotificationsOutlined';
+import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined';
 import AnalyticsOutlinedIcon from '@mui/icons-material/AnalyticsOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
 import FingerprintOutlinedIcon from '@mui/icons-material/FingerprintOutlined';
 
 
 
-// Components
+
 import { SidebarHeader } from './SidebarHeader';
 import { NavigationItem } from './NavigationItem';
 import { LocationSelector } from './LocationSelector';
@@ -31,8 +32,8 @@ const COLLAPSED_WIDTH = 72;
 import { Theme } from '@mui/material/styles';
 
 const StyledDrawer = styled(Drawer, {
-  shouldForwardProp: (prop: string) => prop !== 'collapsed',
-})<{ collapsed?: boolean }>(({ collapsed }: { theme: Theme, collapsed?: boolean }) => ({
+  shouldForwardProp: (prop: string) => prop !== 'collapsed' && prop !== 'darkMode',
+})<{ collapsed?: boolean; darkMode?: boolean }>(({ collapsed, darkMode }: { theme: Theme, collapsed?: boolean, darkMode?: boolean }) => ({
   width: collapsed ? COLLAPSED_WIDTH : DRAWER_WIDTH,
   flexShrink: 0,
   position: 'fixed',
@@ -41,11 +42,11 @@ const StyledDrawer = styled(Drawer, {
   '& .MuiDrawer-paper': {
     width: collapsed ? COLLAPSED_WIDTH : DRAWER_WIDTH,
     boxSizing: 'border-box',
-    background: 'rgba(108, 93, 211, 0.08)',
+    background: darkMode ? 'rgba(108, 93, 211, 0.08)' : 'rgba(240, 240, 250, 0.95)',
     backdropFilter: 'blur(24px)',
-    borderRight: '1px solid rgba(255, 255, 255, 0.15)',
+    borderRight: darkMode ? '1px solid rgba(255, 255, 255, 0.15)' : '1px solid rgba(108, 93, 211, 0.15)',
     borderRadius: '0 16px 16px 0',
-    transition: 'width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+    transition: 'width 0.25s cubic-bezier(0.4, 0, 0.2, 1), transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease',
     overflowX: 'hidden',
     overflowY: 'auto',
     display: 'flex',
@@ -54,10 +55,12 @@ const StyledDrawer = styled(Drawer, {
     position: 'fixed',
     left: 0,
     top: 0,
-    boxShadow: '0 8px 32px rgba(108, 93, 211, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)',
+    boxShadow: darkMode 
+      ? '0 8px 32px rgba(108, 93, 211, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.1)' 
+      : '0 8px 32px rgba(108, 93, 211, 0.15), inset 0 1px 0 rgba(108, 93, 211, 0.05)',
     willChange: 'width, transform',
 
-    // Enhanced glass morphism effect with animation
+    
     '&::before': {
       content: '""',
       position: 'absolute',
@@ -65,13 +68,21 @@ const StyledDrawer = styled(Drawer, {
       left: 0,
       right: 0,
       bottom: 0,
-      background: `
+      background: darkMode ? `
         linear-gradient(135deg, 
           rgba(108, 93, 211, 0.25) 0%, 
           rgba(74, 62, 153, 0.15) 25%,
           rgba(61, 47, 127, 0.2) 50%,
           rgba(88, 75, 180, 0.18) 75%,
           rgba(108, 93, 211, 0.22) 100%
+        )
+      ` : `
+        linear-gradient(135deg, 
+          rgba(108, 93, 211, 0.12) 0%, 
+          rgba(74, 62, 153, 0.08) 25%,
+          rgba(61, 47, 127, 0.1) 50%,
+          rgba(88, 75, 180, 0.09) 75%,
+          rgba(108, 93, 211, 0.11) 100%
         )
       `,
       zIndex: -2,
@@ -82,7 +93,7 @@ const StyledDrawer = styled(Drawer, {
       opacity: 0.95,
     },
 
-    // Floating orbs for depth with faster animation
+    
     '&::after': {
       content: '""',
       position: 'absolute',
@@ -90,7 +101,9 @@ const StyledDrawer = styled(Drawer, {
       left: '15%',
       width: '60px',
       height: '60px',
-      background: 'radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 70%)',
+      background: darkMode 
+        ? 'radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 40%, transparent 70%)'
+        : 'radial-gradient(circle, rgba(108, 93, 211, 0.15) 0%, rgba(108, 93, 211, 0.05) 40%, transparent 70%)',
       borderRadius: '50%',
       filter: 'blur(16px)',
       animation: 'float 6s ease-in-out infinite',
@@ -98,7 +111,7 @@ const StyledDrawer = styled(Drawer, {
       willChange: 'transform',
     },
 
-    // Additional floating elements
+    
     '&:before': {
       content: '""',
       position: 'absolute',
@@ -106,7 +119,9 @@ const StyledDrawer = styled(Drawer, {
       right: '20%',
       width: '40px',
       height: '40px',
-      background: 'radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 60%)',
+      background: darkMode 
+        ? 'radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, transparent 60%)'
+        : 'radial-gradient(circle, rgba(108, 93, 211, 0.12) 0%, transparent 60%)',
       borderRadius: '50%',
       filter: 'blur(12px)',
       animation: 'float 6s ease-in-out infinite reverse',
@@ -178,9 +193,9 @@ const navigationItems = [
     path: '/policy-dashboard'
   },
   {
-    icon: <NotificationsOutlinedIcon />,
-    label: 'Alerts',
-    path: '/alerts'
+    icon: <AssignmentTurnedInOutlinedIcon />,
+    label: 'Implementation',
+    path: '/implementation'
   },
   {
     icon: <AnalyticsOutlinedIcon />,
@@ -197,6 +212,7 @@ const navigationItems = [
 export function EnhancedSidebar({ isOpen, onToggle, selectedCity, onCitySelect, isCollapsed = false }: EnhancedSidebarProps) {
   const muiTheme = useMuiTheme();
   const isMobile = useMediaQuery(muiTheme.breakpoints.down('md'));
+  const { isDarkMode } = useTheme();
 
   const handleMobileClose = () => {
     if (isMobile) {
@@ -223,23 +239,24 @@ export function EnhancedSidebar({ isOpen, onToggle, selectedCity, onCitySelect, 
         open={isMobile ? isOpen : true}
         onClose={handleMobileClose}
         collapsed={effectiveCollapsed}
+        darkMode={isDarkMode}
         className={!isMobile ? '!block' : ''}
         ModalProps={{
-          keepMounted: true, // Better mobile performance
+          keepMounted: true, 
         }}
       >
         <SidebarContent>
-          {/* Header */}
+          {}
           <SidebarHeader isCollapsed={effectiveCollapsed} />
 
-          {/* Location Selector */}
+          {}
           <LocationSelector
             selectedCity={selectedCity}
             onCitySelect={onCitySelect}
             isCollapsed={effectiveCollapsed}
           />
 
-          {/* Navigation */}
+          {}
           <NavigationSection>
             <List sx={{
               padding: 0,
@@ -260,7 +277,7 @@ export function EnhancedSidebar({ isOpen, onToggle, selectedCity, onCitySelect, 
             </List>
           </NavigationSection>
 
-          {/* Alert Type Filter */}
+          {}
           <AlertTypeFilter isCollapsed={effectiveCollapsed} />
         </SidebarContent>
       </StyledDrawer>

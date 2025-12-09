@@ -49,7 +49,7 @@ export function SparklineChart({
 
   return (
     <svg width={width} height={height} className="overflow-visible">
-      {/* Gradient definition */}
+      {}
       <defs>
         <linearGradient id={`gradient-${color}`} x1="0%" y1="0%" x2="0%" y2="100%">
           <stop offset="0%" stopColor={color} stopOpacity="0.3" />
@@ -57,7 +57,7 @@ export function SparklineChart({
         </linearGradient>
       </defs>
 
-      {/* Area under curve */}
+      {}
       <motion.path
         d={`${pathData.path} L ${width} ${height} L 0 ${height} Z`}
         fill={`url(#gradient-${color})`}
@@ -66,7 +66,7 @@ export function SparklineChart({
         transition={{ duration: 0.5 }}
       />
 
-      {/* Line */}
+      {}
       <motion.path
         d={pathData.path}
         stroke={color}
@@ -82,7 +82,7 @@ export function SparklineChart({
         }}
       />
 
-      {/* Dots at data points */}
+      {}
       {showDots && pathData.points.map((point, index) => (
         <motion.circle
           key={index}

@@ -24,30 +24,30 @@ interface ModelMetadata {
 class AQIPredictor {
   private model: tf.LayersModel | null = null;
   private metadata: ModelMetadata | null = null;
-  private readonly lookback = 6; // Reduced lookback period for faster processing
+  private readonly lookback = 6; 
   private readonly predictionHorizon = 1;
   private readonly modelStorageKey = 'aqi-predictor-model';
   private readonly metadataStorageKey = 'aqi-predictor-metadata';
   private readonly batchSize = 32;
-  private readonly maxSamples = 1000; // Limit dataset size
+  private readonly maxSamples = 1000; 
 
   constructor() {
-    // Constructor is empty as initialization is handled by loadModel/initModel
+    
   }
 
   async initModel() {
     try {
-      // Try to load existing model first
+      
       const loadedModel = await this.loadModel();
       if (loadedModel) {
         console.log('Loaded existing AQI predictor model');
         return;
       }
 
-      // Create a minimal model for real-time predictions
+      
       const model = tf.sequential();
 
-      // Simple dense layers for faster computation
+      
       model.add(tf.layers.dense({
         units: 16,
         activation: 'relu',
@@ -63,7 +63,7 @@ class AQIPredictor {
         units: 1
       }));
 
-      // Use SGD optimizer for lighter computation
+      
       model.compile({
         optimizer: tf.train.sgd(0.01),
         loss: 'meanSquaredError'
@@ -73,7 +73,7 @@ class AQIPredictor {
       console.log('Initialized new AQI predictor model');
     } catch (error) {
       console.warn('Error initializing AQI predictor model:', error);
-      // Create a fallback simple model
+      
       const model = tf.sequential();
       model.add(tf.layers.dense({
         units: 1,
@@ -115,13 +115,13 @@ class AQIPredictor {
     }
   }
 
-  // Normalize data using z-score normalization
+  
   private normalize(data: number[]): number[] {
     const stats = this.metadata?.dataStats || this.calculateDataStats(data);
     return data.map(x => (x - stats.mean) / stats.stdDev);
   }
 
-  // Denormalize predictions
+  
   private denormalize(normalized: number): number {
     if (!this.metadata?.dataStats) {
       throw new Error('Model metadata not available for denormalization');
@@ -130,25 +130,25 @@ class AQIPredictor {
     return normalized * stdDev + mean;
   }
 
-  // Prepare data with batching and memory optimization
+  
   private prepareData(data: number[]): [tf.Tensor2D, tf.Tensor2D] {
     try {
-      // Limit the amount of data to process
+      
       const limitedData = data.slice(-this.maxSamples);
       
       const X: number[][] = [];
       const y: number[] = [];
 
-      // Create sliding windows with reduced lookback period
+      
       for (let i = 0; i < limitedData.length - this.lookback - this.predictionHorizon; i++) {
         const window = limitedData.slice(i, i + this.lookback);
         X.push(window);
         y.push(limitedData[i + this.lookback + this.predictionHorizon - 1]);
       }
 
-      // Use tf.tidy to automatically clean up intermediate tensors
+      
       return tf.tidy(() => {
-        // Convert to tensors with proper shapes for dense layers
+        
         const xTensor = tf.tensor2d(X);
         const yTensor = tf.tensor2d(y, [y.length, 1]);
         
@@ -168,7 +168,7 @@ class AQIPredictor {
     try {
       this.validateData(historicalData);
 
-      // Calculate and store data statistics
+      
       this.metadata = {
         timestamp: new Date().toISOString(),
         metrics: { loss: 0, validationLoss: 0 },
@@ -179,7 +179,7 @@ class AQIPredictor {
       tensors = this.prepareData(normalizedData);
       const [xTensor, yTensor] = tensors;
 
-      // Train the model
+      
       const result = await this.model!.fit(xTensor, yTensor, {
         epochs: 5,
         batchSize: this.batchSize,
@@ -190,7 +190,7 @@ class AQIPredictor {
         }
       });
 
-      // Update metadata with training results
+      
       if (result.history.loss) {
         const lastLoss = result.history.loss[result.history.loss.length - 1];
         const lastValLoss = result.history.val_loss ? 
@@ -202,7 +202,7 @@ class AQIPredictor {
         };
       }
 
-      // Save model and metadata
+      
       await this.saveModel().catch(err =>
         console.warn('Failed to save model:', err)
       );
@@ -212,7 +212,7 @@ class AQIPredictor {
       console.warn('Error in trainModel:', error);
       throw error;
     } finally {
-      // Clean up tensors
+      
       if (tensors) {
         tensors[0].dispose();
         tensors[1].dispose();
@@ -228,30 +228,30 @@ class AQIPredictor {
 
       this.validateData(recentData);
 
-      // Ensure we have enough data
+      
       if (recentData.length < this.lookback) {
         throw new Error(`Need at least ${this.lookback} data points for prediction`);
       }
 
-      // Normalize data
+      
       const normalizedData = this.normalize(recentData);
 
-      // Use tf.tidy to automatically manage tensor memory
+      
       const prediction = tf.tidy(() => {
-        // Prepare input data with correct shape for dense layers
+        
         const sequence = normalizedData.slice(-this.lookback);
         const input = tf.tensor2d([sequence]);
 
-        // Make prediction
+        
         return this.model!.predict(input) as tf.Tensor;
       });
 
       try {
-        // Get prediction value and denormalize
+        
         const predictionValue = await prediction.data();
         const predictedValue = Math.round(this.denormalize(predictionValue[0]));
 
-        // Calculate confidence and trend
+        
         const recentValues = recentData.slice(-6);
         const { confidence, trend } = this.calculateMetrics(recentValues, predictedValue);
 
@@ -262,7 +262,7 @@ class AQIPredictor {
           timestamp: new Date().toISOString()
         };
       } finally {
-        // Ensure prediction tensor is disposed
+        
         prediction.dispose();
       }
 
@@ -273,19 +273,19 @@ class AQIPredictor {
   }
 
   private calculateMetrics(recentData: number[], prediction: number): { confidence: number; trend: AQIPrediction['trend'] } {
-    // Calculate trend
+    
     const trend = this.calculateTrend(recentData, prediction);
     
-    // Calculate confidence based on multiple factors
+    
     const variability = this.calculateVariability(recentData);
     const predictionDeviation = Math.abs(prediction - recentData[recentData.length - 1]) / recentData[recentData.length - 1];
     const modelQuality = this.metadata?.metrics.validationLoss ?? 1;
     
-    // Combine factors for final confidence score
+    
     const confidence = Math.max(0.3, Math.min(1.0, (
-      (1 - variability) * 0.4 +      // Data stability
-      (1 - predictionDeviation) * 0.4 + // Prediction reasonableness
-      (1 - modelQuality) * 0.2       // Model performance
+      (1 - variability) * 0.4 +      
+      (1 - predictionDeviation) * 0.4 + 
+      (1 - modelQuality) * 0.2       
     )));
 
     return { confidence, trend };
@@ -293,7 +293,7 @@ class AQIPredictor {
 
   private calculateTrend(recentData: number[], prediction: number): AQIPrediction['trend'] {
     const average = recentData.reduce((a, b) => a + b) / recentData.length;
-    const threshold = average * 0.1; // 10% change threshold
+    const threshold = average * 0.1; 
 
     if (prediction > average + threshold) return 'worsening';
     if (prediction < average - threshold) return 'improving';
@@ -307,7 +307,7 @@ class AQIPredictor {
     const variance = data.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / data.length;
     const stdDev = Math.sqrt(variance);
     
-    // Normalize variability to 0-1 range
+    
     return Math.min(stdDev / mean, 1);
   }
 
@@ -349,7 +349,7 @@ class AQIPredictor {
   }
 }
 
-// Singleton instance with lazy initialization
+
 let predictor: AQIPredictor | null = null;
 
 const getPredictor = async (): Promise<AQIPredictor> => {
@@ -363,7 +363,7 @@ const getPredictor = async (): Promise<AQIPredictor> => {
 export const initializeAQIPredictor = async (historicalData: number[]) => {
   try {
     const predictor = await getPredictor();
-    // Only train if no existing model is loaded
+    
     const modelLoaded = await predictor.loadModel();
     if (!modelLoaded) {
       await predictor.initModel();

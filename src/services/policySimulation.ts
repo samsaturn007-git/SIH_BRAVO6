@@ -1,7 +1,7 @@
 import { DataCenterReading } from './cpcbPollution';
 import { identifyPollutionSources, SourceAnalysis, PollutantLevels, MeteorologicalData } from './sourceIdentification';
 
-// Simulation factor types
+
 export interface SimulationFactor {
   id: string;
   name: string;
@@ -13,7 +13,7 @@ export interface SimulationFactor {
   description: string;
 }
 
-// Data validation and provenance types
+
 export interface PollutantDataValidation {
   pollutant: string;
   value: number;
@@ -24,7 +24,7 @@ export interface PollutantDataValidation {
 }
 
 export interface DataQualityMetrics {
-  completeness: number; // 0-100%
+  completeness: number; 
   accuracy: 'excellent' | 'good' | 'fair' | 'poor';
   recency: Date;
   dataSource: string;
@@ -42,7 +42,7 @@ export interface InterventionMapping {
     correlationStrength: number;
   }[];
   scientificBasis: string;
-  confidenceScore: number; // 0-100
+  confidenceScore: number; 
 }
 
 export interface ValidationCheck {
@@ -84,7 +84,7 @@ export interface DataLineage {
   interventionMapping: InterventionMapping[];
   validationChecks: ValidationCheck[];
   evidenceChain: EvidenceChainStep[];
-  overallValidationScore: number; // 0-100
+  overallValidationScore: number; 
 }
 
 export interface GeneratedPolicyWithValidation extends GeneratedPolicy {
@@ -127,9 +127,9 @@ export interface SimulationResult {
   };
   timeToEffect: {
     immediate: string[];
-    shortTerm: string[]; // 1-7 days
-    mediumTerm: string[]; // 1-4 weeks
-    longTerm: string[]; // 1+ months
+    shortTerm: string[]; 
+    mediumTerm: string[]; 
+    longTerm: string[]; 
   };
 }
 
@@ -217,89 +217,89 @@ export interface GeneratedPolicy {
   }[];
 }
 
-// Correlation matrices for factor interactions
-// Based on CPCB Source Apportionment Studies (2018-2023) for Delhi NCR
-// Reference: CPCB National Ambient Air Quality Monitoring & Source Apportionment Studies
-// URL: https://cpcb.nic.in/source-apportionment-studies/
+
+
+
+
 const POLLUTANT_CORRELATIONS: Record<string, Record<string, number>> = {
   pm25: {
-    // CPCB Delhi Source Apportionment Study (2021): PM2.5 contributions
-    vehicular: 0.41,        // 41% - Primary source (traffic emissions, exhaust particles)
-    roadDust: 0.215,        // 21.5% - Road dust resuspension from vehicles
-    stubbleBurning: 0.176,  // 17.6% - Seasonal biomass burning (Oct-Nov peak)
-    industrial: 0.125,      // 12.5% - Industrial emissions, fuel combustion
-    construction: 0.074,    // 7.4% - Construction dust, demolition activities
-    // Meteorological correlations (CPCB Weather Impact Studies 2019-2022)
-    temperature: -0.38,     // Higher temp → better dispersion, lower PM2.5
-    humidity: -0.32,        // High humidity → particle settling, wet deposition
-    windSpeed: -0.58,       // Higher wind → dilution and dispersion
-    rainfall: -0.72         // Rain → washout effect, significant PM reduction
+    
+    vehicular: 0.41,        
+    roadDust: 0.215,        
+    stubbleBurning: 0.176,  
+    industrial: 0.125,      
+    construction: 0.074,    
+    
+    temperature: -0.38,     
+    humidity: -0.32,        
+    windSpeed: -0.58,       
+    rainfall: -0.72         
   },
   pm10: {
-    // CPCB Delhi Source Apportionment Study (2021): PM10 contributions
-    roadDust: 0.38,         // 38% - Dominant source for coarse particles
-    vehicular: 0.28,        // 28% - Traffic-related dust and emissions
-    construction: 0.185,    // 18.5% - Construction activities, debris
-    industrial: 0.095,      // 9.5% - Industrial fugitive dust
-    stubbleBurning: 0.06,   // 6% - Minor contributor to coarse particles
-    // Meteorological correlations
-    temperature: -0.34,     // Temperature inversion traps PM10
-    humidity: -0.28,        // Moderate humidity effect on coarse particles
-    windSpeed: -0.63,       // Strong wind effect on dust resuspension
-    rainfall: -0.78         // Very strong washout for coarse particles
+    
+    roadDust: 0.38,         
+    vehicular: 0.28,        
+    construction: 0.185,    
+    industrial: 0.095,      
+    stubbleBurning: 0.06,   
+    
+    temperature: -0.34,     
+    humidity: -0.28,        
+    windSpeed: -0.63,       
+    rainfall: -0.78         
   },
   no2: {
-    // CPCB Emission Inventory (2020): NO₂ sources for Delhi
-    vehicular: 0.72,        // 72% - Diesel vehicles, combustion engines (dominant)
-    industrial: 0.15,       // 15% - Industrial fuel combustion, boilers
-    powerPlants: 0.08,      // 8% - Thermal power plants (nearby NCR plants)
-    construction: 0.03,     // 3% - Diesel generators at construction sites
-    stubbleBurning: 0.02,   // 2% - Minor contributor to NO₂
-    // Meteorological & chemical correlations
-    temperature: 0.22,      // Higher temp → more photochemical NO₂ formation
-    windSpeed: -0.52,       // Wind dispersion reduces NO₂ concentration
-    sunlight: 0.35          // Sunlight drives NO₂ photochemistry
+    
+    vehicular: 0.72,        
+    industrial: 0.15,       
+    powerPlants: 0.08,      
+    construction: 0.03,     
+    stubbleBurning: 0.02,   
+    
+    temperature: 0.22,      
+    windSpeed: -0.52,       
+    sunlight: 0.35          
   },
   so2: {
-    // CPCB Industrial Emission Study (2019): SO₂ sources
-    industrial: 0.52,       // 52% - Coal-based industries, smelting
-    powerPlants: 0.31,      // 31% - Coal-fired thermal power plants
-    vehicular: 0.10,        // 10% - Heavy diesel vehicles, ships
-    stubbleBurning: 0.05,   // 5% - Sulfur in biomass
-    heating: 0.02,          // 2% - Coal/wood heating in winter
-    // Meteorological correlations
-    temperature: 0.18,      // Slight positive correlation with combustion
-    windSpeed: -0.48,       // Dispersion reduces SO₂ levels
-    rainfall: -0.55         // Wet deposition of SO₂
+    
+    industrial: 0.52,       
+    powerPlants: 0.31,      
+    vehicular: 0.10,        
+    stubbleBurning: 0.05,   
+    heating: 0.02,          
+    
+    temperature: 0.18,      
+    windSpeed: -0.48,       
+    rainfall: -0.55         
   },
   o3: {
-    // CPCB Photochemical Pollution Study (2020): O₃ formation
-    vehicular: 0.45,        // 45% - VOCs and NOx precursors from vehicles
-    industrial: 0.25,       // 25% - Industrial VOC emissions
-    temperature: 0.82,      // 82% correlation - Strong temp dependency (photochemistry)
-    sunlight: 0.88,         // 88% correlation - Primary driver of O₃ formation
-    no2: -0.42,             // Inverse - NO₂ titration depletes O₃
-    windSpeed: -0.35,       // Dispersion reduces precursor concentration
-    humidity: -0.28         // High humidity inhibits O₃ formation
+    
+    vehicular: 0.45,        
+    industrial: 0.25,       
+    temperature: 0.82,      
+    sunlight: 0.88,         
+    no2: -0.42,             
+    windSpeed: -0.35,       
+    humidity: -0.28         
   },
   co: {
-    // CPCB Carbon Monoxide Source Study (2019): CO emissions
-    vehicular: 0.68,        // 68% - Incomplete combustion in vehicles (major source)
-    stubbleBurning: 0.18,   // 18% - Biomass/crop burning
-    industrial: 0.08,       // 8% - Industrial processes
-    biomass: 0.04,          // 4% - Residential biomass use (cooking, heating)
-    heating: 0.02,          // 2% - Solid fuel heating in winter
-    // Meteorological correlations
-    windSpeed: -0.54,       // Wind dilution effect
-    temperature: -0.25,     // Lower temp → more heating, more CO
-    rainfall: -0.40         // Moderate washout effect
+    
+    vehicular: 0.68,        
+    stubbleBurning: 0.18,   
+    industrial: 0.08,       
+    biomass: 0.04,          
+    heating: 0.02,          
+    
+    windSpeed: -0.54,       
+    temperature: -0.25,     
+    rainfall: -0.40         
   }
 };
 
-// Get available simulation factors based on station data
+
 export function getSimulationFactors(station: DataCenterReading): SimulationFactor[] {
   return [
-    // Pollutants
+    
     {
       id: 'pm25',
       name: 'PM2.5',
@@ -360,7 +360,7 @@ export function getSimulationFactors(station: DataCenterReading): SimulationFact
       maxValue: 10,
       description: 'Carbon monoxide'
     },
-    // Sources
+    
     {
       id: 'vehicular',
       name: 'Vehicular Emissions',
@@ -411,7 +411,7 @@ export function getSimulationFactors(station: DataCenterReading): SimulationFact
       maxValue: 100,
       description: 'Resuspended road dust'
     },
-    // Weather
+    
     {
       id: 'temperature',
       name: 'Temperature',
@@ -452,7 +452,7 @@ export function getSimulationFactors(station: DataCenterReading): SimulationFact
       maxValue: 200,
       description: 'Precipitation amount'
     },
-    // Interventions
+    
     {
       id: 'trafficReduction',
       name: 'Traffic Reduction',
@@ -496,7 +496,7 @@ export function getSimulationFactors(station: DataCenterReading): SimulationFact
   ];
 }
 
-// Calculate correlation-based impact
+
 function calculateCorrelatedImpact(
   pollutant: string,
   factorId: string,
@@ -505,27 +505,27 @@ function calculateCorrelatedImpact(
 ): number {
   const correlation = POLLUTANT_CORRELATIONS[pollutant]?.[factorId] || 0;
   
-  // Impact is proportional to correlation and magnitude of change
+  
   const impactFactor = correlation * (factorChange / 100);
   const predictedChange = currentValue * impactFactor;
   
   return predictedChange;
 }
 
-// Simulate factor changes and predict outcomes
+
 export function simulateFactorChanges(
   station: DataCenterReading,
   factorChanges: FactorChange[]
 ): SimulationResult {
   const pollutants = ['pm25', 'pm10', 'no2', 'so2', 'o3', 'co'];
   
-  // Calculate impacts on each pollutant
+  
   const impactedPollutants = pollutants.map(pollutant => {
     const pollutantKey = pollutant as keyof typeof station.pollutants;
     const originalValue = station.pollutants[pollutantKey] || 0;
     let totalImpact = 0;
     
-    // Sum up impacts from all factor changes
+    
     factorChanges.forEach(change => {
       const impact = calculateCorrelatedImpact(
         pollutant,
@@ -549,21 +549,21 @@ export function simulateFactorChanges(
     };
   });
   
-  // Calculate new AQI based on predicted pollutant values
+  
   const predictedAQI = calculateAQIFromPollutants(impactedPollutants);
   const aqiChange = predictedAQI - station.aqi;
   const aqiChangePercentage = (aqiChange / station.aqi) * 100;
   
-  // Identify secondary effects
+  
   const secondaryEffects = identifySecondaryEffects(factorChanges, impactedPollutants);
   
-  // Calculate health impact
+  
   const healthImpact = calculateHealthImpact(station.aqi, predictedAQI);
   
-  // Calculate economic impact
+  
   const economicImpact = calculateEconomicImpact(station.aqi, predictedAQI, healthImpact.affectedPopulation);
   
-  // Determine time to effect
+  
   const timeToEffect = determineTimeToEffect(factorChanges);
   
   return {
@@ -580,9 +580,9 @@ export function simulateFactorChanges(
 }
 
 function calculateAQIFromPollutants(pollutants: any[]): number {
-  // Simplified AQI calculation - taking the worst pollutant
+  
   const aqiValues = pollutants.map(p => {
-    // Convert pollutant concentration to AQI (simplified)
+    
     if (p.pollutant === 'PM25') {
       if (p.predictedValue <= 30) return (p.predictedValue / 30) * 50;
       if (p.predictedValue <= 60) return 50 + ((p.predictedValue - 30) / 30) * 50;
@@ -591,7 +591,7 @@ function calculateAQIFromPollutants(pollutants: any[]): number {
       if (p.predictedValue <= 250) return 200 + ((p.predictedValue - 120) / 130) * 100;
       return 300 + ((p.predictedValue - 250) / 130) * 200;
     }
-    // Add similar logic for other pollutants
+    
     return p.predictedValue;
   });
   
@@ -645,7 +645,7 @@ function identifySecondaryEffects(
     }
   });
   
-  // Add effects based on pollutant changes
+  
   const pm25Change = impactedPollutants.find(p => p.pollutant === 'PM25');
   if (pm25Change && pm25Change.changePercentage > 20) {
     effects.push({
@@ -679,11 +679,11 @@ function calculateHealthImpact(
   const currentRisk = getHealthCategory(currentAQI);
   const predictedRisk = getHealthCategory(predictedAQI);
   
-  // Estimate affected population (simplified - based on Delhi NCR demographics)
-  const basePopulation = 30000000; // Delhi NCR population
+  
+  const basePopulation = 30000000; 
   let affectedPercentage = 0;
   
-  if (predictedAQI > 200) affectedPercentage = 0.15; // 15% severely affected
+  if (predictedAQI > 200) affectedPercentage = 0.15; 
   else if (predictedAQI > 150) affectedPercentage = 0.10;
   else if (predictedAQI > 100) affectedPercentage = 0.05;
   else affectedPercentage = 0.02;
@@ -705,7 +705,7 @@ function calculateEconomicImpact(
   productivityLoss: number;
   totalCost: number;
 } {
-  // Cost per person affected (in INR)
+  
   const avgHealthcareCostPerPerson = 5000;
   const avgProductivityLossPerPerson = 2000;
   
@@ -756,7 +756,7 @@ function determineTimeToEffect(factorChanges: FactorChange[]): {
   return { immediate, shortTerm, mediumTerm, longTerm };
 }
 
-// Generate policy recommendations based on simulation
+
 export function generatePolicyRecommendations(
   _station: DataCenterReading,
   _simulationResult: SimulationResult,
@@ -764,7 +764,7 @@ export function generatePolicyRecommendations(
 ): PolicyRecommendation[] {
   const recommendations: PolicyRecommendation[] = [];
   
-  // Analyze which interventions had the most impact
+  
   const significantChanges = factorChanges.filter(
     change => Math.abs(change.changePercentage) > 10
   );
@@ -855,7 +855,7 @@ export function generatePolicyRecommendations(
     }
   });
   
-  // Add universal recommendations
+  
   recommendations.push({
     id: 'public-awareness',
     title: 'Citizen Air Quality Awareness Campaign',
@@ -900,7 +900,7 @@ export function generatePolicyRecommendations(
   });
 }
 
-// Generate complete policy document
+
 export function generatePolicy(
   station: DataCenterReading,
   factorChanges: FactorChange[],
@@ -908,13 +908,13 @@ export function generatePolicy(
 ): GeneratedPolicy {
   const recommendations = generatePolicyRecommendations(station, simulationResult, factorChanges);
   
-  // Identify primary pollutants
+  
   const primaryPollutants = simulationResult.impactedPollutants
     .filter(p => p.originalValue > 100)
     .map(p => p.pollutant)
     .slice(0, 3);
   
-  // Identify dominant sources
+  
   const dominantSources = factorChanges
     .filter(fc => fc.changePercentage !== 0)
     .map(fc => fc.factorId)
@@ -1110,7 +1110,7 @@ function generateRiskAssessment(
     }
   ];
   
-  // Add specific risks based on simulation
+  
   if (simulationResult.economicImpact.totalCost > 10000000000) {
     risks.push({
       risk: 'High economic disruption affecting livelihoods',
@@ -1122,13 +1122,11 @@ function generateRiskAssessment(
   return risks;
 }
 
-// ============= AI POLICY SUGGESTION =============
 
-/**
- * Generate AI-suggested policy based on dominant pollution sources
- */
+
+
 export function generateAISuggestedPolicy(dominantSources: string[]): InteractiveScenario {
-  // Map source names to policy priorities
+  
   const sourceMap: Record<string, string> = {
     'vehicular': 'traffic',
     'traffic': 'traffic',
@@ -1141,11 +1139,11 @@ export function generateAISuggestedPolicy(dominantSources: string[]): Interactiv
     'construction': 'construction'
   };
 
-  // Get the primary source category
+  
   const primarySource = dominantSources[0]?.toLowerCase() || '';
   const sourceCategory = sourceMap[primarySource] || 'general';
 
-  // Policy configurations based on source
+  
   const policyConfigs: Record<string, InteractiveScenario> = {
     traffic: {
       id: 'ai-suggested-traffic',
@@ -1281,18 +1279,16 @@ export function generateAISuggestedPolicy(dominantSources: string[]): Interactiv
   return policyConfigs[sourceCategory];
 }
 
-/**
- * Get interactive scenarios with AI suggestion at the top
- */
+
 export function getInteractiveScenarios(dominantSources?: string[]): InteractiveScenario[] {
   const scenarios: InteractiveScenario[] = [];
 
-  // Add AI-suggested policy at the top if dominant sources are provided
+  
   if (dominantSources && dominantSources.length > 0) {
     scenarios.push(generateAISuggestedPolicy(dominantSources));
   }
 
-  // Add all predefined scenarios
+  
   scenarios.push(
     {
       id: 'odd-even',
@@ -1557,50 +1553,50 @@ export function getInteractiveScenarios(dominantSources?: string[]): Interactive
   return scenarios;
 }
 
-// ============= REAL-TIME SIMULATION =============
+
 
 export function simulateTimeProgression(
   initialAQI: number,
   interventions: FactorChange[],
-  hours: number = 168 // Default 7 days
+  hours: number = 168 
 ): RealTimeVisualization[] {
   const data: RealTimeVisualization[] = [];
   const totalReduction = interventions.reduce((sum, change) => 
     sum + Math.abs(change.changePercentage), 0) / interventions.length;
   
-  // Different intervention types have different time-to-effect curves
-  const immediateImpact = 0.2; // 20% of effect is immediate
-  const shortTermImpact = 0.5; // 50% within first 48 hours
-  const fullImpact = 1.0; // 100% after 7 days
+  
+  const immediateImpact = 0.2; 
+  const shortTermImpact = 0.5; 
+  const fullImpact = 1.0; 
   
   for (let hour = 0; hour <= hours; hour++) {
-    // Calculate impact factor based on time
+    
     let impactFactor: number;
     if (hour <= 6) {
-      // First 6 hours - immediate impact
+      
       impactFactor = immediateImpact * (hour / 6);
     } else if (hour <= 48) {
-      // First 48 hours - rapid improvement
+      
       impactFactor = immediateImpact + (shortTermImpact - immediateImpact) * ((hour - 6) / 42);
     } else {
-      // After 48 hours - gradual to full effect
+      
       impactFactor = shortTermImpact + (fullImpact - shortTermImpact) * ((hour - 48) / (hours - 48));
     }
     
-    // Add weather variability (±10% random fluctuation)
+    
     const weatherFactor = 1 + (Math.sin(hour / 12) * 0.1) + (Math.random() * 0.1 - 0.05);
     
-    // Calculate progressive AQI reduction
+    
     const targetAQI = initialAQI * (1 - (totalReduction / 100));
     const currentAQI = initialAQI - (initialAQI - targetAQI) * impactFactor * weatherFactor;
     
-    // Calculate individual pollutants (simplified model)
+    
     const pm25 = (currentAQI * 0.5) * (1 + Math.random() * 0.1 - 0.05);
     const pm10 = (currentAQI * 0.8) * (1 + Math.random() * 0.1 - 0.05);
     const no2 = Math.max(20, 50 - (impactFactor * 15 * weatherFactor));
     const so2 = Math.max(5, 15 - (impactFactor * 8 * weatherFactor));
     const co = Math.max(0.3, 1.2 - (impactFactor * 0.5 * weatherFactor));
-    const o3 = Math.min(100, 40 + (impactFactor * 10 * weatherFactor)); // O3 may increase with vehicle reduction
+    const o3 = Math.min(100, 40 + (impactFactor * 10 * weatherFactor)); 
     
     data.push({
       timestamp: Date.now() + (hour * 3600000),
@@ -1617,7 +1613,7 @@ export function simulateTimeProgression(
   return data;
 }
 
-// ============= COMPARATIVE ANALYSIS =============
+
 
 export function generateComparativeAnalysis(
   station: DataCenterReading,
@@ -1626,13 +1622,13 @@ export function generateComparativeAnalysis(
   return scenarios.map(scenario => {
     const result = simulateFactorChanges(station, scenario.presetChanges);
     
-    // Calculate actual cost based on the specific interventions
+    
     const cost = calculateInterventionCost(scenario);
     
-    // Calculate effectiveness as the percentage reduction in AQI relative to current
+    
     const effectiveness = Math.min(100, Math.max(0, (Math.abs(result.aqiChange) / station.aqi) * 100));
     
-    // Determine realistic timeframe based on intervention physics and logistics
+    
     const timeframe = estimateImplementationTimeframe(scenario);
     
     return {
@@ -1645,89 +1641,89 @@ export function generateComparativeAnalysis(
   });
 }
 
-// Calculate intervention cost using real-world factors
+
 function calculateInterventionCost(scenario: InteractiveScenario): number {
   let baseCost = 0;
-  const population = 20000000; // Delhi NCR population
+  const population = 20000000; 
   
-  // Analyze each factor change to calculate costs
+  
   scenario.presetChanges.forEach(change => {
     const factor = change.factorId;
     const percentChange = Math.abs(change.changePercentage);
     
     if (factor.includes('vehicle')) {
-      // Vehicle restrictions: enforcement cost + public transport subsidy
-      // ₹500/vehicle/day enforcement + ₹50/person/day subsidy for 30% population
+      
+      
       const affectedVehicles = 12000000 * (percentChange / 100);
-      const enforcementCost = affectedVehicles * 500 * 30; // 30 days
+      const enforcementCost = affectedVehicles * 500 * 30; 
       const subsidyCost = (population * 0.3) * 50 * 30;
       baseCost += enforcementCost + subsidyCost;
     } else if (factor.includes('construction')) {
-      // Construction ban: compensation + monitoring
-      // ₹1 lakh/site/day for 5000 active sites
+      
+      
       const affectedSites = 5000 * (percentChange / 100);
       baseCost += affectedSites * 100000 * 30;
     } else if (factor.includes('industry')) {
-      // Industrial shutdown: production loss compensation
-      // ₹50 lakh/unit/day for 2000 major units
+      
+      
       const affectedUnits = 2000 * (percentChange / 100);
-      baseCost += affectedUnits * 5000000 * 15; // 15 days
+      baseCost += affectedUnits * 5000000 * 15; 
     } else if (factor.includes('biomass')) {
-      // Biomass burning control: incentive + monitoring
-      // ₹2000/acre for 2 million acres
+      
+      
       const affectedAcres = 2000000 * (percentChange / 100);
       baseCost += affectedAcres * 2000;
     } else if (factor.includes('sweeping') || factor.includes('water')) {
-      // Road cleaning: equipment + labor + water
-      // ₹5000/km/day for 40,000 km roads
+      
+      
       const roadLength = 40000 * (percentChange / 100);
       baseCost += roadLength * 5000 * 30;
     } else if (factor.includes('transport')) {
-      // Public transport enhancement: infrastructure
-      // ₹5 crore per new bus/metro unit
+      
+      
       const newUnits = Math.ceil(percentChange * 5);
       baseCost += newUnits * 50000000;
     }
   });
   
-  // Add overhead: administration (10%), monitoring (5%), contingency (15%)
+  
   baseCost *= 1.30;
   
   return Math.round(baseCost);
 }
 
-// Estimate realistic implementation timeframe based on intervention type
+
 function estimateImplementationTimeframe(scenario: InteractiveScenario): string {
   const hasVehicleBan = scenario.presetChanges.some(c => c.factorId.includes('vehicle'));
   const hasConstructionBan = scenario.presetChanges.some(c => c.factorId.includes('construction'));
   const hasIndustryAction = scenario.presetChanges.some(c => c.factorId.includes('industry'));
   const hasInfrastructure = scenario.presetChanges.some(c => c.factorId.includes('transport') || c.factorId.includes('tech'));
   
-  // Emergency measures (enforcement-based)
+  
   if (hasVehicleBan && hasConstructionBan && hasIndustryAction) {
     return '24-48 hours';
   }
   
-  // Single enforcement action
+  
   if (hasVehicleBan || hasConstructionBan) {
     return '2-5 days';
   }
   
-  // Combined enforcement + awareness
+  
   if (hasIndustryAction || scenario.presetChanges.length >= 3) {
     return '1-2 weeks';
   }
   
-  // Infrastructure or technology deployment
+  
   if (hasInfrastructure) {
     return '2-6 months';
   }
   
-  // Long-term systemic changes
+  
   return '6-18 months';
 }
 
-// ============= ADVANCED ANALYTICS =============
+
 
 export function calculateCostBenefitRatio(
   implementationCost: number,
@@ -1740,12 +1736,12 @@ export function calculateCostBenefitRatio(
   netBenefit: number;
   roiPercentage: number;
 } {
-  // WHO estimates: 1 μg/m³ reduction in PM2.5 = ₹2000 per person per year in health benefits
-  const pm25Reduction = aqiReduction * 0.5; // Rough conversion
+  
+  const pm25Reduction = aqiReduction * 0.5; 
   const healthcareSavings = pm25Reduction * 2000 * affectedPopulation;
   
-  // Productivity gains: 5% productivity loss per 100 AQI points
-  // Average productivity value: ₹50,000 per person per year
+  
+  
   const productivityGainPercentage = (aqiReduction / 100) * 0.05;
   const productivityGains = productivityGainPercentage * 50000 * affectedPopulation;
   
@@ -1765,20 +1761,20 @@ export function calculateCostBenefitRatio(
 
 export function predictSeasonalVariation(
   baselineAQI: number,
-  month: number // 1-12
+  month: number 
 ): {
   predictedAQI: number;
   seasonalFactor: number;
   dominantFactors: string[];
   recommendations: string[];
 } {
-  // Seasonal patterns based on Delhi NCR data
+  
   let seasonalFactor: number;
   let dominantFactors: string[];
   let recommendations: string[];
   
   if (month >= 10 || month <= 2) {
-    // October to February - Winter/Post-monsoon (Worst)
+    
     seasonalFactor = 1.5;
     dominantFactors = ['Stubble Burning', 'Low Wind Speed', 'Temperature Inversion', 'Fog/Moisture Trap'];
     recommendations = [
@@ -1789,7 +1785,7 @@ export function predictSeasonalVariation(
       'Schools shift to hybrid/online mode when AQI > 350'
     ];
   } else if (month >= 3 && month <= 5) {
-    // March to May - Summer (Moderate)
+    
     seasonalFactor = 0.9;
     dominantFactors = ['Road Dust', 'High Temperatures', 'Dust Storms', 'Construction Activity'];
     recommendations = [
@@ -1800,7 +1796,7 @@ export function predictSeasonalVariation(
       'Public awareness on dust storm preparedness'
     ];
   } else if (month >= 6 && month <= 9) {
-    // June to September - Monsoon (Best)
+    
     seasonalFactor = 0.7;
     dominantFactors = ['Rain Washout', 'High Humidity', 'Moderate Temperatures'];
     recommendations = [
@@ -1826,11 +1822,9 @@ export function predictSeasonalVariation(
   };
 }
 
-// ==================== DATA VALIDATION & PROVENANCE FUNCTIONS ====================
 
-/**
- * Validate pollutant data against CPCB limits
- */
+
+
 export function validatePollutantData(pollutants: {
   pm25: number;
   pm10: number;
@@ -1879,9 +1873,7 @@ export function validatePollutantData(pollutants: {
   return validations;
 }
 
-/**
- * Validate temporal patterns (time of day matching)
- */
+
 export function validateTemporalPattern(hour: number): {
   timeOfDay: string;
   expectedPattern: string;
@@ -1923,9 +1915,7 @@ export function validateTemporalPattern(hour: number): {
   return { timeOfDay, expectedPattern, matchScore, explanation };
 }
 
-/**
- * Map interventions to pollution sources with impact predictions
- */
+
 export function mapInterventionsToSources(
   sourceAnalysis: SourceAnalysis,
   factorChanges: FactorChange[],
@@ -1933,13 +1923,13 @@ export function mapInterventionsToSources(
 ): InterventionMapping[] {
   const mappings: InterventionMapping[] = [];
 
-  // Group factor changes by source
+  
   const sourceFactorMap: Record<string, string[]> = {
     'Traffic': ['vehicular', 'trafficReduction'],
     'Biomass': ['stubbleBurning', 'biomass'],
     'Dust': ['construction', 'roadDust', 'constructionBan', 'waterSprinkling'],
     'Industry': ['industrial', 'industrialReduction'],
-    'Smog': ['o3', 'no2'] // Secondary pollutants
+    'Smog': ['o3', 'no2'] 
   };
 
   sourceAnalysis.sources.forEach(source => {
@@ -1949,7 +1939,7 @@ export function mapInterventionsToSources(
     );
 
     if (appliedInterventions.length > 0) {
-      // Calculate expected impact
+      
       const totalChangePercentage = appliedInterventions.reduce(
         (sum, fc) => sum + Math.abs(fc.changePercentage), 0
       ) / appliedInterventions.length;
@@ -1957,26 +1947,26 @@ export function mapInterventionsToSources(
       const expectedReduction = (source.percentage / 100) * (totalChangePercentage / 100) * 
                                 Math.abs(simulationResult.aqiChange);
 
-      // Identify affected pollutants
+      
       const affectedPollutants = simulationResult.impactedPollutants
         .filter(p => Math.abs(p.change) > 5)
         .map(p => {
-          // Get correlation strength from CPCB-validated data
+          
           let correlationStrength = 0;
           if (source.name === 'Traffic' && ['NO2', 'CO', 'PM25'].includes(p.pollutant)) {
-            // CPCB 2021: Vehicular contribution to NO2 (72%), CO (68%), PM2.5 (41%)
+            
             correlationStrength = p.pollutant === 'NO2' ? 0.72 : p.pollutant === 'CO' ? 0.68 : 0.41;
           } else if (source.name === 'Biomass' && ['PM25', 'CO'].includes(p.pollutant)) {
-            // CPCB 2021: Biomass burning contribution to PM2.5 (17.6%), CO (18%)
+            
             correlationStrength = p.pollutant === 'PM25' ? 0.176 : 0.18;
           } else if (source.name === 'Dust' && ['PM10', 'PM25'].includes(p.pollutant)) {
-            // CPCB 2021: Road dust contribution to PM10 (38%), PM2.5 (21.5%)
+            
             correlationStrength = p.pollutant === 'PM10' ? 0.38 : 0.215;
           } else if (source.name === 'Industry' && ['SO2', 'PM25', 'NO2'].includes(p.pollutant)) {
-            // CPCB 2019: Industrial contribution to SO2 (52%), PM2.5 (12.5%), NO2 (15%)
+            
             correlationStrength = p.pollutant === 'SO2' ? 0.52 : p.pollutant === 'PM25' ? 0.125 : 0.15;
           } else {
-            correlationStrength = 0.35; // Minor contributor
+            correlationStrength = 0.35; 
           }
 
           return {
@@ -1986,7 +1976,7 @@ export function mapInterventionsToSources(
           };
         });
 
-      // Scientific basis explanation with CPCB references
+      
       let scientificBasis = '';
       if (source.name === 'Traffic') {
         scientificBasis = `CPCB Source Apportionment (2021): Vehicular sources contribute 72% to NO₂, 68% to CO, and 41% to PM2.5 in Delhi NCR. Traffic reduction directly targets the dominant emission source for these pollutants.`;
@@ -2000,11 +1990,11 @@ export function mapInterventionsToSources(
         scientificBasis = `CPCB Photochemical Study (2020): O₃ formation is 88% correlated with sunlight and 82% with temperature. Reducing precursor emissions (NOx, VOCs from vehicles & industry) lowers ozone formation.`;
       }
 
-      // Calculate confidence score based on CPCB-validated contributions
+      
       const confidenceScore = Math.min(100, 
-        source.percentage * 0.5 + // Source contribution weight
-        (source.confidence === 'High' ? 30 : source.confidence === 'Medium' ? 20 : 10) + // Source confidence
-        (affectedPollutants.length * 10) // Number of affected pollutants
+        source.percentage * 0.5 + 
+        (source.confidence === 'High' ? 30 : source.confidence === 'Medium' ? 20 : 10) + 
+        (affectedPollutants.length * 10) 
       );
 
       mappings.push({
@@ -2022,9 +2012,7 @@ export function mapInterventionsToSources(
   return mappings;
 }
 
-/**
- * Perform comprehensive validation checks on simulation
- */
+
 export function performValidationChecks(
   station: DataCenterReading,
   factorChanges: FactorChange[],
@@ -2032,7 +2020,7 @@ export function performValidationChecks(
 ): ValidationCheck[] {
   const checks: ValidationCheck[] = [];
 
-  // Check 1: AQI within valid range
+  
   if (simulationResult.predictedAQI < 0 || simulationResult.predictedAQI > 500) {
     checks.push({
       check: 'AQI Range Validation',
@@ -2050,7 +2038,7 @@ export function performValidationChecks(
     });
   }
 
-  // Check 2: Realistic improvement percentage
+  
   const improvementPercent = Math.abs(simulationResult.aqiChangePercentage);
   if (improvementPercent > 70) {
     checks.push({
@@ -2077,7 +2065,7 @@ export function performValidationChecks(
     });
   }
 
-  // Check 3: Intervention-pollutant correlation validation
+  
   factorChanges.forEach(change => {
     if (change.factorId === 'trafficReduction' && change.changePercentage < 0) {
       const no2Impact = simulationResult.impactedPollutants.find(p => p.pollutant === 'NO2');
@@ -2106,7 +2094,7 @@ export function performValidationChecks(
     }
   });
 
-  // Check 4: Data completeness
+  
   const missingPollutants = [];
   if (station.pollutants.pm25 === 0) missingPollutants.push('PM2.5');
   if (station.pollutants.pm10 === 0) missingPollutants.push('PM10');
@@ -2129,7 +2117,7 @@ export function performValidationChecks(
     });
   }
 
-  // Check 5: Time to effect validation
+  
   const hasImmediateEffects = simulationResult.timeToEffect.immediate.length > 0;
   const hasLongTermEffects = simulationResult.timeToEffect.longTerm.length > 0;
 
@@ -2153,9 +2141,7 @@ export function performValidationChecks(
   return checks;
 }
 
-/**
- * Build evidence chain showing data flow
- */
+
 export function buildEvidenceChain(
   station: DataCenterReading,
   sourceAnalysis: SourceAnalysis,
@@ -2164,7 +2150,7 @@ export function buildEvidenceChain(
 ): EvidenceChainStep[] {
   const chain: EvidenceChainStep[] = [];
 
-  // Step 1: Data Collection
+  
   chain.push({
     step: 1,
     description: 'Real-time data collection from CPCB monitoring station',
@@ -2174,7 +2160,7 @@ export function buildEvidenceChain(
     confidence: 95
   });
 
-  // Step 2: Source Identification
+  
   const topSources = sourceAnalysis.sources.slice(0, 3).map(s => `${s.name} (${s.percentage.toFixed(1)}%)`).join(', ');
   chain.push({
     step: 2,
@@ -2186,7 +2172,7 @@ export function buildEvidenceChain(
                 sourceAnalysis.sources[0].confidence === 'Medium' ? 75 : 60
   });
 
-  // Step 3: Intervention Design
+  
   const interventionCount = factorChanges.filter(fc => fc.changePercentage !== 0).length;
   chain.push({
     step: 3,
@@ -2197,7 +2183,7 @@ export function buildEvidenceChain(
     confidence: 85
   });
 
-  // Step 4: Impact Simulation
+  
   chain.push({
     step: 4,
     description: 'Predict policy outcomes using correlation matrices',
@@ -2207,7 +2193,7 @@ export function buildEvidenceChain(
     confidence: 80
   });
 
-  // Step 5: Validation
+  
   const improvementRealistic = Math.abs(simulationResult.aqiChangePercentage) <= 50;
   chain.push({
     step: 5,
@@ -2218,7 +2204,7 @@ export function buildEvidenceChain(
     confidence: improvementRealistic ? 85 : 70
   });
 
-  // Step 6: Policy Generation
+  
   chain.push({
     step: 6,
     description: 'Generate actionable policy recommendations',
@@ -2231,27 +2217,25 @@ export function buildEvidenceChain(
   return chain;
 }
 
-/**
- * Calculate overall validation score
- */
+
 export function calculateValidationScore(
   dataValidation: DataLineage['dataValidation'],
   interventionMapping: InterventionMapping[],
   validationChecks: ValidationCheck[]
 ): number {
-  // Data quality score (30%)
+  
   const dataQualityScore = 
     (dataValidation.temporalValidation.matchScore * 0.4) +
     (dataValidation.meteorologicalValidation.dispersionIndex * 100 * 0.3) +
     (dataValidation.pollutantSignature.filter(p => p.evidenceStrength === 'strong').length / 
      dataValidation.pollutantSignature.length * 100 * 0.3);
 
-  // Intervention mapping score (40%)
+  
   const avgInterventionConfidence = interventionMapping.length > 0
     ? interventionMapping.reduce((sum, m) => sum + m.confidenceScore, 0) / interventionMapping.length
     : 0;
 
-  // Validation checks score (30%)
+  
   const passedChecks = validationChecks.filter(c => c.status === 'pass').length;
   const failedChecks = validationChecks.filter(c => c.status === 'fail').length;
   const warningChecks = validationChecks.filter(c => c.status === 'warning').length;
@@ -2260,21 +2244,19 @@ export function calculateValidationScore(
     ? ((passedChecks * 100 + warningChecks * 60 - failedChecks * 50) / validationChecks.length)
     : 0;
 
-  // Weighted average
+  
   const totalScore = (dataQualityScore * 0.3) + (avgInterventionConfidence * 0.4) + (checksScore * 0.3);
 
   return Math.max(0, Math.min(100, Math.round(totalScore)));
 }
 
-/**
- * Generate complete policy with validation and data lineage
- */
+
 export function generatePolicyWithValidation(
   station: DataCenterReading,
   factorChanges: FactorChange[],
   simulationResult: SimulationResult
 ): GeneratedPolicyWithValidation {
-  // Run source identification analysis
+  
   const sourceAnalysis = identifyPollutionSources(
     station.pollutants as PollutantLevels,
     {
@@ -2285,14 +2267,14 @@ export function generatePolicyWithValidation(
     } as MeteorologicalData
   );
 
-  // Validate pollutant data
+  
   const pollutantValidation = validatePollutantData(station.pollutants);
 
-  // Validate temporal patterns
+  
   const currentHour = new Date().getHours();
   const temporalValidation = validateTemporalPattern(currentHour);
 
-  // Meteorological validation
+  
   const dispersionIndex = sourceAnalysis.meteorological.dispersionIndex;
   let impactOnSources = 'Moderate dispersion conditions';
   if (dispersionIndex > 0.7) {
@@ -2301,7 +2283,7 @@ export function generatePolicyWithValidation(
     impactOnSources = 'Poor dispersion - pollution trapped near sources, concentrations elevated';
   }
 
-  // Data quality assessment
+  
   const dataQuality: DataQualityMetrics = {
     completeness: Object.values(station.pollutants).filter(v => v > 0).length / 6 * 100,
     accuracy: station.center.status === 'active' ? 'excellent' : 'good',
@@ -2310,16 +2292,16 @@ export function generatePolicyWithValidation(
     measurementMethod: 'Continuous Ambient Air Quality Monitoring Station (CAAQMS)'
   };
 
-  // Map interventions to sources
+  
   const interventionMapping = mapInterventionsToSources(sourceAnalysis, factorChanges, simulationResult);
 
-  // Perform validation checks
+  
   const validationChecks = performValidationChecks(station, factorChanges, simulationResult);
 
-  // Build evidence chain
+  
   const evidenceChain = buildEvidenceChain(station, sourceAnalysis, factorChanges, simulationResult);
 
-  // Prepare data lineage
+  
   const dataLineage: DataLineage = {
     sourceAnalysis,
     dataValidation: {
@@ -2355,10 +2337,10 @@ export function generatePolicyWithValidation(
     )
   };
 
-  // Generate base policy
+  
   const basePolicy = generatePolicy(station, factorChanges, simulationResult);
 
-  // Return enhanced policy with validation
+  
   return {
     ...basePolicy,
     dataLineage

@@ -20,7 +20,7 @@ interface InterventionMappingVisualProps {
 }
 
 export function InterventionMappingVisual({ interventionMappings }: InterventionMappingVisualProps) {
-  // Get source icon
+  
   const getSourceIcon = (sourceName: string) => {
     switch (sourceName) {
       case 'Traffic':
@@ -36,14 +36,14 @@ export function InterventionMappingVisual({ interventionMappings }: Intervention
     }
   };
 
-  // Get confidence color
+  
   const getConfidenceColor = (score: number) => {
     if (score >= 80) return 'text-green-400 border-green-500/50 bg-green-500/10';
     if (score >= 60) return 'text-yellow-400 border-yellow-500/50 bg-yellow-500/10';
     return 'text-orange-400 border-orange-500/50 bg-orange-500/10';
   };
 
-  // Format factor ID for display
+  
   const formatFactorName = (factorId: string) => {
     const names: Record<string, string> = {
       vehicular: 'Vehicular Emissions',
@@ -95,9 +95,9 @@ export function InterventionMappingVisual({ interventionMappings }: Intervention
             transition={{ delay: idx * 0.1 }}
             className="relative"
           >
-            {/* Mapping Flow Container */}
+            {}
             <div className="bg-slate-900/50 rounded-xl p-5 border border-slate-700/50">
-              {/* Source Box */}
+              {}
               <div className="flex items-center gap-4 mb-4">
                 <div className="flex-shrink-0">
                   <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-blue-500/20 to-purple-500/20 flex items-center justify-center border-2 border-blue-500/30">
@@ -120,7 +120,7 @@ export function InterventionMappingVisual({ interventionMappings }: Intervention
                 </div>
               </div>
 
-              {/* Arrow Indicator */}
+              {}
               <div className="flex items-center justify-center my-2">
                 <div className="flex items-center gap-2 px-4 py-2 bg-indigo-500/10 rounded-full border border-indigo-500/30">
                   <span className="text-xs font-semibold text-indigo-300">Targeted By</span>
@@ -128,7 +128,7 @@ export function InterventionMappingVisual({ interventionMappings }: Intervention
                 </div>
               </div>
 
-              {/* Interventions Box */}
+              {}
               <div className="bg-indigo-900/20 rounded-lg p-4 border border-indigo-500/20">
                 <div className="flex items-start gap-3 mb-3">
                   <Zap className="w-5 h-5 text-yellow-400 mt-0.5" />
@@ -144,7 +144,7 @@ export function InterventionMappingVisual({ interventionMappings }: Intervention
                   </div>
                 </div>
 
-                {/* Expected Impact */}
+                {}
                 <div className="mt-4 pt-4 border-t border-indigo-500/20">
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
@@ -156,7 +156,7 @@ export function InterventionMappingVisual({ interventionMappings }: Intervention
                     </div>
                   </div>
 
-                  {/* Affected Pollutants */}
+                  {}
                   {mapping.expectedImpactOnPollutants.length > 0 && (
                     <div className="space-y-2">
                       <div className="text-sm font-semibold text-gray-300">Pollutant Reductions:</div>
@@ -186,7 +186,7 @@ export function InterventionMappingVisual({ interventionMappings }: Intervention
                 </div>
               </div>
 
-              {/* Scientific Basis */}
+              {}
               <div className="mt-4 p-4 bg-blue-500/5 rounded-lg border border-blue-500/20">
                 <div className="flex items-start gap-2">
                   <Info className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
@@ -203,7 +203,7 @@ export function InterventionMappingVisual({ interventionMappings }: Intervention
         ))}
       </div>
 
-      {/* Summary Statistics */}
+      {}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

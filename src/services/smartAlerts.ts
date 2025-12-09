@@ -1,9 +1,9 @@
 import { supabase } from '../lib/supabase';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 
-// =====================================================
-// TYPES & INTERFACES
-// =====================================================
+
+
+
 
 export interface Alert {
   id: string;
@@ -78,13 +78,11 @@ export interface AlertFilters {
   endDate?: string;
 }
 
-// =====================================================
-// ALERT CRUD OPERATIONS
-// =====================================================
 
-/**
- * Fetch all alerts with optional filtering
- */
+
+
+
+
 export async function getAlerts(filters?: AlertFilters) {
   try {
     let query = supabase
@@ -93,7 +91,7 @@ export async function getAlerts(filters?: AlertFilters) {
       .order('severity_level', { ascending: true })
       .order('created_at', { ascending: false });
 
-    // Apply filters
+    
     if (filters?.type && filters.type !== 'all') {
       query = query.eq('alert_type', filters.type);
     }
@@ -101,7 +99,7 @@ export async function getAlerts(filters?: AlertFilters) {
     if (filters?.status && filters.status !== 'all') {
       query = query.eq('status', filters.status);
     } else {
-      // By default, exclude expired alerts
+      
       query = query.in('status', ['active', 'acknowledged', 'resolved']);
     }
 
@@ -131,9 +129,7 @@ export async function getAlerts(filters?: AlertFilters) {
   }
 }
 
-/**
- * Get a single alert by ID
- */
+
 export async function getAlertById(id: string) {
   try {
     const { data, error } = await supabase
@@ -150,9 +146,7 @@ export async function getAlertById(id: string) {
   }
 }
 
-/**
- * Get alert summary statistics
- */
+
 export async function getAlertStats(): Promise<{ data: AlertStats | null; error: string | null }> {
   try {
     const { data, error } = await supabase
@@ -168,9 +162,7 @@ export async function getAlertStats(): Promise<{ data: AlertStats | null; error:
   }
 }
 
-/**
- * Get alert counts by type (for sidebar)
- */
+
 export async function getAlertCountsByType() {
   try {
     const { data, error } = await supabase
@@ -199,9 +191,7 @@ export async function getAlertCountsByType() {
   }
 }
 
-/**
- * Acknowledge an alert
- */
+
 export async function acknowledgeAlert(alertId: string, userId?: string) {
   try {
     const { data, error } = await supabase
@@ -223,9 +213,7 @@ export async function acknowledgeAlert(alertId: string, userId?: string) {
   }
 }
 
-/**
- * Resolve an alert
- */
+
 export async function resolveAlert(alertId: string, userId?: string) {
   try {
     const { data, error } = await supabase
@@ -247,9 +235,7 @@ export async function resolveAlert(alertId: string, userId?: string) {
   }
 }
 
-/**
- * Delete an alert (soft delete by marking as expired)
- */
+
 export async function deleteAlert(alertId: string) {
   try {
     const { data, error } = await supabase
@@ -270,13 +256,11 @@ export async function deleteAlert(alertId: string) {
   }
 }
 
-// =====================================================
-// REALTIME SUBSCRIPTIONS
-// =====================================================
 
-/**
- * Subscribe to real-time alert changes
- */
+
+
+
+
 export function subscribeToAlerts(
   callback: (payload: any) => void,
   filters?: AlertFilters
@@ -303,20 +287,16 @@ export function subscribeToAlerts(
   return channel;
 }
 
-/**
- * Unsubscribe from alerts channel
- */
+
 export async function unsubscribeFromAlerts(channel: RealtimeChannel) {
   await supabase.removeChannel(channel);
 }
 
-// =====================================================
-// THRESHOLD MANAGEMENT
-// =====================================================
 
-/**
- * Get all alert thresholds
- */
+
+
+
+
 export async function getAlertThresholds() {
   try {
     const { data, error } = await supabase
@@ -333,9 +313,7 @@ export async function getAlertThresholds() {
   }
 }
 
-/**
- * Update alert threshold
- */
+
 export async function updateAlertThreshold(
   metricType: string,
   updates: Partial<AlertThreshold>
@@ -356,13 +334,11 @@ export async function updateAlertThreshold(
   }
 }
 
-// =====================================================
-// SENSOR DATA OPERATIONS
-// =====================================================
 
-/**
- * Get recent sensor data
- */
+
+
+
+
 export async function getRecentSensorData(
   sensorType?: string,
   limit: number = 100
@@ -388,9 +364,7 @@ export async function getRecentSensorData(
   }
 }
 
-/**
- * Insert mock sensor data (for testing)
- */
+
 export async function insertMockSensorData(records: Partial<SensorData>[]) {
   try {
     const { data, error } = await supabase
@@ -406,13 +380,11 @@ export async function insertMockSensorData(records: Partial<SensorData>[]) {
   }
 }
 
-// =====================================================
-// HELPER FUNCTIONS
-// =====================================================
 
-/**
- * Get unique areas from alerts
- */
+
+
+
+
 export async function getAlertAreas() {
   try {
     const { data, error } = await supabase
@@ -430,9 +402,7 @@ export async function getAlertAreas() {
   }
 }
 
-/**
- * Get unique categories from alerts
- */
+
 export async function getAlertCategories() {
   try {
     const { data, error } = await supabase
@@ -450,9 +420,7 @@ export async function getAlertCategories() {
   }
 }
 
-/**
- * Export alerts to JSON
- */
+
 export function exportAlertsToJSON(alerts: Alert[]) {
   const dataStr = JSON.stringify(alerts, null, 2);
   const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
@@ -464,9 +432,7 @@ export function exportAlertsToJSON(alerts: Alert[]) {
   linkElement.click();
 }
 
-/**
- * Expire old alerts (call this periodically or via cron)
- */
+
 export async function expireOldAlerts() {
   try {
     const { data, error } = await supabase.rpc('expire_old_alerts');

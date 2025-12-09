@@ -1,6 +1,6 @@
 import { supabase, HAZARDS_BUCKET, HAZARDS_FOLDER_PATH, getFullStoragePath } from '@/lib/supabase';
 
-// Sample hazard data for demonstration
+
 export const sampleHazardImages = [
   {
     name: 'road_damage_mumbai_001.jpg',
@@ -124,12 +124,12 @@ export const sampleHazardImages = [
   }
 ];
 
-// Function to create sample placeholder images
+
 export const createSampleImages = async () => {
   try {
     console.log(`Creating sample hazard images in folder: ${HAZARDS_FOLDER_PATH}...`);
 
-    // Check if bucket exists
+    
     const { data: buckets, error: bucketsError } = await supabase.storage.listBuckets();
 
     if (bucketsError) {
@@ -146,17 +146,17 @@ export const createSampleImages = async () => {
 
     console.log(`Using existing bucket '${HAZARDS_BUCKET}' with folder path '${HAZARDS_FOLDER_PATH}'`);
     
-    // Create placeholder images for each sample
+    
     for (const sample of sampleHazardImages) {
       try {
-        // Create a simple colored canvas as placeholder
+        
         const canvas = document.createElement('canvas');
         canvas.width = 400;
         canvas.height = 300;
         const ctx = canvas.getContext('2d');
         
         if (ctx) {
-          // Set background color based on severity
+          
           const colors = {
             low: '#10b981',
             medium: '#f59e0b', 
@@ -167,7 +167,7 @@ export const createSampleImages = async () => {
           ctx.fillStyle = colors[sample.severity];
           ctx.fillRect(0, 0, 400, 300);
           
-          // Add text
+          
           ctx.fillStyle = 'white';
           ctx.font = 'bold 16px Arial';
           ctx.textAlign = 'center';
@@ -177,12 +177,12 @@ export const createSampleImages = async () => {
           ctx.fillText(sample.severity.toUpperCase(), 200, 200);
         }
         
-        // Convert canvas to blob
+        
         const blob = await new Promise<Blob>((resolve) => {
           canvas.toBlob((blob) => resolve(blob!), 'image/jpeg', 0.8);
         });
         
-        // Upload to Supabase with full folder path
+        
         const fullPath = getFullStoragePath(sample.name);
         const { error: uploadError } = await supabase.storage
           .from(HAZARDS_BUCKET)
@@ -210,7 +210,7 @@ export const createSampleImages = async () => {
   }
 };
 
-// Function to check if sample images exist
+
 export const checkSampleImagesExist = async (): Promise<boolean> => {
   try {
     const { data, error } = await supabase.storage
@@ -229,7 +229,7 @@ export const checkSampleImagesExist = async (): Promise<boolean> => {
   }
 };
 
-// Function to initialize sample data if needed
+
 export const initializeSampleData = async () => {
   const exists = await checkSampleImagesExist();
   if (!exists) {

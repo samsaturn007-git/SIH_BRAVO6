@@ -59,13 +59,14 @@ import {
 
 const MAPBOX_TOKEN = 'REDACTED';
 
+
 const POLLUTANTS = [
-  { id: 'pm25', name: 'PM2.5', unit: 'μg/m³', color: '#FF6B6B', max: 250, safeLevel: 60 },
-  { id: 'pm10', name: 'PM10', unit: 'μg/m³', color: '#FFA500', max: 350, safeLevel: 100 },
-  { id: 'no2', name: 'NO₂', unit: 'ppb', color: '#4ECDC4', max: 200, safeLevel: 80 },
-  { id: 'so2', name: 'SO₂', unit: 'ppb', color: '#FFE66D', max: 80, safeLevel: 80 },
-  { id: 'o3', name: 'O₃', unit: 'ppb', color: '#A8E6CF', max: 180, safeLevel: 100 },
-  { id: 'co', name: 'CO', unit: 'ppm', color: '#95E1D3', max: 10, safeLevel: 2.0 }
+  { id: 'pm25', name: 'PM2.5', unit: 'μg/m³', color: '#FF6B6B', max: 250, safeLevel: 60 },  
+  { id: 'pm10', name: 'PM10', unit: 'μg/m³', color: '#FFA500', max: 350, safeLevel: 100 }, 
+  { id: 'no2', name: 'NO₂', unit: 'ppb', color: '#4ECDC4', max: 200, safeLevel: 80 },      
+  { id: 'so2', name: 'SO₂', unit: 'ppb', color: '#FFE66D', max: 80, safeLevel: 80 },      
+  { id: 'o3', name: 'O₃', unit: 'ppb', color: '#A8E6CF', max: 180, safeLevel: 100 },      
+  { id: 'co', name: 'CO', unit: 'mg/m³', color: '#95E1D3', max: 10, safeLevel: 4.0 }      
 ];
 
 interface DetailedStationModalProps {
@@ -73,12 +74,12 @@ interface DetailedStationModalProps {
   onClose: () => void;
 }
 
-// Generate realistic forecast data with proper calculations
+
 const generateForecastData = (currentAQI: number) => {
   const hours = Array.from({ length: 24 }, (_, i) => i);
   
   return hours.map(hour => {
-    // Simulate diurnal variation (pollution peaks during rush hours)
+    
     const rushHourFactor = (hour >= 7 && hour <= 9) || (hour >= 17 && hour <= 19) ? 1.3 : 1.0;
     const nightReduction = (hour >= 22 || hour <= 5) ? 0.7 : 1.0;
     const variation = Math.sin(hour / 4) * 15 + (Math.random() - 0.5) * 10;
@@ -103,12 +104,12 @@ const generateForecastData = (currentAQI: number) => {
   });
 };
 
-// Generate historical data for trends with proper calculations
+
 const generateHistoricalData = (currentAQI: number) => {
   const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   return days.map((day, index) => {
     const weekendFactor = (day === 'Sat' || day === 'Sun') ? 0.8 : 1.0;
-    const trend = -5 * index; // Improving trend
+    const trend = -5 * index; 
     const calculatedAQI = Math.max(10, currentAQI * weekendFactor + trend + (Math.random() - 0.5) * 20);
     
     return {
@@ -124,11 +125,11 @@ const generateHistoricalData = (currentAQI: number) => {
   });
 };
 
-// Generate monthly data for long-term trends
+
 const generateMonthlyData = (currentAQI: number) => {
   const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   return months.map((month, index) => {
-    // Seasonal variation (winter months typically worse)
+    
     const seasonalFactor = [1.4, 1.3, 1.1, 0.9, 0.8, 0.7, 0.8, 0.9, 1.0, 1.2, 1.3, 1.4][index];
     const calculatedAQI = currentAQI * seasonalFactor;
     
@@ -144,11 +145,11 @@ const generateMonthlyData = (currentAQI: number) => {
   });
 };
 
-// Calculate comprehensive AQI statistics
+
 const calculateAQIStats = (station: DataCenterReading) => {
   const pollutants = station.pollutants;
   
-  // Individual AQI calculations based on EPA standards
+  
   const pm25AQI = calculateIndividualAQI(pollutants.pm25, [0, 12, 35.4, 55.4, 150.4, 250.4], [0, 50, 100, 150, 200, 300]);
   const pm10AQI = calculateIndividualAQI(pollutants.pm10, [0, 54, 154, 254, 354, 424], [0, 50, 100, 150, 200, 300]);
   const no2AQI = calculateIndividualAQI(pollutants.no2, [0, 53, 100, 360, 649, 1249], [0, 50, 100, 150, 200, 300]);
@@ -177,7 +178,7 @@ const calculateAQIStats = (station: DataCenterReading) => {
   };
 };
 
-// Helper function to calculate individual AQI
+
 const calculateIndividualAQI = (concentration: number, breakpoints: number[], aqiValues: number[]) => {
   for (let i = 0; i < breakpoints.length - 1; i++) {
     if (concentration >= breakpoints[i] && concentration <= breakpoints[i + 1]) {
@@ -192,7 +193,7 @@ const calculateIndividualAQI = (concentration: number, breakpoints: number[], aq
   return aqiValues[aqiValues.length - 1];
 };
 
-// Generate pollutant comparison data
+
 const generatePollutantRadar = (station: DataCenterReading) => {
   return [
     { 
@@ -234,7 +235,7 @@ const generatePollutantRadar = (station: DataCenterReading) => {
   ];
 };
 
-// Health recommendations based on AQI
+
 const getHealthRecommendations = (aqi: number) => {
   if (aqi <= 50) {
     return {
@@ -281,7 +282,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
   const healthRec = useMemo(() => station ? getHealthRecommendations(station.aqi) : null, [station?.aqi]);
   const aqiStats = useMemo(() => station ? calculateAQIStats(station) : null, [station]);
   
-  // Calculate pollution sources using enhanced algorithm with meteorological data
+  
   const sourceAnalysis = useMemo(() => 
     station ? identifyPollutionSources(station.pollutants, {
       temperature: station.temperature,
@@ -316,7 +317,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
           className="bg-gray-900/95 backdrop-blur-2xl border border-gray-700/50 rounded-3xl max-w-[1600px] w-full max-h-[95vh] overflow-hidden shadow-2xl relative"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Enhanced Header */}
+          {}
           <div className="relative bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-900/400 px-8 py-6 border-b border-gray-700/50">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-4">
@@ -337,7 +338,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
               <div className="flex items-center gap-3">
                 <Button
                   onClick={() => {
-                    // Store station data for policy creation
+                    
                     sessionStorage.setItem('policyStationData', JSON.stringify(station));
                     navigate('/policy-dashboard?view=create&station=' + encodeURIComponent(station.center.name));
                   }}
@@ -359,7 +360,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
               </div>
             </div>
 
-            {/* Tabs */}
+            {}
             <div className="flex gap-2 mt-6">
               {[
                 { id: 'overview', label: 'Overview', icon: Activity },
@@ -383,17 +384,17 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
             </div>
           </div>
 
-          {/* Modal Content with Scroll */}
+          {}
           <div className="h-[calc(95vh-180px)] overflow-y-auto custom-scrollbar bg-gradient-to-b from-gray-900 to-gray-800">
             <div className="p-8">
               
-              {/* Overview Tab */}
+              {}
               {activeTab === 'overview' && (
                 <div className="space-y-6">
-                  {/* Top Row: AQI Card + Map + Quick Stats */}
+                  {}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                     
-                    {/* AQI Gauge Card */}
+                    {}
                     <Card className="lg:col-span-3 p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-lg h-[520px] flex flex-col">
                       <div className="flex flex-col items-center">
                         <div className="relative w-48 h-48 mb-4">
@@ -489,7 +490,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </Card>
 
-                    {/* Map Card */}
+                    {}
                     <div className="lg:col-span-6 relative bg-gray-800 border border-gray-700 rounded-lg shadow-lg h-[520px] overflow-hidden">
                       {showMap ? (
                         <div style={{ width: '100%', height: '100%', position: 'relative' }}>
@@ -501,7 +502,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                             style={{ width: '100%', height: '100%' }}
                             mapStyle="mapbox://styles/mapbox/dark-v11"
                           >
-                          {/* Main Station Marker */}
+                          {}
                           <Marker
                             longitude={station.center.position.lng}
                             latitude={station.center.position.lat}
@@ -511,7 +512,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                               transition={{ repeat: Infinity, duration: 2 }}
                               className="relative cursor-pointer"
                             >
-                              {/* Pulsing Background */}
+                              {}
                               <div
                                 className="absolute inset-0 w-20 h-20 -left-6 -top-6 rounded-full"
                                 style={{
@@ -519,21 +520,21 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                                   filter: 'blur(12px)'
                                 }}
                               />
-                              {/* Marker Circle */}
+                              {}
                               <div
                                 className="relative w-12 h-12 rounded-full border-4 border-white shadow-2xl flex items-center justify-center text-white font-black text-base"
                                 style={{ backgroundColor: severity.color }}
                               >
                                 {station.aqi}
                               </div>
-                              {/* Station Name Label */}
+                              {}
                               <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap bg-gray-900/95 text-white px-3 py-1 rounded-lg text-xs font-semibold border border-gray-700">
                                 {station.center.name}
                               </div>
                             </motion.div>
                           </Marker>
 
-                          {/* Heat Zone Circle */}
+                          {}
                           <Source
                             id="heatzone"
                             type="geojson"
@@ -558,7 +559,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                             />
                           </Source>
 
-                          {/* Coverage Radius Ring */}
+                          {}
                           <Source
                             id="coverage-ring"
                             type="geojson"
@@ -585,7 +586,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                             />
                           </Source>
 
-                          {/* Station Info Overlay */}
+                          {}
                           <div className="absolute top-4 left-4 bg-gray-900/95 backdrop-blur-sm rounded-lg p-4 border border-gray-700 shadow-xl max-w-xs">
                             <div className="flex items-start gap-3">
                               <div 
@@ -613,7 +614,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                             </div>
                           </div>
 
-                          {/* Map Controls */}
+                          {}
                           <div className="absolute top-4 right-4 flex flex-col gap-2">
                             <Button
                               onClick={() => setShowMap(false)}
@@ -642,7 +643,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       )}
                     </div>
 
-                    {/* Quick Stats Card */}
+                    {}
                     <Card className="lg:col-span-3 p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-lg h-[520px] flex flex-col overflow-y-auto">
                       <h3 className="text-lg font-bold text-gray-100 mb-4 flex items-center gap-2">
                         <Zap className="w-5 h-5 text-yellow-500" />
@@ -743,7 +744,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </Card>
                   </div>
 
-                  {/* Weekly Trend Chart */}
+                  {}
                   <Card className="p-6 bg-gradient-to-br from-gray-800 via-gray-850 to-gray-900 border-gray-700 shadow-2xl">
                     <div className="flex items-center justify-between mb-6">
                       <div>
@@ -767,7 +768,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* Stats Summary Bar */}
+                    {}
                     <div className="grid grid-cols-4 gap-3 mb-6">
                       <div className="bg-blue-900/30 rounded-xl p-3 border border-blue-700/50">
                         <div className="text-xs text-gray-400 mb-1">Avg AQI</div>
@@ -915,7 +916,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </ComposedChart>
                     </ResponsiveContainer>
 
-                    {/* AQI Reference Scale */}
+                    {}
                     <div className="mt-6 pt-4 border-t border-gray-700">
                       <div className="text-xs text-gray-500 mb-3 font-semibold">AQI Reference Scale</div>
                       <div className="flex gap-2 flex-wrap">
@@ -940,10 +941,10 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                 </div>
               )}
 
-              {/* Pollutants Tab */}
+              {}
               {activeTab === 'pollutants' && (
                 <div className="space-y-6">
-                  {/* Summary Alert Banner */}
+                  {}
                   <div className={`p-4 rounded-xl border-l-4 ${
                     station.aqi > 300 ? 'bg-red-900/20 border-red-500' :
                     station.aqi > 200 ? 'bg-orange-900/20 border-orange-500' :
@@ -971,7 +972,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </div>
                   </div>
 
-                  {/* Detailed Pollutant Cards Grid */}
+                  {}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {POLLUTANTS.map((pollutant) => {
                       const value = station.pollutants[pollutant.id as keyof typeof station.pollutants];
@@ -979,7 +980,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       const isSafe = value <= pollutant.safeLevel;
                       const exceedance = ((value - pollutant.safeLevel) / pollutant.safeLevel * 100).toFixed(1);
                       
-                      // Health impact levels
+                      
                       const getHealthImpact = () => {
                         if (pollutant.id === 'pm25') {
                           if (value > 150) return { level: 'Severe', color: 'text-red-400', desc: 'Respiratory issues, heart problems' };
@@ -1020,7 +1021,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       return (
                         <Card key={pollutant.id} className="p-5 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-[1.02]">
                           <div className="space-y-4">
-                            {/* Header */}
+                            {}
                             <div className="flex items-center justify-between">
                               <div className="flex items-center gap-3">
                                 <div 
@@ -1050,7 +1051,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                               )}
                             </div>
 
-                            {/* Value Display */}
+                            {}
                             <div className="text-center py-3 bg-gray-900 rounded-lg">
                               <div className="flex items-baseline justify-center gap-2">
                                 <span className="text-4xl font-bold text-gray-100">
@@ -1065,7 +1066,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                               )}
                             </div>
 
-                            {/* Progress Bar */}
+                            {}
                             <div className="space-y-2">
                               <div className="flex justify-between text-xs text-gray-400">
                                 <span>Current</span>
@@ -1082,7 +1083,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                                 >
                                   <div className="absolute inset-0 bg-gradient-to-r from-transparent to-white opacity-20" />
                                 </div>
-                                {/* Safe level marker */}
+                                {}
                                 <div 
                                   className="absolute top-0 bottom-0 w-1 bg-green-400 shadow-lg"
                                   style={{ left: `${(pollutant.safeLevel / pollutant.max) * 100}%` }}
@@ -1091,7 +1092,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                               </div>
                             </div>
 
-                            {/* Health Impact */}
+                            {}
                             <div className="pt-3 border-t border-gray-700">
                               <div className="flex items-center justify-between mb-2">
                                 <span className="text-xs font-semibold text-gray-400">HEALTH IMPACT</span>
@@ -1102,7 +1103,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                               <p className="text-xs text-gray-400">{healthImpact.desc}</p>
                             </div>
 
-                            {/* Source indicator */}
+                            {}
                             <div className="flex items-center gap-2 text-xs text-gray-500">
                               <div className="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse" />
                               <span>
@@ -1119,9 +1120,9 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     })}
                   </div>
 
-                  {/* Charts Section */}
+                  {}
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    {/* Radar Chart */}
+                    {}
                     <Card className="p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-xl">
                       <div className="flex items-center justify-between mb-4">
                         <div>
@@ -1129,7 +1130,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                             <Target className="w-5 h-5 text-blue-400" />
                             Pollutant Balance Matrix
                           </h3>
-                          <p className="text-sm text-gray-400 mt-1">Normalized levels vs WHO guidelines</p>
+                          <p className="text-sm text-gray-400 mt-1">Normalized levels vs CPCB guidelines</p>
                         </div>
                         <div className="flex items-center gap-2 bg-gray-900 px-3 py-1.5 rounded-lg">
                           <div className="w-2 h-2 rounded-full bg-blue-400 animate-pulse" />
@@ -1137,7 +1138,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         </div>
                       </div>
                       
-                      {/* Legend with detailed info */}
+                      {}
                       <div className="flex items-center justify-center gap-6 mb-4 pb-4 border-b border-gray-700">
                         <div className="flex items-center gap-2">
                           <div className="w-4 h-4 rounded-full bg-blue-500/60 border-2 border-blue-400" />
@@ -1216,7 +1217,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         </RadarChart>
                       </ResponsiveContainer>
                       
-                      {/* Summary Stats */}
+                      {}
                       <div className="grid grid-cols-3 gap-3 mt-4 pt-4 border-t border-gray-700">
                         <div className="text-center">
                           <p className="text-xs text-gray-400 mb-1">Avg Exceedance</p>
@@ -1239,19 +1240,19 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </Card>
 
-                    {/* Bar Chart - Comparison with Standards */}
+                    {}
                     <Card className="p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-xl">
                       <div className="flex items-center justify-between mb-4">
                         <div>
                           <h3 className="text-xl font-bold text-gray-100 flex items-center gap-2">
                             <Gauge className="w-5 h-5 text-purple-400" />
-                            WHO Standards Comparison
+                            CPCB Standards Comparison
                           </h3>
-                          <p className="text-sm text-gray-400 mt-1">Current concentration vs safe limits</p>
+                          <p className="text-sm text-gray-400 mt-1">Current concentration vs CPCB 24-hour limits</p>
                         </div>
                       </div>
 
-                      {/* Color Legend */}
+                      {}
                       <div className="flex items-center justify-center gap-4 mb-4 pb-4 border-b border-gray-700 flex-wrap">
                         <div className="flex items-center gap-1.5">
                           <div className="w-3 h-3 rounded bg-green-500" />
@@ -1295,7 +1296,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                             stroke="#9CA3AF" 
                             tick={{ fontSize: 12, fontWeight: 600 }}
                             tickFormatter={(value) => `${value}%`}
-                            label={{ value: 'Percentage of Safe Limit', position: 'bottom', fill: '#9CA3AF', fontSize: 12, offset: 0 }}
+                            label={{ value: 'Percentage of CPCB Limit', position: 'bottom', fill: '#9CA3AF', fontSize: 12, offset: 0 }}
                           />
                           <YAxis 
                             dataKey="name" 
@@ -1323,13 +1324,13 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                                       <span className="font-bold text-blue-400">{props.payload.value.toFixed(2)} {props.payload.unit}</span>
                                     </div>
                                     <div className="flex justify-between gap-4">
-                                      <span className="text-gray-300">Safe Limit:</span>
+                                      <span className="text-gray-300">CPCB Limit:</span>
                                       <span className="font-bold text-green-400">{props.payload.safeLevel} {props.payload.unit}</span>
                                     </div>
                                     <div className="flex justify-between gap-4 pt-2 border-t border-gray-600">
                                       <span className="text-gray-300">Status:</span>
                                       <span className="font-bold" style={{ color: props.payload.color }}>
-                                        {value.toFixed(1)}% of safe limit
+                                        {value.toFixed(1)}% of CPCB limit
                                       </span>
                                     </div>
                                   </div>,
@@ -1339,7 +1340,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                               return null;
                             }}
                           />
-                          {/* Reference line at 100% */}
+                          {}
                           <Line 
                             type="monotone" 
                             dataKey="safe" 
@@ -1369,7 +1370,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         </ComposedChart>
                       </ResponsiveContainer>
 
-                      {/* Summary Stats */}
+                      {}
                       <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-gray-700">
                         <div className="bg-gray-900 rounded-lg p-3">
                           <p className="text-xs text-gray-400 mb-1">Highest Exceedance</p>
@@ -1393,7 +1394,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </Card>
                   </div>
 
-                  {/* 24-Hour Trend for Each Pollutant */}
+                  {}
                   <Card className="p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-xl">
                     <div className="flex items-center justify-between mb-4 flex-wrap gap-4">
                       <div>
@@ -1411,7 +1412,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* Interactive Legend with toggles */}
+                    {}
                     <div className="flex items-center justify-center gap-4 mb-4 pb-4 border-b border-gray-700 flex-wrap">
                       {[
                         { key: 'pm25', name: 'PM2.5', color: '#FF6B6B', unit: 'μg/m³' },
@@ -1435,7 +1436,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     <ResponsiveContainer width="100%" height={450}>
                       <ComposedChart data={forecastData} margin={{ top: 20, right: 30, left: 10, bottom: 20 }}>
                         <defs>
-                          {/* Gradient fills for area charts */}
+                          {}
                           <linearGradient id="colorPM25" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="#FF6B6B" stopOpacity={0.3}/>
                             <stop offset="95%" stopColor="#FF6B6B" stopOpacity={0.05}/>
@@ -1499,7 +1500,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                           wrapperStyle={{ fontSize: '13px', fontWeight: 600, paddingTop: '20px' }}
                           iconSize={20}
                         />
-                        {/* Area chart for PM2.5 to show prominence */}
+                        {}
                         <Area
                           type="monotone"
                           dataKey="pm25"
@@ -1510,7 +1511,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                           dot={{ r: 3, fill: '#FF6B6B', strokeWidth: 2, stroke: '#fff' }}
                           activeDot={{ r: 6, strokeWidth: 2 }}
                         />
-                        {/* Lines for other pollutants */}
+                        {}
                         <Line 
                           type="monotone" 
                           dataKey="pm10" 
@@ -1559,7 +1560,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </ComposedChart>
                     </ResponsiveContainer>
 
-                    {/* Time Period Insights */}
+                    {}
                     <div className="grid grid-cols-3 gap-3 mt-6 pt-4 border-t border-gray-700">
                       <div className="bg-gradient-to-br from-red-900/20 to-red-800/10 border border-red-700/30 rounded-lg p-3">
                         <p className="text-xs text-red-300 mb-1 font-semibold">Peak Hours</p>
@@ -1581,9 +1582,9 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </div>
                   </Card>
 
-                  {/* Health Advisory Section - Enhanced */}
+                  {}
                   <Card className="p-6 bg-gradient-to-br from-blue-900/30 via-purple-900/20 to-pink-900/20 border-2 border-blue-600/50 shadow-2xl relative overflow-hidden">
-                    {/* Animated background effect */}
+                    {}
                     <div className="absolute inset-0 bg-gradient-to-r from-blue-500/5 via-purple-500/5 to-pink-500/5 animate-pulse" />
                     
                     <div className="relative">
@@ -1604,9 +1605,9 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         </div>
                       </div>
 
-                      {/* Main Advisory Grid */}
+                      {}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
-                        {/* Sensitive Groups */}
+                        {}
                         <div className="bg-gradient-to-br from-red-900/30 to-red-800/20 border-2 border-red-600/40 rounded-xl p-4 shadow-lg">
                           <div className="flex items-center gap-2 mb-3">
                             <Eye className="w-5 h-5 text-red-400" />
@@ -1629,7 +1630,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                           </ul>
                         </div>
 
-                        {/* General Public */}
+                        {}
                         <div className="bg-gradient-to-br from-blue-900/30 to-blue-800/20 border-2 border-blue-600/40 rounded-xl p-4 shadow-lg">
                           <div className="flex items-center gap-2 mb-3">
                             <Zap className="w-5 h-5 text-blue-400" />
@@ -1653,7 +1654,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         </div>
                       </div>
 
-                      {/* Additional Health Tips */}
+                      {}
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                         <div className="bg-gradient-to-br from-green-900/20 to-green-800/10 border border-green-600/30 rounded-lg p-3">
                           <div className="flex items-center gap-2 mb-2">
@@ -1678,7 +1679,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                         </div>
                       </div>
 
-                      {/* Emergency Contact */}
+                      {}
                       {station.aqi > 300 && (
                         <div className="mt-4 bg-red-900/30 border-2 border-red-500 rounded-lg p-4">
                           <div className="flex items-center gap-3">
@@ -1697,10 +1698,10 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                 </div>
               )}
 
-              {/* Forecast Tab */}
+              {}
               {activeTab === 'forecast' && (
                 <div className="space-y-6">
-                  {/* Header Stats */}
+                  {}
                   <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <Card className="p-4 bg-gradient-to-br from-blue-900/40 to-blue-800/30 border-blue-700/50 shadow-lg">
                       <div className="flex items-center justify-between mb-2">
@@ -1751,7 +1752,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </Card>
                   </div>
 
-                  {/* Main AQI Forecast Chart */}
+                  {}
                   <Card className="p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-xl">
                     <div className="flex items-center justify-between mb-6 flex-wrap gap-4">
                       <div>
@@ -1778,7 +1779,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* AQI Color Scale Legend */}
+                    {}
                     <div className="flex items-center justify-center gap-3 mb-6 pb-4 border-b border-gray-700 flex-wrap">
                       {[
                         { label: 'Good', range: '0-50', color: '#10B981' },
@@ -1869,7 +1870,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                           iconSize={20}
                         />
                         
-                        {/* Reference lines for AQI thresholds */}
+                        {}
                         <Line 
                           type="monotone" 
                           dataKey={() => 50} 
@@ -1927,7 +1928,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </ComposedChart>
                     </ResponsiveContainer>
 
-                    {/* Forecast Insights */}
+                    {}
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6 pt-6 border-t border-gray-700">
                       <div className="text-center">
                         <p className="text-xs text-gray-400 mb-1">Peak Period</p>
@@ -1962,7 +1963,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </div>
                   </Card>
 
-                  {/* Hourly Breakdown Cards */}
+                  {}
                   <Card className="p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-xl">
                     <div className="flex items-center justify-between mb-6">
                       <div>
@@ -2035,7 +2036,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </div>
                   </Card>
 
-                  {/* Multi-Pollutant Comparison */}
+                  {}
                   <Card className="p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-xl">
                     <div className="flex items-center justify-between mb-4">
                       <div>
@@ -2047,7 +2048,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* Pollutant Legend */}
+                    {}
                     <div className="flex items-center justify-center gap-4 mb-6 pb-4 border-b border-gray-700 flex-wrap">
                       {[
                         { key: 'pm25', name: 'PM2.5', color: '#FF6B6B', unit: 'μg/m³' },
@@ -2176,7 +2177,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </LineChart>
                     </ResponsiveContainer>
 
-                    {/* Pollutant Stats */}
+                    {}
                     <div className="grid grid-cols-3 md:grid-cols-6 gap-3 mt-6 pt-6 border-t border-gray-700">
                       {[
                         { name: 'PM2.5', color: 'text-red-400', bg: 'from-red-900/20 to-red-800/10', border: 'border-red-700/30' },
@@ -2203,7 +2204,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                     </div>
                   </Card>
 
-                  {/* Monthly Trends - Enhanced */}
+                  {}
                   <Card className="p-6 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 shadow-xl">
                     <div className="flex items-center justify-between mb-6">
                       <div>
@@ -2322,7 +2323,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </ComposedChart>
                     </ResponsiveContainer>
                     
-                    {/* Monthly Statistics */}
+                    {}
                     <div className="mt-6 grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div className="p-4 bg-gradient-to-br from-green-900/30 to-green-800/20 border border-green-700/40 rounded-xl">
                         <div className="flex items-center gap-2 mb-2">
@@ -2379,7 +2380,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* Seasonal Insights */}
+                    {}
                     <div className="mt-6 p-4 bg-gradient-to-r from-blue-900/20 to-purple-900/20 border border-blue-700/30 rounded-xl">
                       <div className="flex items-start gap-3">
                         <Info className="w-5 h-5 text-blue-400 mt-0.5 flex-shrink-0" />
@@ -2400,10 +2401,10 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                 </div>
               )}
 
-              {/* Sources Tab - Pollution Source Analysis */}
+              {}
               {activeTab === 'sources' && sourceAnalysis && (
                 <div className="space-y-6">
-                  {/* Header Section with Primary Source */}
+                  {}
                   <Card className="p-8 bg-gradient-to-br from-gray-800 via-orange-900/20 to-red-900/30 border-orange-700/50 shadow-2xl">
                     <div className="mb-6">
                       <div className="flex items-center justify-between mb-3">
@@ -2465,7 +2466,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* Meteorological Conditions */}
+                    {}
                     <div className="mb-6 p-4 bg-gray-900/60 backdrop-blur-sm rounded-xl border border-gray-700">
                       <h4 className="font-bold text-gray-100 mb-3 flex items-center gap-2">
                         <CloudRain className="w-5 h-5 text-cyan-400" />
@@ -2512,7 +2513,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* Main Sources Grid */}
+                    {}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
                       {topSources.map((source, index) => {
                         const getIconComponent = () => {
@@ -2606,7 +2607,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       })}
                     </div>
 
-                    {/* All Sources Breakdown */}
+                    {}
                     <div className="mb-6 bg-gray-900/60 backdrop-blur-sm p-4 rounded-xl border border-gray-700">
                       <h4 className="font-bold text-gray-100 mb-3 flex items-center gap-2">
                         <Activity className="w-5 h-5 text-blue-400" />
@@ -2653,7 +2654,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* Detailed Analysis */}
+                    {}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                       <div className="bg-gray-900/60 backdrop-blur-sm p-4 rounded-xl border border-gray-700">
                         <div className="flex items-center gap-2 mb-3">
@@ -2722,7 +2723,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
                       </div>
                     </div>
 
-                    {/* Recommendations */}
+                    {}
                     <div className="bg-gradient-to-br from-green-900/30 to-blue-900/30 p-5 rounded-xl border border-green-700/50">
                       <div className="flex items-center gap-2 mb-4">
                         <CheckCircle2 className="w-6 h-6 text-green-400" />
@@ -2746,7 +2747,7 @@ export function DetailedStationModal({ station, onClose }: DetailedStationModalP
             </div>
           </div>
 
-          {/* Custom Scrollbar Styles */}
+          {}
           <style>{`
             .custom-scrollbar::-webkit-scrollbar {
               width: 10px;

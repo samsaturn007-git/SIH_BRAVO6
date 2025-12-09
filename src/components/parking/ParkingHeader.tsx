@@ -31,7 +31,7 @@ export const ParkingHeader: React.FC<ParkingHeaderProps> = ({
   return (
     <div className="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-6 mb-6">
       <div className="flex items-center justify-between">
-        {/* Left Section: Floor Selection */}
+        {}
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-gray-600 dark:text-gray-400">Floor</span>
@@ -54,7 +54,7 @@ export const ParkingHeader: React.FC<ParkingHeaderProps> = ({
           </div>
         </div>
 
-        {/* Center Section: Statistics */}
+        {}
         <div className="flex items-center gap-8">
           <div className="flex items-center gap-6">
             <div className="text-center">
@@ -80,9 +80,9 @@ export const ParkingHeader: React.FC<ParkingHeaderProps> = ({
           </div>
         </div>
 
-        {/* Right Section: Actions */}
+        {}
         <div className="flex items-center gap-4">
-          {/* Notification Bell */}
+          {}
           <button className="relative p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
             <Bell className="h-5 w-5" />
             {notificationCount > 0 && (
@@ -92,7 +92,7 @@ export const ParkingHeader: React.FC<ParkingHeaderProps> = ({
             )}
           </button>
 
-          {/* Refresh Button */}
+          {}
           {onRefresh && (
             <button
               onClick={onRefresh}
@@ -103,14 +103,14 @@ export const ParkingHeader: React.FC<ParkingHeaderProps> = ({
             </button>
           )}
 
-          {/* Search Icon */}
+          {}
           <button className="p-2 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white transition-colors">
             <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </button>
 
-          {/* Report Problem Button */}
+          {}
           <Button
             onClick={onReportProblem}
             className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg font-medium transition-colors duration-200 flex items-center gap-2"
@@ -121,7 +121,7 @@ export const ParkingHeader: React.FC<ParkingHeaderProps> = ({
         </div>
       </div>
 
-      {/* Occupancy Rate Bar */}
+      {}
       <div className="mt-4">
         <div className="flex items-center justify-between mb-2">
           <span className="text-sm text-gray-600 dark:text-gray-400">Occupancy Rate</span>

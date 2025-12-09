@@ -18,7 +18,7 @@ export function BusinessPromotions({ submittedPromotion }: BusinessPromotionsPro
     if (submittedPromotion) {
       const newPromotion: BusinessPromotion = {
         ...submittedPromotion,
-        id: `promo-${Date.now()}`, // Generate a unique ID
+        id: `promo-${Date.now()}`, 
         city: selectedCity,
         featured: false,
         created_at: new Date().toISOString(),
@@ -33,7 +33,7 @@ export function BusinessPromotions({ submittedPromotion }: BusinessPromotionsPro
         setLoading(true);
         setError(null);
         
-        // Filter promotions by city
+        
         const cityPromotions = staticPromotions.filter(
           (promo: BusinessPromotion) => promo.city.toLowerCase() === selectedCity.toLowerCase()
         );

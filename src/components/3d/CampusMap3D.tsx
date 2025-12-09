@@ -59,20 +59,20 @@ export function CampusMap3D() {
   const raycasterRef = useRef<THREE.Raycaster>(new THREE.Raycaster());
   const mouseRef = useRef<THREE.Vector2>(new THREE.Vector2());
 
-  // Fetch real environmental data
+  
   useEffect(() => {
     const fetchSensorData = async () => {
       try {
-        const envData = await fetchEnvironmentalData('thane'); // Don Bosco is in Thane area
+        const envData = await fetchEnvironmentalData('thane'); 
         
-        // Simulate sensor readings based on real environmental data
+        
         const updatedSensorData = SENSOR_LOCATIONS.map(sensor => ({
           ...sensor,
           readings: {
-            temperature: envData.current.temperature + (Math.random() * 4 - 2), // ±2°C variation
-            humidity: envData.current.humidity + (Math.random() * 10 - 5), // ±5% variation
-            aqi: envData.current.aqi.value + (Math.random() * 20 - 10), // ±10 AQI variation
-            noise: 45 + Math.random() * 30, // 45-75 dB range
+            temperature: envData.current.temperature + (Math.random() * 4 - 2), 
+            humidity: envData.current.humidity + (Math.random() * 10 - 5), 
+            aqi: envData.current.aqi.value + (Math.random() * 20 - 10), 
+            noise: 45 + Math.random() * 30, 
             timestamp: new Date()
           }
         }));
@@ -80,7 +80,7 @@ export function CampusMap3D() {
         setSensorData(updatedSensorData);
       } catch (error) {
         console.error('Failed to fetch sensor data:', error);
-        // Use mock data if API fails
+        
         const mockSensorData = SENSOR_LOCATIONS.map(sensor => ({
           ...sensor,
           readings: {
@@ -98,7 +98,7 @@ export function CampusMap3D() {
     };
 
     fetchSensorData();
-    const interval = setInterval(fetchSensorData, 30000); // Update every 30 seconds
+    const interval = setInterval(fetchSensorData, 30000); 
     
     return () => clearInterval(interval);
   }, []);
@@ -108,12 +108,12 @@ export function CampusMap3D() {
     cameraRef.current = camera;
     rendererRef.current = renderer;
     
-    // Create campus model with performance considerations
+    
     const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const maxParticles = isMobile ? 50 : 100;
     campusModelRef.current = new CampusModel(scene, maxParticles);
     
-    // Add click and hover interactions
+    
     let hoveredSensor: THREE.Group | null = null;
     
     const updateMousePosition = (event: MouseEvent) => {
@@ -128,7 +128,7 @@ export function CampusMap3D() {
       updateMousePosition(event);
       raycasterRef.current.setFromCamera(mouseRef.current, camera as THREE.PerspectiveCamera);
       
-      // Check for sensor intersections
+      
       const sensorMeshes: THREE.Object3D[] = [];
       scene.traverse((object) => {
         if (object.userData.id && object.userData.type) {
@@ -142,7 +142,7 @@ export function CampusMap3D() {
         const clickedObject = intersects[0].object;
         let sensorGroup = clickedObject;
         
-        // Find the sensor group (parent with userData)
+        
         while (sensorGroup && !sensorGroup.userData.id) {
           sensorGroup = sensorGroup.parent!;
         }
@@ -152,10 +152,10 @@ export function CampusMap3D() {
           setSelectedSensor(sensorId);
           setViewMode('detailed');
           
-          // Zoom in on the sensor
+          
           focusOnSensor(sensorId);
           
-          // Show detailed modal after a brief delay
+          
           setTimeout(() => {
             setShowDetailModal(true);
           }, 600);
@@ -173,7 +173,7 @@ export function CampusMap3D() {
       updateMousePosition(event);
       raycasterRef.current.setFromCamera(mouseRef.current, camera as THREE.PerspectiveCamera);
       
-      // Check for sensor intersections
+      
       const sensorMeshes: THREE.Object3D[] = [];
       scene.traverse((object) => {
         if (object.userData.id && object.userData.type) {
@@ -183,19 +183,19 @@ export function CampusMap3D() {
       
       const intersects = raycasterRef.current.intersectObjects(sensorMeshes, true);
       
-      // Reset previous hover state
+      
       if (hoveredSensor && hoveredSensor !== (intersects.length > 0 ? intersects[0].object.parent : null)) {
         campusModelRef.current?.resetSensorHover(hoveredSensor.userData.id);
         renderer.domElement.style.cursor = 'default';
         hoveredSensor = null;
       }
       
-      // Set new hover state
+      
       if (intersects.length > 0) {
         const hoveredObject = intersects[0].object;
         let sensorGroup = hoveredObject;
         
-        // Find the sensor group (parent with userData)
+        
         while (sensorGroup && !sensorGroup.userData.id) {
           sensorGroup = sensorGroup.parent!;
         }
@@ -211,16 +211,16 @@ export function CampusMap3D() {
     renderer.domElement.addEventListener('click', handleClick);
     renderer.domElement.addEventListener('mousemove', handleMouseMove);
 
-    // Cleanup function for event listeners
+    
     const cleanup = () => {
       renderer.domElement.removeEventListener('click', handleClick);
       renderer.domElement.removeEventListener('mousemove', handleMouseMove);
     };
 
-    // Store cleanup function for later use
+    
     (renderer.domElement as any).cleanup = cleanup;
 
-    // Listen for accessibility events
+    
     const handleSensorSelected = (event: CustomEvent) => {
       const sensorId = event.detail.sensorId;
       setSelectedSensor(sensorId);
@@ -229,14 +229,14 @@ export function CampusMap3D() {
 
     renderer.domElement.addEventListener('sensorSelected', handleSensorSelected as EventListener);
     
-    // Animation loop for sensor animations and performance monitoring
+    
     const animate = () => {
       if (campusModelRef.current) {
         campusModelRef.current.animateSensors();
       }
       
-      // Update FPS display periodically
-      if (Math.random() < 0.1) { // Update 10% of frames to avoid performance impact
+      
+      if (Math.random() < 0.1) { 
         const performanceManager = (renderer as any).performanceManager;
         if (performanceManager) {
           setCurrentFPS(performanceManager.getCurrentFPS());
@@ -271,25 +271,25 @@ export function CampusMap3D() {
     
     const camera = cameraRef.current as THREE.PerspectiveCamera;
     
-    // Smooth camera animation back to overview
+    
     const startPosition = camera.position.clone();
     const startTarget = new THREE.Vector3(0, 0, 0);
     const endPosition = new THREE.Vector3(50, 80, 100);
     const endTarget = new THREE.Vector3(0, 0, 0);
     
-    const duration = 1200; // 1.2 seconds
+    const duration = 1200; 
     const startTime = Date.now();
     
     const animateCamera = () => {
       const elapsed = Date.now() - startTime;
       const progress = Math.min(elapsed / duration, 1);
       
-      // Smooth easing function
+      
       const easeInOut = progress < 0.5 
         ? 2 * progress * progress 
         : 1 - Math.pow(-2 * progress + 2, 3) / 2;
       
-      // Interpolate camera position
+      
       camera.position.lerpVectors(startPosition, endPosition, easeInOut);
       camera.lookAt(
         startTarget.x + (endTarget.x - startTarget.x) * easeInOut,
@@ -316,7 +316,7 @@ export function CampusMap3D() {
     const camera = cameraRef.current as THREE.PerspectiveCamera;
     const sensorPosition = sensor.position;
     
-    // Calculate camera position - closer zoom for detail view
+    
     const startPosition = camera.position.clone();
     const endPosition = new THREE.Vector3(
       sensorPosition.x + 10,
@@ -329,19 +329,19 @@ export function CampusMap3D() {
       sensorPosition.z
     );
     
-    const duration = 1200; // 1.2 seconds for smooth zoom
+    const duration = 1200; 
     const startTime = Date.now();
     
     const animateCamera = () => {
       const elapsed = Date.now() - startTime;
       const progress = Math.min(elapsed / duration, 1);
       
-      // Smooth easing function (ease-in-out cubic)
+      
       const easeInOut = progress < 0.5 
         ? 4 * progress * progress * progress
         : 1 - Math.pow(-2 * progress + 2, 3) / 2;
       
-      // Interpolate camera position
+      
       camera.position.lerpVectors(startPosition, endPosition, easeInOut);
       camera.lookAt(endTarget);
       
@@ -387,7 +387,7 @@ export function CampusMap3D() {
 
   return (
     <div className="space-y-6">
-      {/* Sensor Detail Modal */}
+      {}
       {showDetailModal && selectedSensorData && (
         <SensorDetailModal 
           sensor={selectedSensorData} 
@@ -395,14 +395,14 @@ export function CampusMap3D() {
         />
       )}
       
-      {/* Skip Link for Screen Readers */}
+      {}
       <a 
         href="#sensor-list"
         className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-indigo-600 text-white px-4 py-2 rounded-lg z-50 focus:outline-none focus:ring-2 focus:ring-indigo-500"
       >
         Skip to sensor list
       </a>
-      {/* Header */}
+      {}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
@@ -413,7 +413,7 @@ export function CampusMap3D() {
           </p>
         </div>
         
-        {/* View Controls */}
+        {}
         <div className="flex items-center gap-2 flex-wrap">
           <button
             onClick={resetCamera}
@@ -486,10 +486,10 @@ export function CampusMap3D() {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-4 lg:grid-cols-3 gap-4 lg:gap-6">
-        {/* 3D Campus View */}
+        {}
         <div className="xl:col-span-3 lg:col-span-2">
           <Card className="relative overflow-hidden transition-all duration-500 hover:shadow-2xl bg-gradient-to-br from-white/15 via-white/10 to-white/5 dark:from-gray-800/15 dark:via-gray-800/10 dark:to-gray-800/5 backdrop-blur-xl backdrop-filter border border-white/30 dark:border-gray-700/30 shadow-2xl">
-            {/* Enhanced Liquid Glass Background */}
+            {}
             <div className="absolute inset-0 opacity-30">
               <div className="absolute inset-0 bg-gradient-to-br from-indigo-500/40 via-purple-600/30 to-cyan-500/40" />
               <div className="absolute top-0 right-0 w-60 h-60 bg-gradient-radial from-blue-400/30 to-transparent rounded-full blur-3xl animate-pulse" />
@@ -528,12 +528,12 @@ export function CampusMap3D() {
           </Card>
         </div>
 
-        {/* Sensor Information Panel */}
+        {}
         <aside 
           className="space-y-4 animate-in slide-in-from-right duration-700"
           aria-label="Sensor Information Panel"
         >
-          {/* Sensor Legend */}
+          {}
           <Card 
             className="p-4 bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl backdrop-filter border border-white/20 dark:border-gray-700/20 shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-[1.02]"
             role="region"
@@ -556,7 +556,7 @@ export function CampusMap3D() {
             </div>
           </Card>
 
-          {/* Sensor List */}
+          {}
           <Card 
             className="p-4 bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl backdrop-filter border border-white/20 dark:border-gray-700/20 shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-[1.02]"
             role="region"
@@ -575,7 +575,7 @@ export function CampusMap3D() {
                   key={sensor.id}
                   onClick={() => {
                     focusOnSensor(sensor.id);
-                    // Show modal after zoom animation
+                    
                     setTimeout(() => {
                       setShowDetailModal(true);
                     }, 800);
@@ -607,7 +607,7 @@ export function CampusMap3D() {
             </div>
           </Card>
 
-          {/* Accessibility Panel */}
+          {}
           {showAccessibilityPanel && (
             <Card className="p-4 bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl backdrop-filter border border-white/20 dark:border-gray-700/20 shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] animate-in slide-in-from-bottom duration-500">
               <h4 className="font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
@@ -624,7 +624,7 @@ export function CampusMap3D() {
                     onClick={() => {
                       const newValue = !accessibilitySettings.highContrast;
                       setAccessibilitySettings(prev => ({ ...prev, highContrast: newValue }));
-                      // Apply to accessibility manager if available
+                      
                     }}
                     className={`w-10 h-6 rounded-full transition-colors duration-200 ${
                       accessibilitySettings.highContrast ? 'bg-indigo-600' : 'bg-gray-300'
@@ -690,7 +690,7 @@ export function CampusMap3D() {
             </Card>
           )}
 
-          {/* Performance Info */}
+          {}
           {showPerformanceInfo && (
             <Card className="p-4 bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl backdrop-filter border border-white/20 dark:border-gray-700/20 shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] animate-in slide-in-from-bottom duration-500">
               <h4 className="font-semibold text-gray-900 dark:text-white mb-3">Performance</h4>
@@ -717,7 +717,7 @@ export function CampusMap3D() {
             </Card>
           )}
 
-          {/* Selected Sensor Details */}
+          {}
           {selectedSensorData && (
             <Card className="p-4 bg-white/10 dark:bg-gray-800/10 backdrop-blur-xl backdrop-filter border border-white/20 dark:border-gray-700/20 shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-[1.02] animate-in slide-in-from-bottom duration-500">
               <h4 className="font-semibold text-gray-900 dark:text-white mb-3">

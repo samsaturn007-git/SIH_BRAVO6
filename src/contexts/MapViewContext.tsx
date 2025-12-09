@@ -1,37 +1,33 @@
-/**
- * Map View Context
- * Provides shared state between map views (2D/3D) and alerts page
- * Allows filtering alerts based on selected sensors and map interactions
- */
+
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import type { SensorLocation } from '@/components/3d/CampusModel';
 
 interface MapViewContextType {
-  // Selected sensor in map view
+  
   selectedSensor: string | null;
   setSelectedSensor: (sensorId: string | null) => void;
   
-  // Active map view mode
+  
   mapViewMode: '2d' | '3d' | null;
   setMapViewMode: (mode: '2d' | '3d' | null) => void;
   
-  // Filter alerts by map sensors
+  
   filterByMapSensors: boolean;
   setFilterByMapSensors: (filter: boolean) => void;
   
-  // Highlighted sensors (e.g., those with alerts)
+  
   highlightedSensors: string[];
   setHighlightedSensors: (sensorIds: string[]) => void;
   
-  // Selected sensor details
+  
   selectedSensorDetails: SensorLocation | null;
   setSelectedSensorDetails: (sensor: SensorLocation | null) => void;
   
-  // Helper to check if a sensor is highlighted
+  
   isSensorHighlighted: (sensorId: string) => boolean;
   
-  // Helper to toggle sensor selection
+  
   toggleSensor: (sensorId: string) => void;
 }
 

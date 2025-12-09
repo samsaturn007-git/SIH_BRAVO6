@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import * as THREE from 'three';
 import { PerformanceManager } from '../PerformanceManager';
 
-// Mock Three.js
+
 const mockRenderer = {
   shadowMap: { enabled: false, type: null },
   setPixelRatio: vi.fn()
@@ -55,7 +55,7 @@ describe('PerformanceManager', () => {
     mockPerformanceNow = vi.fn();
     global.performance = { now: mockPerformanceNow } as any;
     
-    // Mock navigator properties
+    
     Object.defineProperty(navigator, 'userAgent', {
       value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
       writable: true
@@ -119,7 +119,7 @@ describe('PerformanceManager', () => {
 
       performanceManager.updateFPS();
       
-      // Simulate frame count
+      
       for (let i = 0; i < 60; i++) {
         performanceManager.updateFPS();
       }
@@ -130,7 +130,7 @@ describe('PerformanceManager', () => {
     it('maintains FPS history for adaptive quality', () => {
       mockPerformanceNow.mockReturnValue(1000);
 
-      // Simulate multiple FPS updates
+      
       for (let i = 0; i < 15; i++) {
         performanceManager.updateFPS();
       }
@@ -168,31 +168,31 @@ describe('PerformanceManager', () => {
     it('reduces quality when FPS is low', () => {
       const initialSettings = performanceManager.getSettings();
       
-      // Simulate low FPS
+      
       mockPerformanceNow.mockReturnValue(1000);
       for (let i = 0; i < 15; i++) {
-        // Simulate 20 FPS (below target)
+        
         performanceManager.updateFPS();
       }
 
       const newSettings = performanceManager.getSettings();
-      // Quality should be reduced or particles decreased
+      
       expect(newSettings.maxParticles).toBeLessThanOrEqual(initialSettings.maxParticles);
     });
 
     it('increases quality when FPS is high', () => {
-      // Start with reduced quality
+      
       const settings = performanceManager.getSettings();
       settings.shadowQuality = 'off';
       settings.maxParticles = 25;
 
-      // Simulate high FPS
+      
       mockPerformanceNow.mockReturnValue(1000);
       for (let i = 0; i < 15; i++) {
         performanceManager.updateFPS();
       }
 
-      // Quality adjustments should be made
+      
       expect(performanceManager.getSettings()).toBeDefined();
     });
   });
@@ -211,11 +211,11 @@ describe('PerformanceManager', () => {
     it('applies shadow quality settings', () => {
       const settings = performanceManager.getSettings();
       
-      // Test different shadow qualities
+      
       ['high', 'medium', 'low', 'off'].forEach(quality => {
         settings.shadowQuality = quality as any;
         expect(() => {
-          // Settings should be applied without errors
+          
         }).not.toThrow();
       });
     });
@@ -223,7 +223,7 @@ describe('PerformanceManager', () => {
 
   describe('Device Detection', () => {
     it('detects WebGL capabilities', () => {
-      // Mock WebGL context
+      
       Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
         value: vi.fn(() => ({
           getExtension: vi.fn(() => ({
@@ -278,7 +278,7 @@ describe('PerformanceManager', () => {
       performanceManager.createLOD(mockObject as any);
       performanceManager.dispose();
 
-      // Should not throw after disposal
+      
       expect(() => {
         performanceManager.updateLOD();
       }).not.toThrow();

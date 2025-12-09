@@ -2,12 +2,12 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import * as THREE from 'three';
 import { AccessibilityManager } from '../AccessibilityManager';
 
-// Mock Three.js
+
 const mockScene = {
   add: vi.fn(),
   remove: vi.fn(),
   traverse: vi.fn((callback) => {
-    // Mock some sensor objects
+    
     const mockSensors = [
       { userData: { id: 'sensor1', name: 'Test Sensor 1', type: 'air_quality', status: 'active' } },
       { userData: { id: 'sensor2', name: 'Test Sensor 2', type: 'temperature', status: 'active' } }
@@ -50,7 +50,7 @@ describe('AccessibilityManager', () => {
   let mockDocument: any;
 
   beforeEach(() => {
-    // Mock document methods
+    
     mockDocument = {
       createElement: vi.fn(() => ({
         className: '',
@@ -64,7 +64,7 @@ describe('AccessibilityManager', () => {
     };
     global.document = mockDocument;
 
-    // Mock window.matchMedia
+    
     global.window.matchMedia = vi.fn((query) => ({
       matches: query.includes('prefers-contrast: high') ? false : 
                query.includes('prefers-reduced-motion: reduce') ? false : false,
@@ -92,7 +92,7 @@ describe('AccessibilityManager', () => {
     });
 
     it('detects accessibility preferences correctly', () => {
-      // Mock high contrast preference
+      
       global.window.matchMedia = vi.fn((query) => ({
         matches: query.includes('prefers-contrast: high'),
         media: query,
@@ -132,7 +132,7 @@ describe('AccessibilityManager', () => {
     });
 
     it('moves camera with arrow keys', () => {
-      // Simulate key press
+      
       const keydownEvent = new KeyboardEvent('keydown', { code: 'ArrowUp' });
       mockDomElement.addEventListener.mock.calls
         .find(call => call[0] === 'keydown')[1](keydownEvent);
@@ -223,7 +223,7 @@ describe('AccessibilityManager', () => {
     it('updates sensor materials for high contrast', () => {
       accessibilityManager.setHighContrastMode(true);
       
-      // Should traverse scene and update materials
+      
       expect(mockScene.traverse).toHaveBeenCalled();
     });
   });
@@ -238,7 +238,7 @@ describe('AccessibilityManager', () => {
     it('adjusts keyboard speed for reduced motion', () => {
       accessibilityManager.setReducedMotion(true);
       
-      // Keyboard speed should be reduced
+      
       accessibilityManager.updateKeyboardNavigation();
       expect(mockCamera.lookAt).toHaveBeenCalled();
     });
@@ -259,7 +259,7 @@ describe('AccessibilityManager', () => {
     });
 
     it('announces messages to screen readers', () => {
-      // This is tested indirectly through other methods that call announce
+      
       expect(() => {
         accessibilityManager.focusOnSensorById('sensor1');
       }).not.toThrow();
@@ -270,10 +270,10 @@ describe('AccessibilityManager', () => {
     it('dispatches sensor selection events', () => {
       mockDomElement.dispatchEvent = vi.fn();
       
-      // Focus on a sensor first
+      
       accessibilityManager.focusOnSensorById('sensor1');
       
-      // Simulate Enter key to select
+      
       const keydownEvent = new KeyboardEvent('keydown', { code: 'Enter' });
       keydownEvent.preventDefault = vi.fn();
       
@@ -314,7 +314,7 @@ describe('AccessibilityManager', () => {
         }
       };
       
-      // Mock the ARIA live region
+      
       mockDocument.createElement.mockReturnValue(mockAriaRegion);
       
       const manager = new AccessibilityManager(

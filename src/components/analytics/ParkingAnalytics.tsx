@@ -31,7 +31,7 @@ export function ParkingAnalytics() {
     };
 
     fetchData();
-    const interval = setInterval(fetchData, 5 * 60 * 1000); // Update every 5 minutes
+    const interval = setInterval(fetchData, 5 * 60 * 1000); 
     return () => clearInterval(interval);
   }, [selectedCity]);
 

@@ -89,7 +89,7 @@ export function EnhancedMetricCard({
             "after:absolute after:inset-0 after:bg-gradient-to-tl after:from-blue-500/5 after:via-purple-500/5 after:to-pink-500/5 after:pointer-events-none",
             className
         )}>
-            {/* Liquid Glass Background */}
+            {}
             <div className="absolute inset-0 opacity-30">
                 <div className="absolute inset-0 bg-gradient-to-br from-cyan-400/20 via-blue-500/20 to-purple-600/20 animate-pulse" />
                 <div className="absolute top-0 left-0 w-32 h-32 bg-gradient-radial from-white/20 to-transparent rounded-full blur-xl" />
@@ -109,7 +109,7 @@ export function EnhancedMetricCard({
                         </div>
                     </div>
 
-                    {/* Status Badge */}
+                    {}
                     <Badge className={cn(
                         "text-xs font-medium backdrop-blur-sm border border-white/30 shadow-lg",
                         status.color
@@ -121,7 +121,7 @@ export function EnhancedMetricCard({
             </CardHeader>
 
             <CardContent className="pt-0 relative z-10">
-                {/* Main Value */}
+                {}
                 <div className="flex items-baseline gap-2 mb-3">
                     <span className="text-3xl font-bold text-gray-900 dark:text-white drop-shadow-sm">
                         {data.current.toFixed(1)}
@@ -131,7 +131,7 @@ export function EnhancedMetricCard({
                     </span>
                 </div>
 
-                {/* Trend Indicator */}
+                {}
                 <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2">
                         <TrendIcon className={cn("w-4 h-4", trend.color)} />
@@ -144,7 +144,7 @@ export function EnhancedMetricCard({
                     </div>
                 </div>
 
-                {/* Additional Content */}
+                {}
                 {children && (
                     <div className="mt-4 pt-4 border-t border-white/20 dark:border-gray-700/30">
                         {children}

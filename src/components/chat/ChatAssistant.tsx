@@ -15,30 +15,30 @@ interface ChatAssistantProps {
   onClose: () => void;
 }
 
-// Function to get real-time city data from various services
+
 const getCityData = async (city: string) => {
-  // In a real app, these would be actual API calls to your services
-  // For now, we'll return simulated real-time data
+  
+  
   return {
     traffic: {
-      congestion: Math.floor(Math.random() * 30 + 40) + '%', // 40-70%
-      averageSpeed: Math.floor(Math.random() * 20 + 25) + ' km/h', // 25-45 km/h
-      vehicleCount: Math.floor(Math.random() * 300 + 400).toString(), // 400-700
+      congestion: Math.floor(Math.random() * 30 + 40) + '%', 
+      averageSpeed: Math.floor(Math.random() * 20 + 25) + ' km/h', 
+      vehicleCount: Math.floor(Math.random() * 300 + 400).toString(), 
     },
     parking: {
-      available: Math.floor(Math.random() * 100 + 150).toString(), // 150-250
+      available: Math.floor(Math.random() * 100 + 150).toString(), 
       total: '500',
-      occupancy: Math.floor(Math.random() * 20 + 40) + '%', // 40-60%
+      occupancy: Math.floor(Math.random() * 20 + 40) + '%', 
     },
     environment: {
-      aqi: Math.floor(Math.random() * 50 + 100).toString(), // 100-150
-      temperature: Math.floor(Math.random() * 5 + 25) + '°C', // 25-30°C
-      humidity: Math.floor(Math.random() * 20 + 50) + '%', // 50-70%
+      aqi: Math.floor(Math.random() * 50 + 100).toString(), 
+      temperature: Math.floor(Math.random() * 5 + 25) + '°C', 
+      humidity: Math.floor(Math.random() * 20 + 50) + '%', 
     },
     streetlights: {
-      working: Math.floor(Math.random() * 5 + 95) + '%', // 95-100%
-      faults: Math.floor(Math.random() * 10 + 5).toString(), // 5-15
-      energy: Math.floor(Math.random() * 100 + 400) + ' kWh', // 400-500 kWh
+      working: Math.floor(Math.random() * 5 + 95) + '%', 
+      faults: Math.floor(Math.random() * 10 + 5).toString(), 
+      energy: Math.floor(Math.random() * 100 + 400) + ' kWh', 
     },
   };
 };
@@ -59,7 +59,7 @@ export function ChatAssistant({ isOpen, onClose }: ChatAssistantProps) {
   }, [messages]);
 
   useEffect(() => {
-    // Add welcome message when chat is opened
+    
     if (isOpen && messages.length === 0) {
       setMessages([
         {
@@ -107,7 +107,7 @@ What would you like to know?`
   return (
     <div className="fixed bottom-4 right-4 w-[450px] z-50">
       <Card className="flex flex-col h-[600px] shadow-xl">
-        {/* Header */}
+        {}
         <div className="flex items-center justify-between p-4 border-b bg-primary/5">
           <div className="flex items-center gap-2">
             <MessageSquare className="w-5 h-5 text-primary" />
@@ -118,7 +118,7 @@ What would you like to know?`
           </Button>
         </div>
 
-        {/* Messages */}
+        {}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.map((message, index) => (
             <div
@@ -151,7 +151,7 @@ What would you like to know?`
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input */}
+        {}
         <form onSubmit={handleSubmit} className="p-4 border-t bg-primary/5">
           <div className="flex gap-2">
             <input

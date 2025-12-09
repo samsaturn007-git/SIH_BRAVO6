@@ -3,10 +3,7 @@ import { supabase } from '../lib/supabase';
 const N8N_WEBHOOK_URL = import.meta.env.VITE_N8N_WEBHOOK_URL;
 const N8N_SIMULATION_WEBHOOK_URL = import.meta.env.VITE_N8N_SIMULATION_WEBHOOK_URL;
 
-/**
- * Trigger n8n workflow manually
- * This is optional - the workflow runs automatically every 30 seconds
- */
+
 export async function triggerAlertGeneration() {
   if (!N8N_WEBHOOK_URL || N8N_WEBHOOK_URL.includes('your-n8n-instance')) {
     console.warn('N8N webhook URL not configured');
@@ -36,9 +33,7 @@ export async function triggerAlertGeneration() {
   }
 }
 
-/**
- * Get the last n8n workflow execution status
- */
+
 export async function getLastWorkflowExecution() {
   try {
     const { data, error } = await supabase
@@ -56,9 +51,7 @@ export async function getLastWorkflowExecution() {
   }
 }
 
-/**
- * Get workflow execution history
- */
+
 export async function getWorkflowExecutionHistory(limit: number = 24) {
   try {
     const { data, error } = await supabase
@@ -75,9 +68,7 @@ export async function getWorkflowExecutionHistory(limit: number = 24) {
   }
 }
 
-/**
- * Get workflow analytics
- */
+
 export async function getWorkflowAnalytics() {
   try {
     const { data, error } = await supabase
@@ -105,9 +96,7 @@ export async function getWorkflowAnalytics() {
   }
 }
 
-/**
- * Check if n8n workflow is healthy (ran recently)
- */
+
 export async function checkWorkflowHealth() {
   const { data } = await getLastWorkflowExecution();
   
@@ -150,9 +139,7 @@ export async function checkWorkflowHealth() {
   };
 }
 
-/**
- * Subscribe to workflow execution changes
- */
+
 export function subscribeToWorkflowExecutions(callback: (payload: any) => void) {
   const channel = supabase
     .channel('workflow-executions')
@@ -175,17 +162,12 @@ export function subscribeToWorkflowExecutions(callback: (payload: any) => void) 
   return channel;
 }
 
-/**
- * Unsubscribe from workflow executions
- */
+
 export async function unsubscribeFromWorkflowExecutions(channel: any) {
   await supabase.removeChannel(channel);
 }
 
-/**
- * Start n8n alert generation for simulation
- * This triggers n8n to actively generate alerts during the simulation
- */
+
 export async function startSimulationAlerts() {
   if (!N8N_SIMULATION_WEBHOOK_URL || N8N_SIMULATION_WEBHOOK_URL.includes('your-n8n-instance')) {
     console.warn('N8N simulation webhook URL not configured');
@@ -218,9 +200,7 @@ export async function startSimulationAlerts() {
   }
 }
 
-/**
- * Stop n8n alert generation for simulation
- */
+
 export async function stopSimulationAlerts() {
   if (!N8N_SIMULATION_WEBHOOK_URL || N8N_SIMULATION_WEBHOOK_URL.includes('your-n8n-instance')) {
     console.log('N8N simulation webhook URL not configured, skipping stop signal');
@@ -253,9 +233,7 @@ export async function stopSimulationAlerts() {
   }
 }
 
-/**
- * Check if n8n simulation integration is configured
- */
+
 export function isN8nSimulationConfigured(): boolean {
   return !!(N8N_SIMULATION_WEBHOOK_URL && !N8N_SIMULATION_WEBHOOK_URL.includes('your-n8n-instance'));
 }

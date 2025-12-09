@@ -49,7 +49,7 @@ const LOCATIONS: Record<string, Location> = {
 };
 
 const PARKING_SPOTS: Record<string, ParkingSpot[]> = {
-  // Delhi NCR Regions
+  
   "central-delhi": [
     { name: "Connaught Place", totalSpaces: 800 },
     { name: "India Gate Area", totalSpaces: 500 },
@@ -128,7 +128,7 @@ const PARKING_SPOTS: Record<string, ParkingSpot[]> = {
     { name: "Begumpul", totalSpaces: 350 },
     { name: "Railway Station", totalSpaces: 500 }
   ],
-  // Other cities
+  
   "mumbai": [
     { name: "Bandra Kurla Complex", totalSpaces: 800 },
     { name: "Nariman Point", totalSpaces: 600 },
@@ -237,7 +237,7 @@ const PARKING_SPOTS: Record<string, ParkingSpot[]> = {
   ]
 };
 
-// Generate realistic hourly data based on typical parking patterns
+
 const generateHourlyData = (totalSpaces: number, cityType: 'metro' | 'tier1' | 'tier2' = 'metro') => {
   const now = new Date();
   const isWeekend = now.getDay() === 0 || now.getDay() === 6;
@@ -245,32 +245,32 @@ const generateHourlyData = (totalSpaces: number, cityType: 'metro' | 'tier1' | '
   return Array.from({ length: 24 }, (_, hour) => {
     let occupancyRate: number;
 
-    // Base occupancy patterns
+    
     if (hour >= 0 && hour < 6) {
-      // Early morning (12 AM - 6 AM)
+      
       occupancyRate = isWeekend ? 15 + Math.random() * 10 : 20 + Math.random() * 10;
     } else if (hour >= 7 && hour <= 10) {
-      // Morning rush (7 AM - 10 AM)
+      
       occupancyRate = isWeekend ? 40 + Math.random() * 15 : 70 + Math.random() * 20;
     } else if (hour >= 11 && hour <= 16) {
-      // Mid-day (11 AM - 4 PM)
+      
       occupancyRate = isWeekend ? 65 + Math.random() * 20 : 60 + Math.random() * 15;
     } else if (hour >= 17 && hour <= 20) {
-      // Evening rush (5 PM - 8 PM)
+      
       occupancyRate = isWeekend ? 70 + Math.random() * 20 : 80 + Math.random() * 15;
     } else {
-      // Late evening (9 PM - 11 PM)
+      
       occupancyRate = isWeekend ? 50 + Math.random() * 25 : 40 + Math.random() * 20;
     }
 
-    // City type adjustments
+    
     if (cityType === 'tier1') {
-      occupancyRate *= 0.85; // Slightly less congested
+      occupancyRate *= 0.85; 
     } else if (cityType === 'tier2') {
-      occupancyRate *= 0.7; // Much less congested
+      occupancyRate *= 0.7; 
     }
 
-    // Ensure reasonable bounds
+    
     occupancyRate = Math.max(10, Math.min(95, occupancyRate));
     const occupiedSpaces = Math.round((occupancyRate / 100) * totalSpaces);
 
@@ -282,7 +282,7 @@ const generateHourlyData = (totalSpaces: number, cityType: 'metro' | 'tier1' | '
   });
 };
 
-// City classification for parking patterns
+
 const getCityType = (city: string): 'metro' | 'tier1' | 'tier2' => {
   const metroCities = ['mumbai', 'delhi', 'bangalore', 'hyderabad', 'chennai', 'kolkata'];
   const tier1Cities = ['pune', 'ahmedabad', 'surat', 'jaipur'];
@@ -292,7 +292,7 @@ const getCityType = (city: string): 'metro' | 'tier1' | 'tier2' => {
   return 'tier2';
 };
 
-// Generate mock parking data with realistic patterns
+
 const generateMockParkingData = (location: string): LocationParkingData => {
   const spots = PARKING_SPOTS[location] || PARKING_SPOTS['mumbai'];
   const totalSpaces = spots.reduce((sum, spot) => sum + spot.totalSpaces, 0);
@@ -300,21 +300,21 @@ const generateMockParkingData = (location: string): LocationParkingData => {
   const cityType = getCityType(location);
   const hourlyData = generateHourlyData(totalSpaces, cityType);
 
-  // Calculate current occupancy based on time of day
+  
   const current = hourlyData[currentHour];
 
-  // Generate location-specific data with more realistic variations
+  
   const locationData = spots.map(spot => {
-    // Different spot types have different occupancy patterns
+    
     let spotMultiplier = 1;
     const spotName = spot.name.toLowerCase();
 
     if (spotName.includes('mall') || spotName.includes('market')) {
-      spotMultiplier = 1.1; // Shopping areas more crowded
+      spotMultiplier = 1.1; 
     } else if (spotName.includes('it') || spotName.includes('office')) {
-      spotMultiplier = 0.9; // Office areas less crowded on weekends
+      spotMultiplier = 0.9; 
     } else if (spotName.includes('station') || spotName.includes('metro')) {
-      spotMultiplier = 1.2; // Transit hubs busier
+      spotMultiplier = 1.2; 
     }
 
     const occupancyRate = Math.round(current.occupancyRate * spotMultiplier * (0.8 + Math.random() * 0.4));
@@ -344,15 +344,15 @@ const generateMockParkingData = (location: string): LocationParkingData => {
 
 export const fetchParkingData = async (city?: string): Promise<LocationParkingData | LocationParkingData[]> => {
   try {
-    // Simulate API delay
+    
     await new Promise(resolve => setTimeout(resolve, 500));
 
     if (city) {
-      // Return data for specific city
+      
       return generateMockParkingData(city);
     }
     
-    // Generate mock data for each location
+    
     const mockData = Object.keys(LOCATIONS).map(location =>
       generateMockParkingData(location)
     );

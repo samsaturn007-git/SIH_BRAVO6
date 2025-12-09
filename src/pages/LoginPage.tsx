@@ -39,7 +39,7 @@ export function LoginPage() {
     e.preventDefault();
     setError("");
 
-    // Basic validation
+    
     if (!email || !password) {
       setError("Please fill in all fields");
       return;
@@ -56,7 +56,7 @@ export function LoginPage() {
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Invalid email or password";
       
-      // Map common errors to user-friendly messages
+      
       if (errorMessage.includes('Invalid login credentials')) {
         setError("Invalid email or password. Please try again.");
       } else if (errorMessage.includes('Email not confirmed')) {
@@ -73,7 +73,7 @@ export function LoginPage() {
     try {
       setError("");
       await signInWithGoogle(rememberMe);
-      // User will be redirected to Google OAuth
+      
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : "Failed to sign in with Google";
       setError(errorMessage);
@@ -82,9 +82,9 @@ export function LoginPage() {
 
   return (
     <div className="smart-login">
-      {/* Background Image is handled in CSS */}
+      {}
 
-      {/* Theme Toggle */}
+      {}
       <button
         className="theme-toggle-btn"
         onClick={toggleDarkMode}
@@ -93,9 +93,9 @@ export function LoginPage() {
         <i className={`ri-${isDarkMode ? 'sun' : 'moon'}-line`}></i>
       </button>
 
-      {/* Main Content */}
+      {}
       <div className="login-grid">
-        {/* Left Side - Features */}
+        {}
         <div className="features-section">
           <div className="brand-header">
             <div className="brand-text">
@@ -128,7 +128,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        {/* Right Side - Login Form */}
+        {}
         <div className="form-section">
           <div className="login-card">
             <div className="card-glow" />

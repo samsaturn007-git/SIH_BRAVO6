@@ -34,7 +34,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     
     initAuth();
 
-    // Listen to auth state changes for real-time updates
+    
     const { data: { subscription } } = authService.onAuthStateChange((user) => {
       setUser(user);
       setLoading(false);
@@ -64,7 +64,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(true);
       setError(null);
       await authService.signInWithGoogle(rememberMe);
-      // User will be redirected, so no need to set user here
+      
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to sign in with Google');
       throw err;

@@ -38,7 +38,7 @@ export function SupabaseDebugger() {
     clearResults();
 
     try {
-      // Test 1: Basic Supabase Connection
+      
       addResult({ test: 'Supabase Connection', status: 'success', message: 'Testing connection...' });
       
       try {
@@ -70,7 +70,7 @@ export function SupabaseDebugger() {
         return;
       }
 
-      // Test 2: Check if images bucket exists
+      
       try {
         const { data: buckets } = await supabase.storage.listBuckets();
         const imagesBucket = buckets?.find(b => b.name === HAZARDS_BUCKET);
@@ -101,7 +101,7 @@ export function SupabaseDebugger() {
         return;
       }
 
-      // Test 3: List files in hazards folder
+      
       try {
         const { data: files, error: listError } = await supabase.storage
           .from(HAZARDS_BUCKET)
@@ -150,7 +150,7 @@ export function SupabaseDebugger() {
         return;
       }
 
-      // Test 4: Test public URL generation
+      
       if (images.length > 0) {
         try {
           const testFile = images[0];
@@ -163,7 +163,7 @@ export function SupabaseDebugger() {
             details: { url: publicUrl }
           });
 
-          // Test 5: Test image accessibility
+          
           try {
             const response = await fetch(publicUrl, { method: 'HEAD' });
             
@@ -205,7 +205,7 @@ export function SupabaseDebugger() {
         }
       }
 
-      // Test 6: Test bucket permissions
+      
       try {
         const { data: bucketData, error: bucketError } = await supabase.storage.getBucket(HAZARDS_BUCKET);
         

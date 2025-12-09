@@ -150,7 +150,7 @@ export function EnvironmentalAnalytics() {
     };
 
     fetchData();
-    const interval = setInterval(fetchData, 5 * 60 * 1000); // Update every 5 minutes
+    const interval = setInterval(fetchData, 5 * 60 * 1000); 
     return () => clearInterval(interval);
   }, [selectedCity]);
 
@@ -229,12 +229,12 @@ export function EnvironmentalAnalytics() {
     }
   };
 
-  // Helper function to get pollutant value with fallback
+  
   const getPollutantValue = (pollutant: keyof EnvironmentalData['current']['aqi']['pollutants']) => {
     return envData.current.aqi.pollutants[pollutant] ?? 0;
   };
 
-  // Helper function to determine primary pollutant
+  
   const getPrimaryPollutant = () => {
     const pollutants = envData.current.aqi.pollutants;
     const values = {
@@ -249,7 +249,7 @@ export function EnvironmentalAnalytics() {
 
   return (
     <div className="space-y-6">
-      {/* Header Section */}
+      {}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Environmental Analytics</h1>
@@ -263,7 +263,7 @@ export function EnvironmentalAnalytics() {
         </div>
       </div>
 
-      {/* Main Chart Section */}
+      {}
       <Card className="p-6">
         <div className="space-y-6">
           <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
@@ -360,9 +360,9 @@ export function EnvironmentalAnalytics() {
         </div>
       </Card>
 
-      {/* KPI Cards Section */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Current AQI Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50 relative overflow-hidden">
           <div className="relative z-10">
             <div className="flex items-center justify-between mb-4">
@@ -416,14 +416,14 @@ export function EnvironmentalAnalytics() {
             </div>
           </div>
 
-          {/* Background decoration */}
+          {}
           <div
             className="absolute top-0 right-0 w-24 h-24 opacity-10 transform rotate-12"
             style={{ backgroundColor: getAqiColor(envData.current.aqi.value) }}
           ></div>
         </Card>
 
-        {/* Temperature Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-red-500/10 to-red-600/5 border border-red-500/20">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-400 uppercase tracking-wide">Temperature</h3>
@@ -446,7 +446,7 @@ export function EnvironmentalAnalytics() {
           </div>
         </Card>
 
-        {/* Humidity Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-blue-500/10 to-blue-600/5 border border-blue-500/20">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-400 uppercase tracking-wide">Humidity</h3>
@@ -469,7 +469,7 @@ export function EnvironmentalAnalytics() {
           </div>
         </Card>
 
-        {/* CO₂ Levels Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-purple-500/10 to-purple-600/5 border border-purple-500/20">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-400 uppercase tracking-wide">CO₂ Levels</h3>
@@ -494,9 +494,9 @@ export function EnvironmentalAnalytics() {
 
       </div>
 
-      {/* Pollutant Cards Section */}
+      {}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* NO₂ Levels Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-cyan-500/10 to-cyan-600/5 border border-cyan-500/20">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-400 uppercase tracking-wide">NO₂ Levels</h3>
@@ -526,7 +526,7 @@ export function EnvironmentalAnalytics() {
           </div>
         </Card>
 
-        {/* SO₂ Levels Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-yellow-500/10 to-yellow-600/5 border border-yellow-500/20">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-400 uppercase tracking-wide">SO₂ Levels</h3>
@@ -556,7 +556,7 @@ export function EnvironmentalAnalytics() {
           </div>
         </Card>
 
-        {/* O₃ Levels Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-indigo-500/10 to-indigo-600/5 border border-indigo-500/20">
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-gray-400 uppercase tracking-wide">O₃ Levels</h3>
@@ -588,88 +588,12 @@ export function EnvironmentalAnalytics() {
       </div>
 
 -------
-      {/* Location Comparison Chart */}
-      {/* <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
-        <div className="mb-6">
-          <h2 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-            Location-wise AQI Comparison
-          </h2>
-          <p className="text-sm text-gray-600 dark:text-gray-400">
-            Compare air quality levels across different monitoring locations in the region
-          </p>
-        </div>
+      {}
+      {}
 
-        <div className="h-[400px] bg-gradient-to-br from-slate-900/30 to-slate-800/30 rounded-lg p-4">
-          <ResponsiveBar
-            data={envData.locationAverages.map(loc => ({
-              location: loc.location.charAt(0).toUpperCase() + loc.location.slice(1),
-              value: Math.round(loc.averageAqi),
-              fullName: loc.location
-            }))}
-            keys={['value']}
-            indexBy="location"
-            margin={{ top: 30, right: 30, bottom: 80, left: 80 }}
-            padding={0.4}
-            colors={({ data }) => getAqiColor(data.value)}
-            borderRadius={6}
-            enableGridX={false}
-            enableGridY={true}
-            theme={chartTheme}
-            axisBottom={{
-              tickSize: 5,
-              tickPadding: 8,
-              tickRotation: -30,
-              legend: 'Monitoring Locations',
-              legendPosition: 'middle',
-              legendOffset: 60
-            }}
-            axisLeft={{
-              tickSize: 5,
-              tickPadding: 8,
-              tickRotation: 0,
-              legend: 'Air Quality Index (AQI)',
-              legendPosition: 'middle',
-              legendOffset: -60,
-              format: value => `${value}`
-            }}
-            tooltip={({ value, indexValue, color, data }) => (
-              <div className="bg-gray-900/95 text-white p-4 border border-gray-600 rounded-lg shadow-xl backdrop-blur-sm min-w-[200px]">
-                <div className="flex items-center gap-2 mb-2">
-                  <MapPinIcon className="h-4 w-4 text-gray-400" />
-                  <span className="font-semibold">{indexValue}</span>
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-400">AQI Level:</span>
-                    <div className="flex items-center gap-2">
-                      <div
-                        className="w-3 h-3 rounded-full"
-                        style={{ backgroundColor: color }}
-                      ></div>
-                      <span className="font-medium tabular-nums">{value}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm text-gray-400">Category:</span>
-                    <span className="text-sm font-medium" style={{ color }}>
-                      {value <= 50 ? 'Good' :
-                       value <= 100 ? 'Moderate' :
-                       value <= 150 ? 'Unhealthy for Sensitive' :
-                       value <= 200 ? 'Unhealthy' : 'Very Unhealthy'}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            )}
-            animate={true}
-            motionConfig="gentle"
-          />
-        </div>
-      </Card> */}
-
-      {/* Charts Section */}
+      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Temperature & Humidity Correlation */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -763,7 +687,7 @@ export function EnvironmentalAnalytics() {
           </div>
         </Card>
 
-        {/* CO₂ Levels Chart */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -841,7 +765,7 @@ export function EnvironmentalAnalytics() {
             />
           </div>
         </Card>
-        {/* O₃ Levels Chart */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -916,7 +840,7 @@ export function EnvironmentalAnalytics() {
           </div>
         </Card>
 
-        {/* SO₂ Levels Chart */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -991,7 +915,7 @@ export function EnvironmentalAnalytics() {
           </div>
         </Card>
 
-        {/* NO₂ Levels Chart */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-4">
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
@@ -1068,9 +992,9 @@ export function EnvironmentalAnalytics() {
 
       </div>
 
-      {/* Analysis Cards Section */}
+      {}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Environmental Analysis Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-6">
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
@@ -1082,7 +1006,7 @@ export function EnvironmentalAnalytics() {
           </div>
 
           <div className="space-y-6">
-            {/* Current Conditions */}
+            {}
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <CheckCircleIcon className="h-5 w-5 text-blue-400" />
@@ -1122,7 +1046,7 @@ export function EnvironmentalAnalytics() {
 
             <Separator className="bg-gray-700" />
 
-            {/* Trend Analysis */}
+            {}
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <ArrowUpIcon className="h-5 w-5 text-amber-400" />
@@ -1152,7 +1076,7 @@ export function EnvironmentalAnalytics() {
           </div>
         </Card>
 
-        {/* Smart Recommendations Card */}
+        {}
         <Card className="p-6 bg-gradient-to-br from-slate-800/50 to-slate-900/50">
           <div className="mb-6">
             <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
@@ -1164,7 +1088,7 @@ export function EnvironmentalAnalytics() {
           </div>
 
           <div className="space-y-6">
-            {/* Health Advisory */}
+            {}
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <CheckCircleIcon className="h-5 w-5 text-green-400" />
@@ -1215,7 +1139,7 @@ export function EnvironmentalAnalytics() {
 
             <Separator className="bg-gray-700" />
 
-            {/* Action Items */}
+            {}
             <div>
               <div className="flex items-center gap-2 mb-4">
                 <ArrowRightIcon className="h-5 w-5 text-blue-400" />
@@ -1271,7 +1195,7 @@ export function EnvironmentalAnalytics() {
         </Card>
       </div>
 
-      {/* Footer Information */}
+      {}
       <Card className="p-4 bg-gradient-to-r from-gray-800/50 to-gray-700/50 border border-gray-600/30">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 text-sm text-gray-400">
           <div className="flex items-center gap-4">

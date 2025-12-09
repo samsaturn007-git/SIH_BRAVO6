@@ -30,7 +30,7 @@ export interface RegionEnvironmentalData {
   trend: 'improving' | 'stable' | 'worsening';
 }
 
-// Region-specific baseline data for realistic fallbacks
+
 const REGION_BASELINES: Record<string, {
   aqiBase: number;
   co2Base: number;
@@ -265,61 +265,61 @@ const REGION_BASELINES: Record<string, {
   },
 };
 
-// Time-based variations
+
 const getTimeBasedMultipliers = () => {
   const hour = new Date().getHours();
   const day = new Date().getDay();
   
-  // Rush hour multipliers (7-9 AM, 5-7 PM)
+  
   let trafficMultiplier = 1.0;
   if ((hour >= 7 && hour <= 9) || (hour >= 17 && hour <= 19)) {
     trafficMultiplier = 1.3;
   } else if (hour >= 0 && hour <= 5) {
-    trafficMultiplier = 0.7; // Night time reduction
+    trafficMultiplier = 0.7; 
   }
   
-  // Weekend reduction
+  
   const weekendMultiplier = (day === 0 || day === 6) ? 0.85 : 1.0;
   
-  // Temperature variation by time of day
+  
   let tempAdjustment = 0;
   if (hour >= 6 && hour <= 18) {
-    tempAdjustment = Math.sin((hour - 6) * Math.PI / 12) * 5; // Peak at noon
+    tempAdjustment = Math.sin((hour - 6) * Math.PI / 12) * 5; 
   } else {
-    tempAdjustment = -2 - Math.random() * 3; // Cooler at night
+    tempAdjustment = -2 - Math.random() * 3; 
   }
   
   return { trafficMultiplier, weekendMultiplier, tempAdjustment };
 };
 
-// Seasonal adjustments for Delhi NCR
+
 const getSeasonalAdjustments = () => {
   const month = new Date().getMonth();
   
-  // Delhi has distinct seasons
-  // Winter (Nov-Feb): High pollution, cooler
-  // Spring (Mar-May): Moderate pollution, warming
-  // Monsoon (Jun-Sep): Lower pollution, humid
-  // Autumn (Oct): Rising pollution
+  
+  
+  
+  
+  
   
   let aqiMultiplier = 1.0;
   let tempAdjustment = 0;
   let humidityAdjustment = 0;
   
-  if (month >= 10 || month <= 1) { // Winter
-    aqiMultiplier = 1.4; // Severe pollution in winter
+  if (month >= 10 || month <= 1) { 
+    aqiMultiplier = 1.4; 
     tempAdjustment = -5;
     humidityAdjustment = -10;
-  } else if (month >= 2 && month <= 4) { // Spring/Summer
+  } else if (month >= 2 && month <= 4) { 
     aqiMultiplier = 1.1;
     tempAdjustment = 5;
     humidityAdjustment = -15;
-  } else if (month >= 5 && month <= 8) { // Monsoon
-    aqiMultiplier = 0.7; // Rain clears pollution
+  } else if (month >= 5 && month <= 8) { 
+    aqiMultiplier = 0.7; 
     tempAdjustment = 2;
     humidityAdjustment = 20;
-  } else { // Autumn
-    aqiMultiplier = 1.2; // Pollution starts rising
+  } else { 
+    aqiMultiplier = 1.2; 
     tempAdjustment = 0;
     humidityAdjustment = 0;
   }
@@ -336,7 +336,7 @@ export const fetchRegionEnvironmentalData = async (
   const { trafficMultiplier, weekendMultiplier, tempAdjustment: timeTemp } = getTimeBasedMultipliers();
   const { aqiMultiplier, tempAdjustment: seasonTemp, humidityAdjustment } = getSeasonalAdjustments();
   
-  // Try to fetch real data
+  
   let aqiData;
   let weatherData;
   
@@ -349,7 +349,7 @@ export const fetchRegionEnvironmentalData = async (
     console.warn('Failed to fetch real data, using enhanced fallback:', error);
   }
   
-  // Calculate final values with realistic variations
+  
   const finalAqi = aqiData?.aqi || Math.round(
     baseline.aqiBase * aqiMultiplier * trafficMultiplier * weekendMultiplier + 
     (Math.random() * 20 - 10)
@@ -365,10 +365,10 @@ export const fetchRegionEnvironmentalData = async (
   const finalWindSpeed = weatherData?.windSpeed || 
     5 + Math.random() * 10 + (trafficMultiplier > 1 ? -2 : 0);
   
-  // Calculate health score (inverse of pollution)
+  
   const healthScore = Math.max(0, Math.min(100, 100 - (finalAqi / 5)));
   
-  // Determine trend
+  
   let trend: 'improving' | 'stable' | 'worsening' = 'stable';
   const hour = new Date().getHours();
   if ((hour >= 6 && hour <= 11) || (hour >= 15 && hour <= 20)) {
