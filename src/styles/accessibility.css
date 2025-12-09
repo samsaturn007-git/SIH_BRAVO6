@@ -77,6 +77,6 @@
 }
 
 .status-error::before {
-  content: "⚠";
+  content: "!";
   margin-right: 4px;
 }

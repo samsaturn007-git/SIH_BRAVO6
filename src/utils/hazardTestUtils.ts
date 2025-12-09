@@ -14,7 +14,7 @@ export const testSupabaseConnection = async (): Promise<boolean> => {
       return false;
     }
     
-    console.log('✅ Supabase connection successful');
+    console.log('Supabase connection successful');
     console.log('Available buckets:', data?.map(b => b.name));
     
     return true;
@@ -39,7 +39,7 @@ export const testHazardsBucket = async (): Promise<boolean> => {
     const bucketExists = buckets?.some(bucket => bucket.name === HAZARDS_BUCKET);
 
     if (!bucketExists) {
-      console.log(`❌ Bucket ${HAZARDS_BUCKET} does not exist`);
+      console.log(`Bucket ${HAZARDS_BUCKET} does not exist`);
       return false;
     }
 
@@ -53,7 +53,7 @@ export const testHazardsBucket = async (): Promise<boolean> => {
       return false;
     }
 
-    console.log('✅ Hazards folder accessible');
+    console.log('Hazards folder accessible');
     console.log(`Found ${files?.length || 0} files in ${HAZARDS_FOLDER_PATH}`);
 
     return true;
@@ -80,11 +80,11 @@ export const listHazardImages = async (): Promise<void> => {
     }
 
     if (!data || data.length === 0) {
-      console.log(`📷 No images found in ${HAZARDS_FOLDER_PATH}`);
+      console.log(`No images found in ${HAZARDS_FOLDER_PATH}`);
       return;
     }
 
-    console.log(`📷 Found ${data.length} images in ${HAZARDS_FOLDER_PATH}:`);
+    console.log(`Found ${data.length} images in ${HAZARDS_FOLDER_PATH}:`);
     data.forEach((file, index) => {
       console.log(`${index + 1}. ${file.name} (${file.metadata?.size || 0} bytes)`);
     });
@@ -109,12 +109,12 @@ export const testImageAccess = async (imageName: string): Promise<boolean> => {
     const response = await fetch(publicUrl, { method: 'HEAD' });
     
     if (response.ok) {
-      console.log('✅ Image is accessible');
+      console.log('Image is accessible');
       console.log(`Content-Type: ${response.headers.get('content-type')}`);
       console.log(`Content-Length: ${response.headers.get('content-length')}`);
       return true;
     } else {
-      console.log(`❌ Image not accessible: ${response.status} ${response.statusText}`);
+      console.log(`Image not accessible: ${response.status} ${response.statusText}`);
       return false;
     }
     
@@ -125,7 +125,7 @@ export const testImageAccess = async (imageName: string): Promise<boolean> => {
 };
 
 export const runFullDiagnostics = async (): Promise<void> => {
-  console.log('🔍 Running Hazards Component Diagnostics...');
+  console.log('Running Hazards Component Diagnostics...');
   console.log('=' * 50);
   
   // Test 1: Supabase Connection
@@ -151,12 +151,12 @@ export const runFullDiagnostics = async (): Promise<void> => {
   }
   
   console.log('=' * 50);
-  console.log('🏁 Diagnostics Complete');
+  console.log('Diagnostics Complete');
   
   if (connectionOk && bucketOk) {
-    console.log('✅ All systems operational - Hazards component ready to use!');
+    console.log('All systems operational - Hazards component ready to use!');
   } else {
-    console.log('❌ Some issues detected - check the logs above');
+    console.log('Some issues detected - check the logs above');
   }
 };
 
@@ -215,7 +215,7 @@ export const validateImageMetadata = (metadata: any): boolean => {
     }
   }
   
-  console.log('✅ Image metadata validation passed');
+  console.log('Image metadata validation passed');
   return true;
 };
 
@@ -231,5 +231,5 @@ if (typeof window !== 'undefined') {
     validateImageMetadata
   };
   
-  console.log('🔧 Hazard test utilities loaded. Use window.hazardTestUtils to access functions.');
+  console.log('Hazard test utilities loaded. Use window.hazardTestUtils to access functions.');
 }

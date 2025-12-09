@@ -416,7 +416,7 @@ export function TrafficAnalytics() {
     setVehicleCount(Math.floor(Math.random() * 300) + 800);
 
     // Send alert
-    const subject = `🚨 High Traffic Alert - ${selectedCity}`;
+    const subject = `High Traffic Alert - ${selectedCity}`;
     const message = `
 High Traffic Alert for ${selectedCity}
 

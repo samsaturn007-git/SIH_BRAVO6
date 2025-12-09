@@ -51,14 +51,14 @@ export function AlertDebugger() {
 
   return (
     <div className="mb-4 p-4 bg-yellow-50 border-2 border-yellow-400 rounded-lg">
-      <h3 className="font-bold text-lg mb-2">🐛 Alert System Debug Info</h3>
+      <h3 className="font-bold text-lg mb-2">Alert System Debug Info</h3>
       <div className="space-y-2 font-mono text-sm">
         <div>
           <strong>Status:</strong>{' '}
           {debugInfo.success ? (
-            <span className="text-green-600">✅ Connected</span>
+            <span className="text-green-600">Connected</span>
           ) : (
-            <span className="text-red-600">❌ Error</span>
+            <span className="text-red-600">Error</span>
           )}
         </div>
         

@@ -317,12 +317,12 @@ export class AlertSimulator {
 
     // Trigger n8n to start generating alerts
     if (isN8nSimulationConfigured()) {
-      console.log('🎯 Triggering n8n to start alert generation...');
+      console.log('Triggering n8n to start alert generation...');
       const result = await startSimulationAlerts();
       if (result.success) {
-        console.log('✅ n8n alert generation started successfully');
+        console.log('n8n alert generation started successfully');
       } else {
-        console.warn('⚠️ n8n alert generation failed to start:', result.error);
+        console.warn('n8n alert generation failed to start:', result.error);
       }
     } else {
       console.log('ℹ️ n8n simulation webhook not configured - running simulation without n8n integration');
@@ -515,12 +515,12 @@ export class AlertSimulator {
     
     // Stop n8n alert generation
     if (isN8nSimulationConfigured()) {
-      console.log('🛑 Stopping n8n alert generation...');
+      console.log('Stopping n8n alert generation...');
       const result = await stopSimulationAlerts();
       if (result.success) {
-        console.log('✅ n8n alert generation stopped successfully');
+        console.log('n8n alert generation stopped successfully');
       } else {
-        console.warn('⚠️ Failed to stop n8n alert generation:', result.error);
+        console.warn('Failed to stop n8n alert generation:', result.error);
       }
     }
     

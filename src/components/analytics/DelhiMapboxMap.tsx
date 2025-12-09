@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import Map, { NavigationControl, FullscreenControl, ScaleControl, Marker, Popup } from 'react-map-gl';
+import Map, { NavigationControl, FullscreenControl, ScaleControl, Marker, Popup as ReactMapGlPopup } from 'react-map-gl';
+
+const Popup = ReactMapGlPopup as any;
 import 'mapbox-gl/dist/mapbox-gl.css';
 import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
@@ -68,6 +70,7 @@ export function DelhiMapboxMap() {
                 ))}
 
                 {selectedMarker && (
+
                     <Popup
                         latitude={selectedMarker.lat}
                         longitude={selectedMarker.lng}

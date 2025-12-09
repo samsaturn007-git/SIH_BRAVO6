@@ -79,7 +79,7 @@ const LogoAvatar = styled(Avatar)(({ theme }) => ({
   },
   
   '&::before': {
-    content: '"🌱"',
+    content: '""',
     position: 'absolute',
     top: '50%',
     left: '50%',
@@ -177,7 +177,7 @@ export function SidebarHeader({ isCollapsed = false }: SidebarHeaderProps) {
     return (
       <HeaderContainer sx={{ padding: '20px 12px', textAlign: 'center' }}>
         <LogoAvatar>
-          🌱
+          
         </LogoAvatar>
       </HeaderContainer>
     );
@@ -187,7 +187,7 @@ export function SidebarHeader({ isCollapsed = false }: SidebarHeaderProps) {
     <HeaderContainer>
       <LogoContainer>
         <LogoAvatar>
-          🌱
+          
         </LogoAvatar>
         <Box>
           <BrandText>Environmental MS</BrandText>

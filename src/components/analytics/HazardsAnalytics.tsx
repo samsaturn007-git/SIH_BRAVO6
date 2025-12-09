@@ -39,18 +39,18 @@ export function HazardsAnalytics() {
       setIsLoading(true);
       setError(null);
 
-      console.log('🔄 Loading hazard data...');
+      console.log('Loading hazard data...');
       console.log('Current filters:', filters);
       console.log('Selected city:', selectedCity);
 
       // Initialize sample data if needed
-      console.log('🎯 Initializing sample data...');
+      console.log('Initializing sample data...');
       await initializeSampleData();
 
-      console.log('📊 Fetching hazard data...');
+      console.log('Fetching hazard data...');
       const data = await fetchHazardData(filters);
 
-      console.log('✅ Hazard data loaded:', {
+      console.log('Hazard data loaded:', {
         totalImages: data.images.length,
         totalReports: data.reports.length,
         totalCount: data.totalCount,
@@ -59,7 +59,7 @@ export function HazardsAnalytics() {
 
       setHazardData(data);
     } catch (err) {
-      console.error('❌ Error loading hazard data:', err);
+      console.error('Error loading hazard data:', err);
       setError(err instanceof Error ? err.message : 'Failed to load hazard data');
     } finally {
       setIsLoading(false);
@@ -575,7 +575,7 @@ function HazardImageListItem({ image }: { image: any }) {
 
           {metadata?.address && (
             <p className="text-xs text-gray-500">
-              📍 {metadata.address}, {metadata.city}
+              {metadata.address}, {metadata.city}
             </p>
           )}
         </div>

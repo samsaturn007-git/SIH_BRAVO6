@@ -65,7 +65,7 @@ export const fetchDataCenterReading = async (
   try {
     const realData = await fetchRealAQI(center.position.lat, center.position.lng);
     
-    console.log(`📍 ${center.name} - Fetched data from ${realData.source}:`, realData);
+    console.log(`${center.name} - Fetched data from ${realData.source}:`, realData);
     
     if (realData && (realData.source === 'google' || realData.source === 'waqi' || realData.source === 'openweather')) {
       // Extract pollutants from Google API response (try multiple naming conventions)
@@ -247,7 +247,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
       const xml = await resp.text();
       const stations = parseCPCBXML(xml);
       
-      console.log('📡 Fetched CPCB stations:', stations.length);
+      console.log('Fetched CPCB stations:', stations.length);
 
       // Map CPCB stations to data centers by name or coordinates
       const mapped = CPCB_DATA_CENTERS.map(center => {
@@ -264,7 +264,7 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
         });
 
         if (match) {
-          console.log(`✅ Matched ${center.name} with CPCB station: ${match.stationId}`);
+          console.log(`Matched ${center.name} with CPCB station: ${match.stationId}`);
           
           // Extract pollutant values (CPCB returns AQI sub-indices)
           // Use hourly sub-index for most accurate current reading
@@ -329,11 +329,11 @@ export const fetchAllDataCenters = async (): Promise<DataCenterReading[]> => {
       const available = mapped.filter(Boolean) as DataCenterReading[];
       
       if (available.length > 0) {
-        console.log(`✅ Using CPCB data for ${available.length} stations`);
+        console.log(`Using CPCB data for ${available.length} stations`);
         // For centers not present in RSS, simulate with existing generator
         const missing = CPCB_DATA_CENTERS.filter(c => !available.find(a => a.center.id === c.id));
         if (missing.length > 0) {
-          console.log(`⚠️ Using simulated data for ${missing.length} missing stations:`, missing.map(m => m.name));
+          console.log(`Using simulated data for ${missing.length} missing stations:`, missing.map(m => m.name));
           const simulated = await Promise.all(missing.map(m => fetchDataCenterReading(m.id)));
           return [...available, ...simulated];
         }

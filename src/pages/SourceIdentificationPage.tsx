@@ -6,19 +6,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   MapPin,
   Radio,
-  TrendingUp,
   TrendingDown,
-  Minus,
-  Wind,
-  Thermometer,
-  Droplets,
   Activity,
   Search,
-  Filter,
   Download,
   Clock,
-  Layers,
-  Navigation,
   X,
   Maximize2,
   BarChart3,
@@ -37,7 +29,6 @@ import {
 import { MapboxPollutionMap } from '@/components/analytics/MapboxPollutionMap';
 import { EnhancedStationCard } from '@/components/analytics/EnhancedStationCard';
 import { DetailedStationModal } from '@/components/analytics/DetailedStationModal';
-import { RadialProgress } from '@/components/visualizations/RadialProgress';
 import {
   ScatterChart as RechartsScatter,
   Scatter,

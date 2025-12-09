@@ -10,7 +10,7 @@ export const CameraOverlayInfo: React.FC<CameraOverlayInfoProps> = ({ className 
     <Card className={`${className} bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800`}>
       <CardHeader className="pb-3">
         <CardTitle className="text-lg text-blue-800 dark:text-blue-200">
-          🎯 Enhanced Camera Detection
+          Enhanced Camera Detection
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -27,7 +27,7 @@ export const CameraOverlayInfo: React.FC<CameraOverlayInfoProps> = ({ className 
         
         <div className="border-t border-blue-200 dark:border-blue-700 pt-3">
           <p className="text-xs text-blue-600 dark:text-blue-400 font-medium">
-            💡 The camera feed now shows the same 10-spot layout as the Enhanced Parking Grid
+            The camera feed now shows the same 10-spot layout as the Enhanced Parking Grid
           </p>
         </div>
 

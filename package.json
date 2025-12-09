@@ -45,6 +45,7 @@
     "date-fns": "^4.1.0",
     "esbuild": "^0.25.1",
     "framer-motion": "^12.23.12",
+    "jspdf": "^3.0.4",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.294.0",
     "mapbox-gl": "^3.17.0",

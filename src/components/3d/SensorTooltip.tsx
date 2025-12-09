@@ -110,14 +110,14 @@ export class SensorTooltip {
             </div>
           </div>
           <div style="font-size: 11px; color: rgba(107, 114, 128, 1); margin-top: 8px;">
-            📅 ${sensor.lastReading.timestamp}
+            ${sensor.lastReading.timestamp}
           </div>
         </div>
       ` : `
         <!-- No Data Available -->
         <div style="background: rgba(107, 114, 128, 0.1); padding: 16px; border-radius: 12px; margin-bottom: 16px; text-align: center; border: 1px solid rgba(107, 114, 128, 0.2);">
           <div style="font-size: 14px; color: rgba(156, 163, 175, 1);">
-            ⚠️ No data available
+            No data available
           </div>
         </div>
       `}
@@ -221,17 +221,17 @@ export class SensorTooltip {
   private getSensorTypeIcon(type: string): string {
     switch (type) {
       case 'air_quality':
-        return '💨';
+        return '';
       case 'temperature':
-        return '🌡️';
+        return '';
       case 'humidity':
-        return '💧';
+        return '';
       case 'noise':
-        return '🔊';
-      case 'multi_sensor':
-        return '📡';
+        return '';
+      case 'camera':
+        return '';
       default:
-        return '📊';
+        return '';
     }
   }
 

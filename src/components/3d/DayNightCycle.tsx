@@ -358,25 +358,25 @@ export class TimeControls {
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
           <button id="sunrise-btn" style="padding: 6px; background: rgba(251, 146, 60, 0.2); border: 1px solid rgba(251, 146, 60, 0.4); 
                   border-radius: 6px; color: rgb(251, 146, 60); cursor: pointer; font-size: 12px;">
-            🌅 Sunrise
+            Sunrise
           </button>
           <button id="noon-btn" style="padding: 6px; background: rgba(234, 179, 8, 0.2); border: 1px solid rgba(234, 179, 8, 0.4); 
                   border-radius: 6px; color: rgb(234, 179, 8); cursor: pointer; font-size: 12px;">
-            ☀️ Noon
+            Noon
           </button>
           <button id="sunset-btn" style="padding: 6px; background: rgba(239, 68, 68, 0.2); border: 1px solid rgba(239, 68, 68, 0.4); 
                   border-radius: 6px; color: rgb(239, 68, 68); cursor: pointer; font-size: 12px;">
-            🌇 Sunset
+            Sunset
           </button>
           <button id="night-btn" style="padding: 6px; background: rgba(99, 102, 241, 0.2); border: 1px solid rgba(99, 102, 241, 0.4); 
                   border-radius: 6px; color: rgb(99, 102, 241); cursor: pointer; font-size: 12px;">
-            🌙 Night
+            Night
           </button>
         </div>
         <button id="pause-btn" style="width: 100%; padding: 8px; background: rgba(16, 185, 129, 0.2); 
                 border: 1px solid rgba(16, 185, 129, 0.4); border-radius: 6px; color: rgb(16, 185, 129); 
                 cursor: pointer; font-size: 12px; font-weight: 600;">
-          ⏸️ Pause
+          Pause
         </button>
       </div>
     `;

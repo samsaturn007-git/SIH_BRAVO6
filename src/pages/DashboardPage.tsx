@@ -739,7 +739,7 @@ export function DashboardPage() {
               </h1>
               <p className="text-sm sm:text-base lg:text-lg text-gray-600 dark:text-gray-300 font-medium">
                 <span className="inline-flex items-center gap-2">
-                  <span className="text-xl text-green-600 dark:text-green-400 animate-pulse">🌍</span>
+                  <span className="text-xl text-green-600 dark:text-green-400 animate-pulse"></span>
                   <span className="bg-gradient-to-r from-gray-700 to-gray-600 dark:from-gray-300 dark:to-gray-400 bg-clip-text text-transparent">
                     Environmental monitoring and analytics for {selectedCity || 'your city'}
                   </span>
@@ -1044,7 +1044,7 @@ export function DashboardPage() {
             ) : aqiError ? (
               <Card className="p-8">
                 <div className="flex flex-col items-center justify-center h-64 text-center">
-                  <div className="text-amber-500 mb-2">⚠️ {aqiError}</div>
+                  <div className="text-amber-500 mb-2">{aqiError}</div>
                   <div className="text-sm text-gray-500 mb-4">
                     Showing {activeTab === '24h' ? '24-hour' : activeTab} AQI data for {selectedCity}.
                   </div>

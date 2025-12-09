@@ -565,7 +565,7 @@ export function EnvironmentalHealthMap() {
             onClick={() => setViewState(prev => ({ ...prev, bearing: prev.bearing + 45 }))}
             className="w-12 h-12 bg-gradient-to-br from-slate-900/95 to-slate-800/95 backdrop-blur-xl border border-slate-700/50 rounded-xl flex items-center justify-center hover:from-green-500 hover:to-teal-500 transition-all duration-300 shadow-lg hover:shadow-green-500/30 group"
           >
-            <span className="text-xl group-hover:rotate-45 transition-transform duration-300">🧭</span>
+            <span className="text-xl group-hover:rotate-45 transition-transform duration-300"></span>
           </button>
         </div>
 

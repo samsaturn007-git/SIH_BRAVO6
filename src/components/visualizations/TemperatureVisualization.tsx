@@ -53,9 +53,9 @@ const TemperatureTooltip = ({ point }: any) => {
       </div>
       <div className="text-sm text-gray-600 dark:text-gray-300 mb-1">{category}</div>
       <div className="text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700 pt-2 mt-2">
-        {temp > 25 ? '🔥 Above comfortable range' : 
-         temp < 15 ? '❄️ Below comfortable range' : 
-         '✅ Comfortable temperature'}
+        {temp > 25 ? 'Above comfortable range' : 
+         temp < 15 ? 'Below comfortable range' : 
+         'Comfortable temperature'}
       </div>
     </div>
   );
@@ -76,9 +76,9 @@ const TemperatureBarTooltip = ({ data }: any) => {
       </div>
       <div className="text-sm text-gray-600 dark:text-gray-300 mb-1">{category}</div>
       <div className="text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-700 pt-2 mt-2">
-        {temp > 25 ? '🔥 Above comfortable range' : 
-         temp < 15 ? '❄️ Below comfortable range' : 
-         '✅ Comfortable temperature'}
+        {temp > 25 ? 'Above comfortable range' : 
+         temp < 15 ? 'Below comfortable range' : 
+         'Comfortable temperature'}
       </div>
     </div>
   );

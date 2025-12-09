@@ -1008,11 +1008,11 @@ export function CampusBlueprint2D() {
         <div className="absolute bottom-4 left-4 px-3 py-2 bg-gray-900/80 backdrop-blur-sm rounded-lg border border-gray-700/50">
           <div className="text-xs text-gray-400 font-mono space-y-1">
             <div className="text-gray-300 font-semibold mb-1">CONTROLS</div>
-            <div>🖱️ Click: Select sensor (opens modal)</div>
-            <div>🖱️ Drag: Pan view</div>
-            <div>⬆️ Shift+Drag: Rotate by cursor</div>
-            <div>🔄 Buttons: Preset angles</div>
-            <div>🔍 Zoom: Scale view</div>
+            <div>Click: Select sensor (opens modal)</div>
+            <div>Drag: Pan view</div>
+            <div>Shift+Drag: Rotate by cursor</div>
+            <div>Buttons: Preset angles</div>
+            <div>Zoom: Scale view</div>
           </div>
         </div>
       </Card>

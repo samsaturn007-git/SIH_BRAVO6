@@ -337,10 +337,10 @@ export function AlertsPage() {
             {showOnlyMapLocations && campusStats && (
               <div className="mt-2 flex flex-wrap gap-2 text-xs">
                 <span className="px-2 py-1 bg-blue-100 dark:bg-blue-900 rounded-full text-blue-800 dark:text-blue-200">
-                  📍 {campusStats.affectedSensors} / {campusStats.totalSensors} campus sensors with alerts
+                  {campusStats.affectedSensors} / {campusStats.totalSensors} campus sensors with alerts
                 </span>
                 <span className="px-2 py-1 bg-green-100 dark:bg-green-900 rounded-full text-green-800 dark:text-green-200">
-                  ✅ Filtered by map locations
+                  Filtered by map locations
                 </span>
               </div>
             )}
@@ -590,7 +590,7 @@ export function AlertsPage() {
                           </span>
                           {enrichedAlert.sensor && (
                             <span className="text-xs px-2 py-1 rounded-full bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
-                              📍 {enrichedAlert.sensor.name}
+                              {enrichedAlert.sensor.name}
                             </span>
                           )}
                         </div>

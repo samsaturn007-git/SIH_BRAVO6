@@ -151,11 +151,11 @@ export function EnhancedEnvironmentalMap() {
   };
 
   const mapStyleOptions = [
-    { id: 'dark', label: 'Dark', style: 'mapbox://styles/mapbox/dark-v11', icon: '🌙' },
-    { id: 'satellite', label: 'Satellite', style: 'mapbox://styles/mapbox/satellite-streets-v12', icon: '🛰️' },
-    { id: 'streets', label: 'Streets', style: 'mapbox://styles/mapbox/streets-v12', icon: '🗺️' },
-    { id: 'outdoors', label: 'Outdoors', style: 'mapbox://styles/mapbox/outdoors-v12', icon: '🏞️' },
-    { id: 'navigation', label: 'Navigation', style: 'mapbox://styles/mapbox/navigation-night-v1', icon: '🧭' },
+    { id: 'dark', label: 'Dark', style: 'mapbox://styles/mapbox/dark-v11', icon: '' },
+    { id: 'satellite', label: 'Satellite', style: 'mapbox://styles/mapbox/satellite-streets-v12', icon: '' },
+    { id: 'streets', label: 'Streets', style: 'mapbox://styles/mapbox/streets-v12', icon: '' },
+    { id: 'outdoors', label: 'Outdoors', style: 'mapbox://styles/mapbox/outdoors-v12', icon: '' },
+    { id: 'navigation', label: 'Navigation', style: 'mapbox://styles/mapbox/navigation-night-v1', icon: '' },
   ];
 
   const currentMapStyle = mapStyleOptions.find(s => s.id === mapStyle)?.style || mapStyleOptions[0].style;
@@ -648,7 +648,7 @@ export function EnhancedEnvironmentalMap() {
                     onClick={() => setSelectedSensor(null)}
                     className="text-slate-400 hover:text-white p-1 hover:bg-slate-800/50 rounded-lg transition-all"
                   >
-                    ✕
+                    X
                   </button>
                 </div>
                 <div className="space-y-3">

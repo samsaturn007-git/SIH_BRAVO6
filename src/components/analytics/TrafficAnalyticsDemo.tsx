@@ -187,7 +187,7 @@ export function TrafficAnalyticsDemo() {
                 <h4 className="font-medium mb-1">{feature.title}</h4>
                 <p className="text-sm text-gray-600 dark:text-gray-400">{feature.description}</p>
                 <Badge variant="default" className="mt-2 text-xs">
-                  ✓ Implemented
+                  Implemented
                 </Badge>
               </div>
             </div>

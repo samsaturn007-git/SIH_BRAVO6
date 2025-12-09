@@ -217,7 +217,7 @@ export const calculateAQIFromPM10 = (pm10: number): number => {
   return aqi;
 };
 
-// 🟡 Fetch real AQI from Google API
+// Fetch real AQI from Google API
 interface GoogleAirQualityResponse {
   currentConditions: {
     indexes: Array<{
@@ -488,7 +488,7 @@ export const fetchRealAQI = async (lat: number, lng: number): Promise<{
   }
 };
 
-// 🟡 Simulate historical hourly data for 24 hours
+// Simulate historical hourly data for 24 hours
 const generateHistoricalData = (timestamp: Date) => {
   const data = [];
   const baseAqi = Math.floor(Math.random() * 100) + 50;
@@ -779,7 +779,7 @@ const fetchRealHistoricalData = async (
   }
 };
 
-// 🟢 Main Function: Fetch All Environmental Data
+// Main Function: Fetch All Environmental Data
 export const fetchEnvironmentalData = async (city?: string): Promise<EnvironmentalData> => {
   const now = new Date();
 
@@ -788,7 +788,7 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
   const cityCoords = CITY_COORDINATES[cityKey] || CITY_COORDINATES['central-delhi'];
   const cityEnvData = getLocationBasedEnvironmentalData(cityKey, cityCoords.lat, cityCoords.lng);
 
-  // 🌐 Fetch real AQI data for the specific city
+  // Fetch real AQI data for the specific city
   let realAqi: number;
   let category: string;
   let pollutants: Record<string, number>;
@@ -809,7 +809,7 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
     dataSource = 'fallback';
   }
 
-  // 🌡️ Fetch real weather data (temperature, humidity, etc.)
+  // Fetch real weather data (temperature, humidity, etc.)
   let realWeatherData: {
     temperature: number;
     humidity: number;
@@ -832,13 +832,13 @@ export const fetchEnvironmentalData = async (city?: string): Promise<Environment
     };
   }
 
-  // 🔁 Fetch real historical data for all time ranges
+  // Fetch real historical data for all time ranges
   const timeRangeData = await fetchRealHistoricalData(cityCoords.lat, cityCoords.lng, 'daily');
 
   // Generate historical data for ML prediction (using daily data)
   const historicalData = generateHistoricalData(now);
 
-  // 🧠 AQI prediction using ML
+  // AQI prediction using ML
   await initializeAQIPredictor(historicalData.map(d => d.aqi));
   const recentAqiValues = historicalData.slice(0, 6).map(d => d.aqi).reverse();
   const prediction = await predictAQI(recentAqiValues);

@@ -193,7 +193,7 @@ export async function startSimulationAlerts() {
   }
 
   try {
-    console.log('🚀 Starting n8n simulation alert generation...');
+    console.log('Starting n8n simulation alert generation...');
     
     const response = await fetch(N8N_SIMULATION_WEBHOOK_URL, {
       method: 'POST',
@@ -210,10 +210,10 @@ export async function startSimulationAlerts() {
     }
 
     const data = await response.json();
-    console.log('✅ n8n simulation alerts started:', data);
+    console.log('n8n simulation alerts started:', data);
     return { success: true, data, configured: true };
   } catch (error: any) {
-    console.error('❌ Failed to start n8n simulation alerts:', error);
+    console.error('Failed to start n8n simulation alerts:', error);
     return { success: false, error: error.message, configured: true };
   }
 }
@@ -228,7 +228,7 @@ export async function stopSimulationAlerts() {
   }
 
   try {
-    console.log('🛑 Stopping n8n simulation alert generation...');
+    console.log('Stopping n8n simulation alert generation...');
     
     const response = await fetch(N8N_SIMULATION_WEBHOOK_URL, {
       method: 'POST',
@@ -245,10 +245,10 @@ export async function stopSimulationAlerts() {
     }
 
     const data = await response.json();
-    console.log('✅ n8n simulation alerts stopped:', data);
+    console.log('n8n simulation alerts stopped:', data);
     return { success: true, data, configured: true };
   } catch (error: any) {
-    console.error('❌ Failed to stop n8n simulation alerts:', error);
+    console.error('Failed to stop n8n simulation alerts:', error);
     return { success: false, error: error.message, configured: true };
   }
 }
