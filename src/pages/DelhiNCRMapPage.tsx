@@ -1,64 +1,13 @@
 import React, { useState, useEffect } from 'react';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { motion, AnimatePresence } from 'framer-motion';
-import {
-  MapPin,
-  Radio,
-  TrendingUp,
-  TrendingDown,
-  Minus,
-  Wind,
-  Thermometer,
-  Droplets,
-  Activity,
-  Search,
-  Filter,
-  Download,
-  Clock,
-  Layers,
-  Navigation,
-  CheckCircle,
-  XCircle,
-  X
-} from 'lucide-react';
-import { CPCB_DATA_CENTERS } from '@/data/cpcbDataCenters';
 import {
   fetchAllDataCenters,
-  fetchHistoricalData,
-  getPollutionSeverity,
   DataCenterReading,
-  HistoricalData
 } from '@/services/cpcbPollution';
 import { MapboxPollutionMap } from '@/components/analytics/MapboxPollutionMap';
-
-// Pollutant options
-const POLLUTANTS = [
-  { id: 'pm25', name: 'PM2.5', unit: 'μg/m³', color: '#FF6B6B' },
-  { id: 'pm10', name: 'PM10', unit: 'μg/m³', color: '#FFA500' },
-  { id: 'no2', name: 'NO₂', unit: 'ppb', color: '#4ECDC4' },
-  { id: 'so2', name: 'SO₂', unit: 'ppb', color: '#FFE66D' },
-  { id: 'o3', name: 'O₃', unit: 'ppb', color: '#A8E6CF' },
-  { id: 'co', name: 'CO', unit: 'ppm', color: '#95E1D3' }
-];
-
-const TIME_RANGES = [
-  { id: 'live', name: 'Live', hours: 0 },
-  { id: '1h', name: '1 Hour', hours: 1 },
-  { id: '6h', name: '6 Hours', hours: 6 },
-  { id: '24h', name: '24 Hours', hours: 24 }
-];
 
 export default function DelhiNCRMapPage() {
   const [dataReadings, setDataReadings] = useState<DataCenterReading[]>([]);
   const [selectedCenter, setSelectedCenter] = useState<DataCenterReading | null>(null);
-  const [historicalData, setHistoricalData] = useState<HistoricalData[]>([]);
-  const [selectedPollutant, setSelectedPollutant] = useState('pm25');
-  const [selectedTimeRange, setSelectedTimeRange] = useState('live');
-  const [showHeatmap, setShowHeatmap] = useState(true);
-  const [showBufferRings, setShowBufferRings] = useState(true);
-  const [searchQuery, setSearchQuery] = useState('');
   const [isLoading, setIsLoading] = useState(true);
 
   // Fetch data
@@ -80,25 +29,28 @@ export default function DelhiNCRMapPage() {
     return () => clearInterval(interval);
   }, []);
 
-  // Load historical data
-  useEffect(() => {
-    if (selectedCenter && selectedTimeRange !== 'live') {
-      const range = TIME_RANGES.find(r => r.id === selectedTimeRange);
-      if (range) {
-        fetchHistoricalData(selectedCenter.center.id, range.hours).then(setHistoricalData);
-      }
-    }
-  }, [selectedCenter, selectedTimeRange]);
-
-  const filteredReadings = dataReadings.filter(r =>
-    r.center.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    r.center.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    r.center.district.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-slate-950 flex items-center justify-center">
+        <div className="text-center">
+          <div className="w-16 h-16 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-white font-medium text-lg">Loading CPCB data...</p>
+          <p className="text-gray-400 text-sm mt-2">Fetching real-time pollution data</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Animated Background */}
+    <div className="w-full h-full">
+      <MapboxPollutionMap
+        dataReadings={dataReadings}
+        selectedCenter={selectedCenter}
+        onCenterSelect={setSelectedCenter}
+      />
+    </div>
+  );
+}
       <div className="fixed inset-0 bg-gradient-to-br from-slate-950 via-blue-950/20 to-slate-900">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(59,130,246,0.1),transparent_50%)]"></div>
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_60%,rgba(168,85,247,0.08),transparent_50%)]"></div>

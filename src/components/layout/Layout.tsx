@@ -61,7 +61,7 @@ export function Layout({ children }: LayoutProps) {
             onToggleSidebar={handleToggleSidebar}
           />
           <main 
-            className="flex-1 layout-container overflow-y-auto"
+            className={`flex-1 layout-container transition-all duration-300 ${isMapView ? 'overflow-hidden' : 'overflow-y-auto'}`}
             style={{
               marginLeft: getMainMargin(),
               paddingTop: '64px',
@@ -69,7 +69,7 @@ export function Layout({ children }: LayoutProps) {
             }}
           >
             {isMapView ? (
-              <div className="w-full h-full relative">
+              <div className="w-full h-full relative overflow-hidden">
                 {children}
               </div>
             ) : (

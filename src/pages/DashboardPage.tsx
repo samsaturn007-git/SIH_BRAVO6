@@ -832,7 +832,7 @@ export function DashboardPage() {
                   <div className="space-y-3">
                     <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">PM2.5</h3>
                     <div className="text-3xl font-bold text-red-600 dark:text-red-400">
-                      {selectedCityCpcbData.pollutants.pm25}
+                      {selectedCityCpcbData.pollutants.pm25.toFixed(1)}
                     </div>
                     <p className="text-xs text-gray-600 dark:text-gray-400">
                       μg/m³
@@ -844,7 +844,7 @@ export function DashboardPage() {
                   <div className="space-y-3">
                     <h3 className="text-sm font-semibold text-gray-700 dark:text-gray-300">PM10</h3>
                     <div className="text-3xl font-bold text-orange-600 dark:text-orange-400">
-                      {selectedCityCpcbData.pollutants.pm10}
+                      {selectedCityCpcbData.pollutants.pm10.toFixed(1)}
                     </div>
                     <p className="text-xs text-gray-600 dark:text-gray-400">
                       μg/m³

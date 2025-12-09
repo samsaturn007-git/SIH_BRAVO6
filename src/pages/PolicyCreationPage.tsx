@@ -11,9 +11,10 @@ import {
   InteractiveScenario,
   ComparisonData,
   RealTimeVisualization,
+  DataLineage,
   getSimulationFactors,
   simulateFactorChanges,
-  generatePolicy,
+  generatePolicyWithValidation,
   getInteractiveScenarios,
   simulateTimeProgression,
   generateComparativeAnalysis,
@@ -21,6 +22,10 @@ import {
   predictSeasonalVariation
 } from '@/services/policySimulation';
 import { savePolicy } from '@/services/policyStorage';
+import { DataValidationPanel } from '@/components/policy/DataValidationPanel';
+import { InterventionMappingVisual } from '@/components/policy/InterventionMappingVisual';
+import { CorrelationEvidencePanel } from '@/components/policy/CorrelationEvidencePanel';
+import { EvidenceChainViewer } from '@/components/policy/EvidenceChainViewer';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -69,6 +74,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
   const [factorChanges, setFactorChanges] = useState<FactorChange[]>([]);
   const [simulationResult, setSimulationResult] = useState<SimulationResult | null>(null);
   const [generatedPolicy, setGeneratedPolicy] = useState<GeneratedPolicy | null>(null);
+  const [dataLineage, setDataLineage] = useState<DataLineage | null>(null);
   const [activeStep, setActiveStep] = useState<'configure' | 'simulate' | 'policy'>('configure');
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'pollutant' | 'source' | 'weather' | 'intervention'>('all');
   
@@ -203,6 +209,10 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     const result = simulateFactorChanges(stationData, changedFactors);
     setSimulationResult(result);
     
+    // Generate validation and data lineage
+    const policyWithValidation = generatePolicyWithValidation(stationData, changedFactors, result);
+    setDataLineage(policyWithValidation.dataLineage);
+    
     // Generate comparison data
     const comparison = generateComparativeAnalysis(stationData, scenarios);
     setComparisonData(comparison);
@@ -247,8 +257,11 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     if (!stationData || !simulationResult) return;
     
     const changedFactors = factorChanges.filter(fc => fc.changePercentage !== 0);
-    const policy = generatePolicy(stationData, changedFactors, simulationResult);
-    setGeneratedPolicy(policy);
+    
+    // Generate policy with full validation
+    const policyWithValidation = generatePolicyWithValidation(stationData, changedFactors, simulationResult);
+    setGeneratedPolicy(policyWithValidation);
+    setDataLineage(policyWithValidation.dataLineage);
     setActiveStep('policy');
   };
 
@@ -264,6 +277,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     );
     setSimulationResult(null);
     setGeneratedPolicy(null);
+    setDataLineage(null);
     setActiveStep('configure');
   };
 
@@ -360,11 +374,11 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="bg-black/20 rounded px-2 py-1">
                           <span className="text-gray-400">PM2.5:</span>
-                          <span className="text-white font-semibold ml-1">{station.pollutants.pm25}</span>
+                          <span className="text-white font-semibold ml-1">{station.pollutants.pm25.toFixed(1)}</span>
                         </div>
                         <div className="bg-black/20 rounded px-2 py-1">
                           <span className="text-gray-400">PM10:</span>
-                          <span className="text-white font-semibold ml-1">{station.pollutants.pm10}</span>
+                          <span className="text-white font-semibold ml-1">{station.pollutants.pm10.toFixed(1)}</span>
                         </div>
                       </div>
                       
@@ -456,15 +470,15 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
             </div>
             <div className="text-center border-l border-gray-700">
               <div className="text-sm text-gray-400 mb-1">PM2.5</div>
-              <div className="text-2xl font-black text-orange-400">{stationData.pollutants.pm25}</div>
+              <div className="text-2xl font-black text-orange-400">{stationData.pollutants.pm25.toFixed(1)}</div>
             </div>
             <div className="text-center border-l border-gray-700">
               <div className="text-sm text-gray-400 mb-1">PM10</div>
-              <div className="text-2xl font-black text-yellow-400">{stationData.pollutants.pm10}</div>
+              <div className="text-2xl font-black text-yellow-400">{stationData.pollutants.pm10.toFixed(1)}</div>
             </div>
             <div className="text-center border-l border-gray-700">
               <div className="text-sm text-gray-400 mb-1">NO₂</div>
-              <div className="text-2xl font-black text-blue-400">{stationData.pollutants.no2}</div>
+              <div className="text-2xl font-black text-blue-400">{stationData.pollutants.no2.toFixed(1)}</div>
             </div>
             <div className="text-center border-l border-gray-700">
               <div className="text-sm text-gray-400 mb-1">Location</div>
@@ -830,7 +844,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                 <div className="text-sm text-blue-200">Target AQI</div>
                 <div className={`text-sm mt-2 font-semibold flex items-center gap-1 ${getChangeColor(simulationResult.aqiChange)}`}>
                   {getChangeIcon(simulationResult.aqiChange)}
-                  {simulationResult.aqiChange > 0 ? '+' : ''}{simulationResult.aqiChange} ({simulationResult.aqiChangePercentage}%)
+                  {simulationResult.aqiChange > 0 ? '+' : ''}{simulationResult.aqiChange} ({simulationResult.aqiChangePercentage.toFixed(1)}%)
                 </div>
               </Card>
 
@@ -887,7 +901,7 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                       <h3 className="font-bold text-white">{pollutant.pollutant}</h3>
                       <div className={`flex items-center gap-1 text-sm font-semibold ${getChangeColor(pollutant.change)}`}>
                         {getChangeIcon(pollutant.change)}
-                        {pollutant.changePercentage > 0 ? '+' : ''}{pollutant.changePercentage}%
+                        {pollutant.changePercentage > 0 ? '+' : ''}{pollutant.changePercentage.toFixed(1)}%
                       </div>
                     </div>
                     <div className="space-y-2 text-sm">
@@ -1015,8 +1029,8 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                         <div className="text-2xl font-bold text-white mb-1">{data.aqi}</div>
                         <div className="text-xs text-gray-400">AQI</div>
                         <div className="mt-2 pt-2 border-t border-gray-700 space-y-1">
-                          <div className="text-xs text-gray-400">PM2.5: <span className="text-orange-400">{data.pm25}</span></div>
-                          <div className="text-xs text-gray-400">PM10: <span className="text-yellow-400">{data.pm10}</span></div>
+                          <div className="text-xs text-gray-400">PM2.5: <span className="text-orange-400">{data.pm25.toFixed(1)}</span></div>
+                          <div className="text-xs text-gray-400">PM10: <span className="text-yellow-400">{data.pm10.toFixed(1)}</span></div>
                         </div>
                       </div>
                     ))}
@@ -1179,6 +1193,50 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                 </motion.div>
               )}
             </Card>
+
+            {/* DATA VALIDATION & TRACEABILITY PANELS */}
+            {dataLineage && (
+              <>
+                {/* Data Validation Panel */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                >
+                  <DataValidationPanel dataLineage={dataLineage} />
+                </motion.div>
+
+                {/* Intervention Mapping Visual */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.4 }}
+                >
+                  <InterventionMappingVisual interventionMappings={dataLineage.interventionMapping} />
+                </motion.div>
+
+                {/* Correlation Evidence Panel */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.5 }}
+                >
+                  <CorrelationEvidencePanel 
+                    factorChanges={factorChanges.filter(fc => fc.changePercentage !== 0)} 
+                    simulationResult={simulationResult}
+                  />
+                </motion.div>
+
+                {/* Evidence Chain Viewer */}
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                >
+                  <EvidenceChainViewer evidenceChain={dataLineage.evidenceChain} />
+                </motion.div>
+              </>
+            )}
 
             {/* Action Buttons */}
             <div className="flex items-center gap-4 justify-center">

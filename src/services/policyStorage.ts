@@ -1,4 +1,4 @@
-import { GeneratedPolicy } from './policySimulation';
+import { GeneratedPolicy, GeneratedPolicyWithValidation, DataLineage } from './policySimulation';
 
 const STORAGE_KEY = 'saved_policies';
 const BACKUP_KEY = 'policies_backup';
@@ -9,6 +9,8 @@ export interface SavedPolicyMetadata extends GeneratedPolicy {
   lastModifiedAt: Date;
   author: string;
   tags: string[];
+  dataLineage?: DataLineage; // Optional for backward compatibility
+  validationScore?: number;   // Quick access to validation score
 }
 
 // Create automatic backup
@@ -62,20 +64,27 @@ export function getSavedPolicies(): SavedPolicyMetadata[] {
   }
 }
 
-// Save a new policy
+// Save a new policy (accepts both regular and validated policies)
 export function savePolicy(
-  policy: GeneratedPolicy,
+  policy: GeneratedPolicy | GeneratedPolicyWithValidation,
   status: 'draft' | 'active' = 'draft',
   author: string = 'Current User'
 ): SavedPolicyMetadata {
   const policies = getSavedPolicies();
+  
+  // Check if policy has validation data
+  const hasValidation = 'dataLineage' in policy;
   
   const savedPolicy: SavedPolicyMetadata = {
     ...policy,
     status,
     lastModifiedAt: new Date(),
     author,
-    tags: generateTags(policy)
+    tags: generateTags(policy),
+    ...(hasValidation && {
+      dataLineage: (policy as GeneratedPolicyWithValidation).dataLineage,
+      validationScore: (policy as GeneratedPolicyWithValidation).dataLineage.overallValidationScore
+    })
   };
   
   if (status === 'active') {

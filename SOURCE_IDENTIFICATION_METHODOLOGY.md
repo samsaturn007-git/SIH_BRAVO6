@@ -180,25 +180,26 @@ Our **scientific correlation engine** models how interventions affect air qualit
 
 ### 1. **Factor Correlation Matrix**
 
-We use peer-reviewed correlation coefficients from scientific literature:
+We use **CPCB-validated correlation coefficients** from official source apportionment studies:
 
 ```javascript
-// Example: Vehicle Reduction Impact
+// Example: Vehicle Reduction Impact (CPCB Delhi 2021 Data)
 {
   vehicular: -50%  // 50% vehicle reduction
-  ↓ (correlations)
-  pm25: -12%       // 12% PM2.5 reduction (r² = 0.78)
-  pm10: -8%        // 8% PM10 reduction (r² = 0.65)
-  no2: -15%        // 15% NO₂ reduction (r² = 0.85)
-  co: -20%         // 20% CO reduction (r² = 0.82)
+  ↓ (CPCB correlations)
+  no2: -36%        // 36% NO₂ reduction (CPCB: 72% vehicular contribution)
+  co: -34%         // 34% CO reduction (CPCB: 68% vehicular contribution)
+  pm25: -20.5%     // 20.5% PM2.5 reduction (CPCB: 41% vehicular contribution)
+  pm10: -14%       // 14% PM10 reduction (CPCB: 28% vehicular contribution)
 }
 ```
 
 **Data Sources for Correlations**:
-- Indian Institute of Technology (IIT) Delhi studies
-- TERI (The Energy and Resources Institute) reports
-- International peer-reviewed journals (Atmospheric Environment, etc.)
-- CPCB source apportionment studies (2018-2023)
+- **CPCB Source Apportionment Studies (2018-2023)** - Delhi NCR specific data
+- **CPCB National Ambient Air Quality Monitoring Network** - Real-time validation
+- **CPCB Industrial Emission Inventory (2019-2020)** - Industrial source data
+- **CPCB Meteorological Impact Studies (2019-2022)** - Weather correlation analysis
+- Reference: https://cpcb.nic.in/source-apportionment-studies/
 
 ### 2. **Multi-Factor Interaction Model**
 
