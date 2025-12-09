@@ -42,7 +42,7 @@ export default function DelhiNCRMapPage() {
   }
 
   return (
-    <div className="w-full h-full">
+    <div className="h-screen w-full overflow-hidden">
       <MapboxPollutionMap
         dataReadings={dataReadings}
         selectedCenter={selectedCenter}

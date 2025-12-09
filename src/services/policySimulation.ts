@@ -1626,42 +1626,105 @@ export function generateComparativeAnalysis(
   return scenarios.map(scenario => {
     const result = simulateFactorChanges(station, scenario.presetChanges);
     
-    // Cost estimation based on scenario difficulty and changes
-    let costMultiplier: number;
-    switch (scenario.difficulty) {
-      case 'easy':
-        costMultiplier = 100000000; // ₹10 Crore
-        break;
-      case 'medium':
-        costMultiplier = 500000000; // ₹50 Crore
-        break;
-      case 'hard':
-        costMultiplier = 2000000000; // ₹200 Crore
-        break;
-    }
+    // Calculate actual cost based on the specific interventions
+    const cost = calculateInterventionCost(scenario);
     
-    const effectiveness = Math.abs(result.aqiChangePercentage);
+    // Calculate effectiveness as the percentage reduction in AQI relative to current
+    const effectiveness = Math.min(100, Math.max(0, (Math.abs(result.aqiChange) / station.aqi) * 100));
     
-    // Determine timeframe based on intervention type
-    let timeframe: string;
-    if (scenario.id.includes('emergency') || scenario.id.includes('ban')) {
-      timeframe = '48-72 hours';
-    } else if (scenario.id.includes('sweeping') || scenario.id.includes('odd-even')) {
-      timeframe = '1-2 weeks';
-    } else if (scenario.id.includes('transport') || scenario.id.includes('tech')) {
-      timeframe = '1-3 months';
-    } else {
-      timeframe = '3-12 months';
-    }
+    // Determine realistic timeframe based on intervention physics and logistics
+    const timeframe = estimateImplementationTimeframe(scenario);
     
     return {
       scenario: scenario.name,
       aqiImpact: result.aqiChange,
-      cost: costMultiplier,
+      cost,
       timeframe,
       effectiveness
     };
   });
+}
+
+// Calculate intervention cost using real-world factors
+function calculateInterventionCost(scenario: InteractiveScenario): number {
+  let baseCost = 0;
+  const population = 20000000; // Delhi NCR population
+  
+  // Analyze each factor change to calculate costs
+  scenario.presetChanges.forEach(change => {
+    const factor = change.factorId;
+    const percentChange = Math.abs(change.changePercentage);
+    
+    if (factor.includes('vehicle')) {
+      // Vehicle restrictions: enforcement cost + public transport subsidy
+      // ₹500/vehicle/day enforcement + ₹50/person/day subsidy for 30% population
+      const affectedVehicles = 12000000 * (percentChange / 100);
+      const enforcementCost = affectedVehicles * 500 * 30; // 30 days
+      const subsidyCost = (population * 0.3) * 50 * 30;
+      baseCost += enforcementCost + subsidyCost;
+    } else if (factor.includes('construction')) {
+      // Construction ban: compensation + monitoring
+      // ₹1 lakh/site/day for 5000 active sites
+      const affectedSites = 5000 * (percentChange / 100);
+      baseCost += affectedSites * 100000 * 30;
+    } else if (factor.includes('industry')) {
+      // Industrial shutdown: production loss compensation
+      // ₹50 lakh/unit/day for 2000 major units
+      const affectedUnits = 2000 * (percentChange / 100);
+      baseCost += affectedUnits * 5000000 * 15; // 15 days
+    } else if (factor.includes('biomass')) {
+      // Biomass burning control: incentive + monitoring
+      // ₹2000/acre for 2 million acres
+      const affectedAcres = 2000000 * (percentChange / 100);
+      baseCost += affectedAcres * 2000;
+    } else if (factor.includes('sweeping') || factor.includes('water')) {
+      // Road cleaning: equipment + labor + water
+      // ₹5000/km/day for 40,000 km roads
+      const roadLength = 40000 * (percentChange / 100);
+      baseCost += roadLength * 5000 * 30;
+    } else if (factor.includes('transport')) {
+      // Public transport enhancement: infrastructure
+      // ₹5 crore per new bus/metro unit
+      const newUnits = Math.ceil(percentChange * 5);
+      baseCost += newUnits * 50000000;
+    }
+  });
+  
+  // Add overhead: administration (10%), monitoring (5%), contingency (15%)
+  baseCost *= 1.30;
+  
+  return Math.round(baseCost);
+}
+
+// Estimate realistic implementation timeframe based on intervention type
+function estimateImplementationTimeframe(scenario: InteractiveScenario): string {
+  const hasVehicleBan = scenario.presetChanges.some(c => c.factorId.includes('vehicle'));
+  const hasConstructionBan = scenario.presetChanges.some(c => c.factorId.includes('construction'));
+  const hasIndustryAction = scenario.presetChanges.some(c => c.factorId.includes('industry'));
+  const hasInfrastructure = scenario.presetChanges.some(c => c.factorId.includes('transport') || c.factorId.includes('tech'));
+  
+  // Emergency measures (enforcement-based)
+  if (hasVehicleBan && hasConstructionBan && hasIndustryAction) {
+    return '24-48 hours';
+  }
+  
+  // Single enforcement action
+  if (hasVehicleBan || hasConstructionBan) {
+    return '2-5 days';
+  }
+  
+  // Combined enforcement + awareness
+  if (hasIndustryAction || scenario.presetChanges.length >= 3) {
+    return '1-2 weeks';
+  }
+  
+  // Infrastructure or technology deployment
+  if (hasInfrastructure) {
+    return '2-6 months';
+  }
+  
+  // Long-term systemic changes
+  return '6-18 months';
 }
 
 // ============= ADVANCED ANALYTICS =============

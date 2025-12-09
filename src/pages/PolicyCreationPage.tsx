@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { DataCenterReading, fetchAllDataCenters } from '@/services/cpcbPollution';
@@ -9,27 +9,19 @@ import {
   SimulationResult,
   GeneratedPolicy,
   InteractiveScenario,
-  ComparisonData,
   RealTimeVisualization,
-  DataLineage,
   getSimulationFactors,
   simulateFactorChanges,
   generatePolicyWithValidation,
   getInteractiveScenarios,
   simulateTimeProgression,
-  generateComparativeAnalysis,
-  calculateCostBenefitRatio,
   predictSeasonalVariation
 } from '@/services/policySimulation';
+import { generatePolicyWithGemini } from '@/services/gemini';
 import { savePolicy } from '@/services/policyStorage';
-import { DataValidationPanel } from '@/components/policy/DataValidationPanel';
-import { InterventionMappingVisual } from '@/components/policy/InterventionMappingVisual';
-import { CorrelationEvidencePanel } from '@/components/policy/CorrelationEvidencePanel';
-import { EvidenceChainViewer } from '@/components/policy/EvidenceChainViewer';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Slider } from '@/components/ui/slider';
 import {
   ArrowLeft,
   Play,
@@ -44,8 +36,6 @@ import {
   Activity,
   Zap,
   Target,
-  Users,
-  IndianRupee,
   Clock,
   FileText,
   Shield,
@@ -54,7 +44,6 @@ import {
   Sparkles,
   Send,
   LineChart as LineChartIcon,
-  BarChart3,
   Calendar,
   Lightbulb
 } from 'lucide-react';
@@ -74,16 +63,13 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
   const [factorChanges, setFactorChanges] = useState<FactorChange[]>([]);
   const [simulationResult, setSimulationResult] = useState<SimulationResult | null>(null);
   const [generatedPolicy, setGeneratedPolicy] = useState<GeneratedPolicy | null>(null);
-  const [dataLineage, setDataLineage] = useState<DataLineage | null>(null);
   const [activeStep, setActiveStep] = useState<'configure' | 'simulate' | 'policy'>('configure');
   const [selectedCategory, setSelectedCategory] = useState<'all' | 'pollutant' | 'source' | 'weather' | 'intervention'>('all');
   
   // New interactive features state
-  const [showScenarios, setShowScenarios] = useState(false);
+  const [showScenarios, setShowScenarios] = useState(true);
   const [scenarios, setScenarios] = useState<InteractiveScenario[]>([]);
   const [selectedScenario, setSelectedScenario] = useState<InteractiveScenario | null>(null);
-  const [showComparison, setShowComparison] = useState(false);
-  const [comparisonData, setComparisonData] = useState<ComparisonData[]>([]);
   const [showTimeline, setShowTimeline] = useState(false);
   const [timelineData, setTimelineData] = useState<RealTimeVisualization[]>([]);
   const [showSeasonalAnalysis, setShowSeasonalAnalysis] = useState(false);
@@ -182,40 +168,12 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     );
   };
 
-  const filteredFactors = useMemo(() => {
-    if (selectedCategory === 'all') return factors;
-    return factors.filter(f => f.category === selectedCategory);
-  }, [factors, selectedCategory]);
-
-  const handleFactorChange = (factorId: string, newValue: number) => {
-    const factor = factors.find(f => f.id === factorId);
-    if (!factor) return;
-
-    const changePercentage = ((newValue - factor.currentValue) / factor.currentValue) * 100;
-    
-    setFactorChanges(prev => 
-      prev.map(fc => 
-        fc.factorId === factorId 
-          ? { ...fc, newValue, changePercentage } 
-          : fc
-      )
-    );
-  };
-
   const handleRunSimulation = () => {
     if (!stationData) return;
     
     const changedFactors = factorChanges.filter(fc => fc.changePercentage !== 0);
     const result = simulateFactorChanges(stationData, changedFactors);
     setSimulationResult(result);
-    
-    // Generate validation and data lineage
-    const policyWithValidation = generatePolicyWithValidation(stationData, changedFactors, result);
-    setDataLineage(policyWithValidation.dataLineage);
-    
-    // Generate comparison data
-    const comparison = generateComparativeAnalysis(stationData, scenarios);
-    setComparisonData(comparison);
     
     // Generate timeline projection
     const timeline = simulateTimeProgression(
@@ -253,16 +211,77 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     }, 500);
   };
 
-  const handleGeneratePolicy = () => {
+  const handleGeneratePolicy = async () => {
     if (!stationData || !simulationResult) return;
     
     const changedFactors = factorChanges.filter(fc => fc.changePercentage !== 0);
     
-    // Generate policy with full validation
-    const policyWithValidation = generatePolicyWithValidation(stationData, changedFactors, simulationResult);
-    setGeneratedPolicy(policyWithValidation);
-    setDataLineage(policyWithValidation.dataLineage);
-    setActiveStep('policy');
+    try {
+      // Prepare context for Gemini
+      const geminiContext = {
+        stationName: stationData.center.name,
+        currentAQI: stationData.aqi,
+        predictedAQI: simulationResult.predictedAQI,
+        aqiReduction: Math.abs(simulationResult.aqiChange),
+        pollutants: simulationResult.impactedPollutants.map(p => ({
+          name: p.pollutant,
+          current: typeof p.originalValue === 'number' ? p.originalValue : parseFloat(p.originalValue),
+          predicted: typeof p.predictedValue === 'number' ? p.predictedValue : parseFloat(p.predictedValue),
+          reduction: p.change
+        })),
+        interventions: changedFactors.map(fc => {
+          const factor = factors.find(f => f.id === fc.factorId);
+          return {
+            name: factor?.name || fc.factorId,
+            changePercentage: fc.changePercentage,
+            category: factor?.category || 'other'
+          };
+        }),
+        location: stationData.center.location || 'Delhi NCR',
+        affectedPopulation: simulationResult.healthImpact.affectedPopulation,
+        timeframe: '3-12 months'
+      };
+
+      // Generate policy content using Gemini AI
+      const geminiResponse = await generatePolicyWithGemini(geminiContext);
+      
+      console.log('Gemini Response:', geminiResponse);
+      console.log('Implementation Plan Phases:', geminiResponse.implementationPlan);
+      
+      // Create the full policy object with Gemini-generated content
+      const aiGeneratedPolicy: GeneratedPolicy = {
+        id: `POLICY-${Date.now()}`,
+        title: `Air Quality Improvement Policy - ${stationData.center.name}`,
+        station: stationData.center.name,
+        createdAt: new Date(),
+        currentSituation: {
+          aqi: stationData.aqi,
+          severity: stationData.aqi > 300 ? 'Severe' : stationData.aqi > 200 ? 'Poor' : stationData.aqi > 100 ? 'Moderate' : 'Good',
+          primaryPollutants: simulationResult.impactedPollutants.map(p => p.pollutant),
+          dominantSources: changedFactors.map(fc => factors.find(f => f.id === fc.factorId)?.name || fc.factorId)
+        },
+        simulationInputs: changedFactors,
+        simulationResults: simulationResult,
+        policyDescription: `Comprehensive air quality improvement strategy to reduce AQI from ${stationData.aqi} to ${simulationResult.predictedAQI}`,
+        policyObjective: geminiResponse.objective,
+        recommendations: geminiResponse.recommendations.map((rec: any, idx: number) => ({
+          id: `REC-${idx + 1}`,
+          ...rec
+        })),
+        implementationPlan: geminiResponse.implementationPlan,
+        monitoringFramework: [],
+        riskAssessment: geminiResponse.riskAssessment
+      };
+      
+      setGeneratedPolicy(aiGeneratedPolicy);
+      setActiveStep('policy');
+    } catch (error) {
+      console.error('Error generating policy with AI:', error);
+      // Fallback to original method if AI fails
+      const policyWithValidation = generatePolicyWithValidation(stationData, changedFactors, simulationResult);
+      setGeneratedPolicy(policyWithValidation);
+      setActiveStep('policy');
+    }
   };
 
   const handleReset = () => {
@@ -277,7 +296,6 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
     );
     setSimulationResult(null);
     setGeneratedPolicy(null);
-    setDataLineage(null);
     setActiveStep('configure');
   };
 
@@ -733,92 +751,22 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               )}
             </Card>
 
-            {/* Factor Sliders */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {filteredFactors.map(factor => {
-                const change = factorChanges.find(fc => fc.factorId === factor.id);
-                const currentValue = change?.newValue || factor.currentValue;
-                const changePercentage = change?.changePercentage || 0;
-
-                return (
-                  <motion.div
-                    key={factor.id}
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                  >
-                    <Card className="p-5 bg-gradient-to-br from-gray-800 to-gray-900 border-gray-700 hover:border-blue-500/50 transition-all">
-                      <div className="mb-4">
-                        <div className="flex items-center justify-between mb-2">
-                          <div>
-                            <h3 className="font-bold text-white">{factor.name}</h3>
-                            <p className="text-xs text-gray-400">{factor.description}</p>
-                          </div>
-                          <Badge
-                            className={`${
-                              factor.category === 'pollutant' ? 'bg-red-500/20 text-red-300' :
-                              factor.category === 'source' ? 'bg-orange-500/20 text-orange-300' :
-                              factor.category === 'weather' ? 'bg-blue-500/20 text-blue-300' :
-                              'bg-purple-500/20 text-purple-300'
-                            }`}
-                          >
-                            {factor.category}
-                          </Badge>
-                        </div>
-                        
-                        <div className="flex items-center justify-between mt-3">
-                          <div className="text-sm text-gray-400">
-                            Base: <span className="font-semibold text-gray-300">{factor.currentValue} {factor.unit}</span>
-                          </div>
-                          <div className={`text-sm font-bold flex items-center gap-1 ${getChangeColor(changePercentage)}`}>
-                            {getChangeIcon(changePercentage)}
-                            {changePercentage > 0 && '+'}
-                            {changePercentage.toFixed(1)}%
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between text-sm">
-                          <span className="text-gray-400">New Value:</span>
-                          <span className="font-bold text-white">{currentValue.toFixed(1)} {factor.unit}</span>
-                        </div>
-                        
-                        <Slider
-                          value={[currentValue]}
-                          onValueChange={([val]) => handleFactorChange(factor.id, val)}
-                          min={factor.minValue}
-                          max={factor.maxValue}
-                          step={(factor.maxValue - factor.minValue) / 100}
-                          className="py-3"
-                        />
-                        
-                        <div className="flex justify-between text-xs text-gray-500">
-                          <span>{factor.minValue} {factor.unit}</span>
-                          <span>{factor.maxValue} {factor.unit}</span>
-                        </div>
-                      </div>
-                    </Card>
-                  </motion.div>
-                );
-              })}
-            </div>
-
             {/* Action Buttons */}
-            <div className="flex items-center gap-4 justify-center">
+            <div className="flex items-center gap-4 justify-center mt-8">
               <Button
                 onClick={handleReset}
                 variant="outline"
-                className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                className="border-slate-600 hover:border-slate-500 text-slate-300 hover:text-white hover:bg-slate-700/50 transition-all px-6 py-3 font-semibold flex items-center gap-2 min-w-[160px] justify-center"
               >
-                <RotateCcw className="w-5 h-5 mr-2" />
+                <RotateCcw className="w-4 h-4" />
                 Reset All
               </Button>
               <Button
                 onClick={handleRunSimulation}
                 disabled={factorChanges.every(fc => fc.changePercentage === 0)}
-                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-bold px-8 py-6 text-lg shadow-lg"
+                className="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 disabled:from-gray-600 disabled:to-gray-700 disabled:cursor-not-allowed text-white font-bold px-8 py-3 shadow-lg hover:shadow-xl transition-all flex items-center gap-2 min-w-[200px] justify-center"
               >
-                <Play className="w-6 h-6 mr-2" />
+                <Play className="w-5 h-5" />
                 Run Simulation
               </Button>
             </div>
@@ -833,58 +781,6 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
             exit={{ opacity: 0, x: 20 }}
             className="space-y-6"
           >
-            {/* Simulation Results Overview */}
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <Card className="p-5 bg-gradient-to-br from-blue-900 to-blue-800 border-blue-600">
-                <div className="flex items-center justify-between mb-2">
-                  <Activity className="w-8 h-8 text-blue-300" />
-                  <Badge className="bg-blue-600 text-white">Predicted</Badge>
-                </div>
-                <div className="text-3xl font-black text-white mb-1">{simulationResult.predictedAQI}</div>
-                <div className="text-sm text-blue-200">Target AQI</div>
-                <div className={`text-sm mt-2 font-semibold flex items-center gap-1 ${getChangeColor(simulationResult.aqiChange)}`}>
-                  {getChangeIcon(simulationResult.aqiChange)}
-                  {simulationResult.aqiChange > 0 ? '+' : ''}{simulationResult.aqiChange} ({simulationResult.aqiChangePercentage.toFixed(1)}%)
-                </div>
-              </Card>
-
-              <Card className="p-5 bg-gradient-to-br from-purple-900 to-purple-800 border-purple-600">
-                <div className="flex items-center justify-between mb-2">
-                  <Users className="w-8 h-8 text-purple-300" />
-                  <Badge className="bg-purple-600 text-white">Health</Badge>
-                </div>
-                <div className="text-3xl font-black text-white mb-1">
-                  {(simulationResult.healthImpact.affectedPopulation / 1000000).toFixed(1)}M
-                </div>
-                <div className="text-sm text-purple-200">Affected Population</div>
-                <div className="text-xs mt-2 text-purple-300">{simulationResult.healthImpact.predictedRisk}</div>
-              </Card>
-
-              <Card className="p-5 bg-gradient-to-br from-red-900 to-red-800 border-red-600">
-                <div className="flex items-center justify-between mb-2">
-                  <IndianRupee className="w-8 h-8 text-red-300" />
-                  <Badge className="bg-red-600 text-white">Economic</Badge>
-                </div>
-                <div className="text-3xl font-black text-white mb-1">
-                  ₹{(simulationResult.economicImpact.totalCost / 10000000).toFixed(0)}Cr
-                </div>
-                <div className="text-sm text-red-200">Total Impact</div>
-                <div className="text-xs mt-2 text-red-300">Healthcare + Productivity</div>
-              </Card>
-
-              <Card className="p-5 bg-gradient-to-br from-green-900 to-green-800 border-green-600">
-                <div className="flex items-center justify-between mb-2">
-                  <Clock className="w-8 h-8 text-green-300" />
-                  <Badge className="bg-green-600 text-white">Timeline</Badge>
-                </div>
-                <div className="text-3xl font-black text-white mb-1">
-                  {simulationResult.timeToEffect.immediate.length + simulationResult.timeToEffect.shortTerm.length}
-                </div>
-                <div className="text-sm text-green-200">Quick Wins</div>
-                <div className="text-xs mt-2 text-green-300">Immediate + Short-term</div>
-              </Card>
-            </div>
-
             {/* Pollutant Impact */}
             <Card className="p-6 bg-gray-800/50 border-gray-700">
               <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
@@ -958,38 +854,6 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                 </div>
               </Card>
             )}
-
-            {/* Timeline */}
-            <Card className="p-6 bg-gray-800/50 border-gray-700">
-              <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <Clock className="w-6 h-6 text-blue-400" />
-                Implementation Timeline
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                {[
-                  { title: 'Immediate', items: simulationResult.timeToEffect.immediate, color: 'green' },
-                  { title: 'Short-term (1-7 days)', items: simulationResult.timeToEffect.shortTerm, color: 'blue' },
-                  { title: 'Medium-term (1-4 weeks)', items: simulationResult.timeToEffect.mediumTerm, color: 'yellow' },
-                  { title: 'Long-term (1+ months)', items: simulationResult.timeToEffect.longTerm, color: 'purple' }
-                ].map(phase => (
-                  <div key={phase.title} className="space-y-2">
-                    <h3 className={`font-bold text-${phase.color}-400 text-sm`}>{phase.title}</h3>
-                    <div className="space-y-2">
-                      {phase.items.length > 0 ? (
-                        phase.items.map((item, idx) => (
-                          <div key={idx} className="text-xs text-gray-300 flex items-start gap-2">
-                            <CheckCircle2 className={`w-3 h-3 text-${phase.color}-400 mt-0.5 flex-shrink-0`} />
-                            <span>{item}</span>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="text-xs text-gray-500 italic">No actions in this phase</div>
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
 
             {/* Real-Time Projection Timeline */}
             <Card className="p-6 bg-gradient-to-br from-indigo-900/30 to-purple-900/30 border-indigo-500/30">
@@ -1070,189 +934,21 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
               )}
             </Card>
 
-            {/* Comparative Scenario Analysis */}
-            <Card className="p-6 bg-gradient-to-br from-orange-900/30 to-red-900/30 border-orange-500/30">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-3">
-                  <BarChart3 className="w-6 h-6 text-orange-400" />
-                  <div>
-                    <h2 className="text-xl font-bold text-white">Comparative Policy Analysis</h2>
-                    <p className="text-sm text-gray-400">Compare your policy with proven interventions</p>
-                  </div>
-                </div>
-                <Button
-                  onClick={() => setShowComparison(!showComparison)}
-                  variant="outline"
-                  size="sm"
-                  className="border-orange-500 text-orange-300 hover:bg-orange-900/50"
-                >
-                  {showComparison ? 'Hide' : 'Show'} Comparison
-                </Button>
-              </div>
-
-              {showComparison && comparisonData.length > 0 && (
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: 'auto' }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="mt-4"
-                >
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                      <thead>
-                        <tr className="border-b border-gray-700">
-                          <th className="pb-3 text-sm font-bold text-gray-400">Policy Scenario</th>
-                          <th className="pb-3 text-sm font-bold text-gray-400 text-center">AQI Impact</th>
-                          <th className="pb-3 text-sm font-bold text-gray-400 text-center">Effectiveness</th>
-                          <th className="pb-3 text-sm font-bold text-gray-400 text-center">Cost Estimate</th>
-                          <th className="pb-3 text-sm font-bold text-gray-400 text-center">Timeframe</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {comparisonData
-                          .sort((a, b) => b.effectiveness - a.effectiveness)
-                          .map((data, idx) => (
-                            <tr
-                              key={idx}
-                              className={`border-b border-gray-800 ${
-                                Math.abs(data.aqiImpact) >= Math.abs(simulationResult.aqiChange) - 10 &&
-                                Math.abs(data.aqiImpact) <= Math.abs(simulationResult.aqiChange) + 10
-                                  ? 'bg-blue-900/20'
-                                  : ''
-                              }`}
-                            >
-                              <td className="py-3 text-sm text-white">{data.scenario}</td>
-                              <td className="py-3 text-center">
-                                <span className={`font-bold ${data.aqiImpact < 0 ? 'text-green-400' : 'text-red-400'}`}>
-                                  {data.aqiImpact > 0 ? '+' : ''}{data.aqiImpact}
-                                </span>
-                              </td>
-                              <td className="py-3 text-center">
-                                <div className="flex items-center justify-center gap-2">
-                                  <div className="w-16 bg-gray-700 rounded-full h-2">
-                                    <div
-                                      className="bg-green-500 h-2 rounded-full"
-                                      style={{ width: `${Math.min(data.effectiveness, 100)}%` }}
-                                    ></div>
-                                  </div>
-                                  <span className="text-xs text-gray-400">{data.effectiveness.toFixed(0)}%</span>
-                                </div>
-                              </td>
-                              <td className="py-3 text-sm text-center text-gray-300">
-                                ₹{(data.cost / 10000000).toFixed(0)}Cr
-                              </td>
-                              <td className="py-3 text-xs text-center text-gray-400">{data.timeframe}</td>
-                            </tr>
-                          ))}
-                      </tbody>
-                    </table>
-                  </div>
-
-                  {/* Cost-Benefit Analysis */}
-                  {(() => {
-                    const costBenefit = calculateCostBenefitRatio(
-                      simulationResult.economicImpact.totalCost,
-                      Math.abs(simulationResult.aqiChange),
-                      simulationResult.healthImpact.affectedPopulation
-                    );
-                    return (
-                      <div className="mt-6 p-4 bg-gradient-to-r from-green-900/30 to-emerald-900/30 rounded-lg border border-green-600">
-                        <h3 className="font-bold text-white mb-3 flex items-center gap-2">
-                          <IndianRupee className="w-5 h-5 text-green-400" />
-                          Cost-Benefit Analysis
-                        </h3>
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                          <div>
-                            <div className="text-xs text-gray-400 mb-1">Benefit-Cost Ratio</div>
-                            <div className="text-2xl font-bold text-white">{costBenefit.ratio.toFixed(2)}:1</div>
-                            <div className="text-xs text-green-400 mt-1">
-                              {costBenefit.ratio > 1 ? 'Economically viable' : 'Needs optimization'}
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-xs text-gray-400 mb-1">Healthcare Savings</div>
-                            <div className="text-xl font-bold text-white">₹{(costBenefit.healthcareSavings / 10000000).toFixed(0)}Cr</div>
-                            <div className="text-xs text-gray-400 mt-1">Annual estimate</div>
-                          </div>
-                          <div>
-                            <div className="text-xs text-gray-400 mb-1">Productivity Gains</div>
-                            <div className="text-xl font-bold text-white">₹{(costBenefit.productivityGains / 10000000).toFixed(0)}Cr</div>
-                            <div className="text-xs text-gray-400 mt-1">Economic boost</div>
-                          </div>
-                          <div>
-                            <div className="text-xs text-gray-400 mb-1">Return on Investment</div>
-                            <div className={`text-2xl font-bold ${costBenefit.roiPercentage > 0 ? 'text-green-400' : 'text-red-400'}`}>
-                              {costBenefit.roiPercentage > 0 ? '+' : ''}{costBenefit.roiPercentage.toFixed(1)}%
-                            </div>
-                            <div className="text-xs text-gray-400 mt-1">First year ROI</div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })()}
-                </motion.div>
-              )}
-            </Card>
-
-            {/* DATA VALIDATION & TRACEABILITY PANELS */}
-            {dataLineage && (
-              <>
-                {/* Data Validation Panel */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.3 }}
-                >
-                  <DataValidationPanel dataLineage={dataLineage} />
-                </motion.div>
-
-                {/* Intervention Mapping Visual */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.4 }}
-                >
-                  <InterventionMappingVisual interventionMappings={dataLineage.interventionMapping} />
-                </motion.div>
-
-                {/* Correlation Evidence Panel */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.5 }}
-                >
-                  <CorrelationEvidencePanel 
-                    factorChanges={factorChanges.filter(fc => fc.changePercentage !== 0)} 
-                    simulationResult={simulationResult}
-                  />
-                </motion.div>
-
-                {/* Evidence Chain Viewer */}
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                >
-                  <EvidenceChainViewer evidenceChain={dataLineage.evidenceChain} />
-                </motion.div>
-              </>
-            )}
-
             {/* Action Buttons */}
-            <div className="flex items-center gap-4 justify-center">
+            <div className="flex items-center gap-4 justify-center mt-8">
               <Button
                 onClick={() => setActiveStep('configure')}
                 variant="outline"
-                className="border-gray-600 text-gray-300 hover:bg-gray-700"
+                className="border-slate-600 hover:border-slate-500 text-slate-300 hover:text-white hover:bg-slate-700/50 transition-all px-6 py-3 font-semibold flex items-center gap-2 min-w-[180px] justify-center"
               >
-                <ArrowLeft className="w-5 h-5 mr-2" />
+                <ArrowLeft className="w-4 h-4" />
                 Modify Factors
               </Button>
               <Button
                 onClick={handleGeneratePolicy}
-                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold px-8 py-6 text-lg shadow-lg"
+                className="bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white font-bold px-8 py-3 shadow-lg hover:shadow-xl transition-all flex items-center gap-2 min-w-[240px] justify-center"
               >
-                <FileText className="w-6 h-6 mr-2" />
+                <FileText className="w-5 h-5" />
                 Generate Policy Document
               </Button>
             </div>
@@ -1345,16 +1041,6 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                         <div className="text-blue-300">{rec.timeframe}</div>
                       </div>
                       <div>
-                        <div className="text-gray-400 mb-1 font-semibold">Implementation Cost:</div>
-                        <div className={`font-semibold ${
-                          rec.implementationCost === 'high' ? 'text-red-300' :
-                          rec.implementationCost === 'medium' ? 'text-yellow-300' :
-                          'text-green-300'
-                        }`}>
-                          {rec.implementationCost.toUpperCase()}
-                        </div>
-                      </div>
-                      <div>
                         <div className="text-gray-400 mb-1 font-semibold">Stakeholders:</div>
                         <div className="text-gray-300">{rec.stakeholders.join(', ')}</div>
                       </div>
@@ -1381,62 +1067,41 @@ export function PolicyCreationPage({ onBack }: PolicyCreationPageProps) {
                 <Clock className="w-6 h-6 text-green-400" />
                 Implementation Plan
               </h2>
-              <div className="space-y-4">
-                {generatedPolicy.implementationPlan.map((phase, idx) => (
-                  <div key={idx} className="p-5 bg-gray-900/50 rounded-xl border border-gray-700">
-                    <h3 className="font-bold text-white text-lg mb-3">{phase.phase}</h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-400 mb-2">Actions:</h4>
-                        <ul className="space-y-1">
-                          {phase.actions.map((action, aidx) => (
-                            <li key={aidx} className="text-sm text-gray-300 flex items-start gap-2">
-                              <CheckCircle2 className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
-                              {action}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <h4 className="text-sm font-semibold text-gray-400 mb-2">Resources:</h4>
-                        <ul className="space-y-1">
-                          {phase.resources.map((resource, ridx) => (
-                            <li key={ridx} className="text-sm text-gray-300 flex items-start gap-2">
-                              <Shield className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
-                              {resource}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Card>
-
-            {/* Monitoring Framework */}
-            <Card className="p-6 bg-gray-800/50 border-gray-700">
-              <h2 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                <Activity className="w-6 h-6 text-purple-400" />
-                Monitoring & Evaluation Framework
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                {generatedPolicy.monitoringFramework.map((metric, idx) => (
-                  <div key={idx} className="p-4 bg-gray-900/50 rounded-lg border border-gray-700">
-                    <h4 className="font-semibold text-white mb-2">{metric.metric}</h4>
-                    <div className="text-sm space-y-1">
-                      <div className="flex justify-between">
-                        <span className="text-gray-400">Target:</span>
-                        <span className="text-green-300 font-semibold">{metric.target}</span>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-gray-400">Frequency:</span>
-                        <span className="text-blue-300">{metric.frequency}</span>
+              {generatedPolicy.implementationPlan && generatedPolicy.implementationPlan.length > 0 ? (
+                <div className="space-y-4">
+                  {generatedPolicy.implementationPlan.map((phase, idx) => (
+                    <div key={idx} className="p-5 bg-gray-900/50 rounded-xl border border-gray-700">
+                      <h3 className="font-bold text-white text-lg mb-3">{phase.phase}</h3>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <h4 className="text-sm font-semibold text-gray-400 mb-2">Actions:</h4>
+                          <ul className="space-y-1">
+                            {phase.actions.map((action, aidx) => (
+                              <li key={aidx} className="text-sm text-gray-300 flex items-start gap-2">
+                                <CheckCircle2 className="w-4 h-4 text-green-400 mt-0.5 flex-shrink-0" />
+                                {action}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <h4 className="text-sm font-semibold text-gray-400 mb-2">Resources:</h4>
+                          <ul className="space-y-1">
+                            {phase.resources.map((resource, ridx) => (
+                              <li key={ridx} className="text-sm text-gray-300 flex items-start gap-2">
+                                <Shield className="w-4 h-4 text-blue-400 mt-0.5 flex-shrink-0" />
+                                {resource}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-400 text-sm">No implementation plan phases available. Please regenerate the policy.</p>
+              )}
             </Card>
 
             {/* Risk Assessment */}

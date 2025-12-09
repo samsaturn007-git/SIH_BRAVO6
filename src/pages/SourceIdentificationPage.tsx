@@ -26,9 +26,12 @@ import {
   getPollutionSeverity,
   DataCenterReading
 } from '@/services/cpcbPollution';
+import { ALL_APPORTIONMENTS } from '@/services/cpcbApportionment';
 import { MapboxPollutionMap } from '@/components/analytics/MapboxPollutionMap';
 import { EnhancedStationCard } from '@/components/analytics/EnhancedStationCard';
 import { DetailedStationModal } from '@/components/analytics/DetailedStationModal';
+import { AdvancedCorrelationCharts } from '@/components/analytics/AdvancedCorrelationCharts';
+import { DetailedCorrelationPanel } from '@/components/analytics/DetailedCorrelationPanel';
 import {
   ScatterChart as RechartsScatter,
   Scatter,
@@ -431,91 +434,85 @@ export function SourceIdentificationPage() {
         }}></div>
       </div>
 
-      <div className="relative z-10 p-6">
-        {/* Enhanced Header */}
+      <div className="relative z-10">
+        {/* Enhanced Header Section - Policy Dashboard Style */}
         <motion.div
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="mb-8"
+          className="relative bg-slate-950/50 backdrop-blur-xl border-b border-white/5 mb-8"
         >
-          <div className="flex items-start justify-between mb-6">
-            <div>
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/20">
-                  <Activity className="w-8 h-8 text-blue-400" />
-                </div>
+          <div className="px-6 py-12">
+            <div className="flex items-center justify-between flex-wrap gap-6">
+              {/* Left Section - Icon + Title */}
+              <div className="flex items-center gap-6">
+                {/* Icon Container */}
+                <motion.div
+                  initial={{ scale: 0.8, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  transition={{ duration: 0.5, delay: 0.1 }}
+                  className="relative"
+                >
+                  <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500/20 to-emerald-500/20 border-2 border-blue-500/30 flex items-center justify-center shadow-[0_8px_32px_rgba(59,130,246,0.2)]">
+                    <Activity className="w-10 h-10 text-blue-400" />
+                  </div>
+                </motion.div>
+
+                {/* Title Section */}
                 <div>
-                  <h1 className="text-4xl font-black text-white mb-2 tracking-tight">
-                    Delhi-NCR Pollution Source Identification
-                  </h1>
-                  <p className="text-gray-400 text-lg">
-                    Real-time air quality monitoring • {CPCB_DATA_CENTERS.length} Active Monitoring Stations
-                  </p>
+                  <motion.h1
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.6, delay: 0.2 }}
+                    className="text-5xl font-black mb-2 tracking-tight bg-gradient-to-r from-blue-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent"
+                  >
+                    Pollution Source Identification
+                  </motion.h1>
+                  <motion.div
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ duration: 0.6, delay: 0.3 }}
+                    className="flex items-center gap-2"
+                  >
+                    <Radio className="w-4 h-4 text-emerald-400 animate-pulse" />
+                    <p className="text-slate-400 text-lg font-medium">
+                      AI-Powered Real-Time Air Quality Monitoring • {CPCB_DATA_CENTERS.length} Active Stations
+                    </p>
+                  </motion.div>
                 </div>
               </div>
-            </div>
 
-            <div className="flex gap-3">
-              <Badge className="bg-green-500/20 text-green-400 border-green-500/30 px-6 py-4 text-base font-semibold shadow-lg shadow-green-500/20">
-                <Radio className="w-5 h-5 mr-2 animate-pulse" />
-                Live Data
-              </Badge>
-              <Button
-                variant="outline"
-                size="lg"
-                className={`border-slate-700 backdrop-blur-sm text-white hover:bg-slate-700/50 px-6 py-6 text-base font-semibold transition-all duration-300 ${
-                  showCorrelations ? 'bg-purple-500/20 border-purple-500/30 shadow-lg shadow-purple-500/20' : 'bg-slate-800/50'
-                }`}
-                onClick={() => setShowCorrelations(!showCorrelations)}
-              >
-                <ScatterChart className="w-5 h-5 mr-2" />
-                {showCorrelations ? 'Hide' : 'Show'} Correlations
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="border-slate-700 bg-slate-800/50 backdrop-blur-sm text-white hover:bg-slate-700/50 hover:border-blue-500/50 px-6 py-6 text-base font-semibold transition-all duration-300"
-              >
-                <Download className="w-5 h-5 mr-2" />
-                Export Report
-              </Button>
+              {/* Right Section - Action Buttons */}
+              <div className="flex gap-3">
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.4, delay: 0.5 }}
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className={`relative overflow-hidden px-6 py-6 text-base font-bold rounded-2xl transition-all duration-300 ${
+                      showCorrelations 
+                        ? 'bg-gradient-to-r from-purple-500/30 to-pink-500/30 border-2 border-purple-500/50 text-white shadow-[0_8px_24px_rgba(168,85,247,0.4)]' 
+                        : 'border-2 border-slate-700 bg-slate-800/50 backdrop-blur-sm text-white hover:bg-gradient-to-r hover:from-purple-500/20 hover:to-pink-500/20 hover:border-purple-500/40'
+                    }`}
+                    onClick={() => setShowCorrelations(!showCorrelations)}
+                  >
+                    <ScatterChart className="w-5 h-5 mr-2" />
+                    {showCorrelations ? 'Hide' : 'Show'} Correlations
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000"></div>
+                  </Button>
+                </motion.div>
+              </div>
             </div>
-          </div>
-
-          {/* Stats Cards */}
-          <div className="grid grid-cols-6 gap-4">
-            {[
-              { label: 'Total Stations', value: stats.totalStations, icon: MapPin, color: 'blue', bgColor: 'bg-blue-500/10' },
-              { label: 'Active', value: stats.activeStations, icon: Activity, color: 'green', bgColor: 'bg-green-500/10' },
-              { label: 'Avg AQI', value: stats.avgAQI, icon: BarChart3, color: 'yellow', bgColor: 'bg-yellow-500/10' },
-              { label: 'Critical', value: stats.criticalStations, icon: AlertTriangle, color: 'red', bgColor: 'bg-red-500/10' },
-              { label: 'Good Quality', value: stats.goodStations, icon: TrendingDown, color: 'emerald', bgColor: 'bg-emerald-500/10' },
-              { label: 'Strong Correlations', value: stats.strongCorrelations, icon: ScatterChart, color: 'purple', bgColor: 'bg-purple-500/10' }
-            ].map((stat, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.3, delay: idx * 0.1 }}
-                whileHover={{ scale: 1.05, y: -5 }}
-              >
-                <Card className={`p-5 bg-slate-800/40 backdrop-blur-md border-slate-700/50 hover:border-slate-600/50 transition-all duration-300 hover:shadow-xl ${stat.bgColor}`}>
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-gray-300 font-semibold mb-2">{stat.label}</p>
-                      <p className={`text-4xl font-black text-${stat.color}-400 tracking-tight`}>
-                        {stat.value}
-                      </p>
-                    </div>
-                    <stat.icon className={`w-10 h-10 text-${stat.color}-400 opacity-60`} />
-                  </div>
-                </Card>
-              </motion.div>
-            ))}
           </div>
         </motion.div>
 
+        {/* Content Section */}
+        <div className="px-6">
         {/* Correlation Analysis Section */}
         <AnimatePresence>
           {showCorrelations && (
@@ -526,10 +523,58 @@ export function SourceIdentificationPage() {
               transition={{ duration: 0.5 }}
               className="mb-8 overflow-hidden"
             >
+              {/* CPCB-Based Advanced Correlation Charts */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-6"
+              >
+                <AdvancedCorrelationCharts apportionmentData={ALL_APPORTIONMENTS} />
+              </motion.div>
+
+              {/* Detailed Correlation Panel with Heatmap */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2 }}
+                className="mb-6"
+              >
+                <DetailedCorrelationPanel apportionmentData={ALL_APPORTIONMENTS} />
+              </motion.div>
+
+              {/* Real-time Station Correlations Section */}
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="mb-6"
+              >
+                <Card className="p-6 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
+                  <div className="flex items-center justify-between mb-5">
+                    <div>
+                      <h3 className="text-2xl font-black text-white flex items-center gap-2">
+                        <ScatterChart className="w-7 h-7 text-green-400" />
+                        Live Station Data Correlations
+                      </h3>
+                      <p className="text-sm text-gray-400 mt-1">
+                        Real-time pollutant relationships from {displayReadings.length} monitoring stations
+                      </p>
+                    </div>
+                    {selectedTimeRange !== 'live' && (
+                      <Badge variant="outline" className="text-xs font-semibold bg-blue-500/20 text-blue-400 border-blue-500/40">
+                        <Clock className="w-3 h-3 mr-1" />
+                        {TIME_RANGES.find(r => r.id === selectedTimeRange)?.name}
+                      </Badge>
+                    )}
+                  </div>
+                </Card>
+              </motion.div>
+
               {/* Pollutant Averages Overview */}
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
                 className="mb-6"
               >
                 <Card className="p-8 bg-slate-800/40 backdrop-blur-md border-slate-700/50">
@@ -845,18 +890,18 @@ export function SourceIdentificationPage() {
             onPollutantChange={setSelectedPollutant}
             selectedTimeRange={selectedTimeRange}
             onTimeRangeChange={setSelectedTimeRange}
-            showHeatmap={showHeatmap}
-            onHeatmapChange={setShowHeatmap}
-            showBufferRings={showBufferRings}
-            onBufferRingsChange={setShowBufferRings}
-            showStationLabels={showStationLabels}
-            onStationLabelsChange={setShowStationLabels}
-            showWindDirection={showWindDirection}
-            onWindDirectionChange={setShowWindDirection}
-            showIndustrialZones={showIndustrialZones}
-            onIndustrialZonesChange={setShowIndustrialZones}
-            showTrafficZones={showTrafficZones}
-            onTrafficZonesChange={setShowTrafficZones}
+            showHeatmap={false}
+            onHeatmapChange={() => {}}
+            showBufferRings={false}
+            onBufferRingsChange={() => {}}
+            showStationLabels={false}
+            onStationLabelsChange={() => {}}
+            showWindDirection={false}
+            onWindDirectionChange={() => {}}
+            showIndustrialZones={false}
+            onIndustrialZonesChange={() => {}}
+            showTrafficZones={false}
+            onTrafficZonesChange={() => {}}
             isLoadingHistorical={isLoadingHistorical}
             isConnected={isConnected}
             apiResponseTime={apiResponseTime}
@@ -1041,6 +1086,7 @@ export function SourceIdentificationPage() {
             </Card>
           </div>
         </div>
+      </div>
       </div>
 
       {/* Custom Scrollbar Styles */}
