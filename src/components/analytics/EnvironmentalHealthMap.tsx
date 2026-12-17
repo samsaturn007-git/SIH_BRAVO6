@@ -8,7 +8,7 @@ import { useCity } from '@/contexts/CityContext';
 import { fetchRegionEnvironmentalData, type RegionEnvironmentalData } from '@/services/environmentalData';
 import { LOCATION_COORDINATES } from '@/contexts/CityContext';
 
-const MAPBOX_TOKEN = 'REDACTED';
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 
 const getRegionData = (regionId: string) => {

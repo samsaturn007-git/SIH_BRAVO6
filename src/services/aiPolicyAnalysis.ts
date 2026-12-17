@@ -1,6 +1,6 @@
 import { PolicyImplementation, AIInsight, FieldObservation, PolicyReview } from './policyImplementation';
 
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || 'REDACTED';
+const GEMINI_API_KEY = import.meta.env.DEV ? import.meta.env.VITE_GEMINI_API_KEY : undefined;
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
 
 interface GeminiResponse {
@@ -15,6 +15,7 @@ interface GeminiResponse {
 
 async function callGeminiAPI(prompt: string): Promise<string> {
   try {
+    if (!GEMINI_API_KEY) throw new Error('Gemini integration is not configured');
     const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
       method: 'POST',
       headers: {

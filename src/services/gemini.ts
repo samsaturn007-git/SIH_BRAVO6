@@ -76,7 +76,7 @@ export async function getChatResponse(message: string, city: string, context: Ci
 }
 
 
-const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY || 'REDACTED';
+const GEMINI_API_KEY = import.meta.env.DEV ? import.meta.env.VITE_GEMINI_API_KEY : undefined;
 const GEMINI_API_URL = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent';
 
 interface PolicyGenerationContext {
@@ -196,6 +196,7 @@ Return ONLY a valid JSON object with this exact structure (no markdown, no code 
 }`;
 
   try {
+    if (!GEMINI_API_KEY) throw new Error('Gemini integration is not configured');
     const response = await fetch(`${GEMINI_API_URL}?key=${GEMINI_API_KEY}`, {
       method: 'POST',
       headers: {

@@ -34,7 +34,7 @@ interface MapboxPollutionMapProps {
   totalStationsCount?: number;
 }
 
-const MAPBOX_TOKEN = 'REDACTED';
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 
 const POLLUTANTS = [

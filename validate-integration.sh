@@ -108,7 +108,7 @@ echo "--------------"
 
 # Test 1: Check for hardcoded API keys in source files
 echo -n "Checking for hardcoded API keys... "
-if grep -r "REDACTED" src/ --exclude-dir=node_modules > /dev/null 2>&1; then
+if grep -rE 'AIza[A-Za-z0-9_-]{35}' src/ --exclude-dir=node_modules > /dev/null 2>&1; then
     echo -e "${YELLOW}⚠️  Found hardcoded keys (check maps.ts if not fixed)${NC}"
 else
     echo -e "${GREEN}✅ No hardcoded keys found${NC}"

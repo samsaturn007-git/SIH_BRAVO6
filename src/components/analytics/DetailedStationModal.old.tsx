@@ -59,7 +59,7 @@ import {
   Legend
 } from 'recharts';
 
-const MAPBOX_TOKEN = 'REDACTED';
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 const POLLUTANTS = [
   { id: 'pm25', name: 'PM2.5', unit: 'μg/m³', color: '#FF6B6B', max: 250 },

@@ -16,7 +16,6 @@ export const emailService = {
 
       
       console.log('=== TRAFFIC ALERT EMAIL ===');
-      console.log('From: sender@example.com');
       console.log('To:', to);
       console.log('Subject:', subject);
       console.log('Message:', message);

@@ -394,7 +394,7 @@ export const fetchRealAQI = async (lat: number, lng: number): Promise<{
 
     
     const waqiApiKey = import.meta.env.VITE_WAQI_API_KEY;
-    if (waqiApiKey && waqiApiKey !== 'REDACTED') {
+    if (waqiApiKey) {
       try {
         const waqiUrl = `https://api.waqi.info/feed/geo:${lat};${lng}/?token=${waqiApiKey}`;
         const waqiResponse = await fetch(waqiUrl);

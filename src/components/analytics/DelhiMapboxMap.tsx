@@ -7,7 +7,7 @@ import { Box, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 import { LocationOn } from '@mui/icons-material';
 
-const MAPBOX_TOKEN = 'REDACTED';
+const MAPBOX_TOKEN = import.meta.env.VITE_MAPBOX_TOKEN || '';
 
 const MapContainer = styled(Box)(() => ({
     width: '100%',
