@@ -165,7 +165,7 @@ The platform combines environmental monitoring, traffic management, parking syst
 ## 📁 Project Architecture
 
 ```
-SIH_BRAVO6/
+urbanx-air-quality/
 ├── 📂 src/
 │   ├── 📂 components/              # React components (modular architecture)
 │   │   ├── 📂 3d/                  # Three.js 3D visualizations
@@ -289,8 +289,8 @@ Ensure you have the following installed:
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/samsaturn007-git/SIH_BRAVO6.git
-   cd SIH_BRAVO6
+   git clone https://github.com/samsaturn007-git/urbanx-air-quality.git
+   cd urbanx-air-quality
    ```
 
 2. **Install dependencies**
@@ -737,7 +737,7 @@ We welcome contributions! Please follow these guidelines:
 
 1. **Fork the repository**
    ```bash
-   git clone https://github.com/your-username/SIH_BRAVO6.git
+   git clone https://github.com/your-username/urbanx-air-quality.git
    ```
 
 2. **Create a feature branch**
@@ -836,7 +836,7 @@ Special thanks to the maintainers of:
 
 ### For Collaboration
 - GitHub: [@samsaturn007-git](https://github.com/samsaturn007-git)
-- Repository: [SIH_BRAVO6](https://github.com/samsaturn007-git/SIH_BRAVO6)
+- Repository: [urbanx-air-quality](https://github.com/samsaturn007-git/urbanx-air-quality)
 
 ---
 
@@ -865,7 +865,7 @@ Special thanks to the maintainers of:
 
 **Built with ❤️ by Team BRAVO6 for Smart India Hackathon 2025**
 
-[![GitHub stars](https://img.shields.io/github/stars/samsaturn007-git/SIH_BRAVO6?style=social)](https://github.com/samsaturn007-git/SIH_BRAVO6)
-[![GitHub forks](https://img.shields.io/github/forks/samsaturn007-git/SIH_BRAVO6?style=social)](https://github.com/samsaturn007-git/SIH_BRAVO6)
+[![GitHub stars](https://img.shields.io/github/stars/samsaturn007-git/urbanx-air-quality?style=social)](https://github.com/samsaturn007-git/urbanx-air-quality)
+[![GitHub forks](https://img.shields.io/github/forks/samsaturn007-git/urbanx-air-quality?style=social)](https://github.com/samsaturn007-git/urbanx-air-quality)
 
 </div>

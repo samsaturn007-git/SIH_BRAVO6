@@ -31,3 +31,5 @@ dist-ssr
 !.env.*.example
 !.env.sample
 !.env.template
+
+*.backup
